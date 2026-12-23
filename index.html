@@ -9644,5 +9644,46 @@ document.addEventListener("click",function(e){
   update();
 })();
 </script>
+<style>
+/* Estudo limpo, no padrão do início */
+#study-overlay,#study-overlay .study-body,#study-overlay .study-lila{background:var(--bg)!important;font-family:Nunito,var(--font-sans)}
+#study-overlay .study-head{background:var(--bg)!important;color:#2b0c1c;box-shadow:none;border:0}
+#study-overlay .study-head::before,#study-overlay .study-head::after{display:none}
+#study-overlay .study-head-in{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;align-items:center}
+#study-overlay .study-toprow,#study-overlay .study-toprow>div,#study-overlay .study-meta{display:contents}
+#study-overlay .study-close{grid-area:1/1;background:none;border:0;color:#6d1f45;box-shadow:none}
+#study-overlay .study-segments{grid-area:1/2;margin:0}
+#study-overlay .study-segments>*{background:#f1dfe9}
+#study-overlay .study-segments>.on,#study-overlay .study-segments>.done,#study-overlay .study-segments>.cur,#study-overlay .study-segments>.active,#study-overlay .study-segments>.now{background:#6d1f45}
+#study-overlay .study-meta .xp-chip{grid-area:1/3;background:#fff;border:2px solid #eedde3;color:#6d1f45;border-radius:999px;padding:6px 12px}
+#study-overlay .xp-chip .ico{color:#e39a2d}
+#study-overlay .study-disc{grid-area:2/1/3/-1;color:#9a6a00;margin:16px 0 4px}
+#study-overlay .study-title{grid-area:3/1/4/-1;color:#2b0c1c;text-shadow:none;margin:0;display:block}
+#study-overlay .study-phase{grid-area:4/1/5/-1;color:#75586a;margin-top:4px}
+#study-overlay .study-phase *{color:inherit}
+#study-overlay .study-lila-in{background:none;border:0;box-shadow:none;padding:0}
+#study-overlay .study-lila .mascot{width:40px}
+#study-overlay #study-mascot{width:52px;height:52px;border-radius:50%;background:#fbe9f0;display:grid;place-items:center;flex:none;line-height:0}
+#study-overlay.sem-lila .study-lila{display:none}
+#study-overlay .study-card{background:none;border:0;box-shadow:none;border-radius:0;padding:6px 4px}
+#study-overlay .study-card li::before{background:#e39a2d;box-shadow:none}
+#study-overlay .study-foot{background:var(--bg);box-shadow:none;border:0;backdrop-filter:none}
+#study-overlay .study-foot .back{background:none;border:0;box-shadow:none;color:#6d1f45}
+#study-overlay .study-foot .next{background:#7a2a53;border:0;box-shadow:none}
+</style>
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+  var tela=document.getElementById("study-overlay"), titulo=document.getElementById("study-title"), fase=document.getElementById("study-phase");
+  function ajustar(){
+    var i=titulo.textContent.indexOf(":");
+    if(i>0) titulo.textContent=titulo.textContent.slice(0,i);
+    var m=fase.textContent.match(/Página\s*(\d+)/);
+    tela.classList.toggle("sem-lila",!!m && +m[1]>1);
+  }
+  var obs=new MutationObserver(ajustar);
+  [titulo,fase].forEach(function(e){obs.observe(e,{childList:true,characterData:true,subtree:true});});
+  ajustar();
+});
+</script>
 </body>
 </html>
