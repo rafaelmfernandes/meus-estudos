@@ -1676,6 +1676,14 @@
 #screen-cronograma #btn-add{width:52px;height:52px;padding:0;justify-content:center;align-items:center;font-size:0}
 #screen-cronograma #btn-add::before{content:"+";font-size:30px;line-height:1}
 }
+
+/* Respeita a barra de status do celular (relógio, sinal, bateria) */
+@media screen{
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:45;pointer-events:none}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+#screen-inicio .hero{padding-top:calc(14px + env(safe-area-inset-top,0px))}
+#screen-cronograma .cron-head{padding-top:calc(14px + env(safe-area-inset-top,0px))}
+}
 </style>
 </head>
 <body>
