@@ -1568,20 +1568,25 @@
 #screen-inicio .hero{background:none;color:#2b1422;box-shadow:none;border:0;border-radius:0;margin:0;padding:14px 0 0;display:block;overflow:visible}
 #screen-inicio .hero::after,#screen-inicio .hero::before,#screen-inicio .hero-art,#screen-inicio .hero-sub,#screen-inicio .hero-kicker,#screen-inicio .hero-banca,#screen-inicio .countdown,#screen-inicio .game-chips,#screen-inicio #stats,#screen-inicio .shortcuts{display:none}
 #screen-inicio .hero-top,#screen-inicio .hero-txt,#screen-inicio .hero-side{display:contents}
-#screen-inicio .h-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
-#screen-inicio .hero h1{font-family:var(--font-display);font-size:20px;margin:0;color:#6b1d4a;-webkit-text-fill-color:currentColor;text-shadow:none}
-#screen-inicio .pills{display:flex;gap:8px}
-#screen-inicio .pills span{font-size:13px;font-weight:800;border-radius:12px;padding:5px 10px;background:#ffedc2}
-#screen-inicio .pills span:first-child{background:#ffe4d1}
-#screen-inicio .game-bar{background:none;border:0;box-shadow:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px 12px}
-#screen-inicio .game-bar .mascot,#screen-inicio #game-mascot{width:64px;margin:0}
-#screen-inicio .game-main{display:contents}
-#screen-inicio #game-mascot{order:0}
-#screen-inicio .h-hello{order:1;flex:1;min-width:0;align-self:center}
-#screen-inicio .game-greet{color:#2b1422;text-shadow:none;margin:0;font-size:22px}
-#screen-inicio .h-days{margin:0;font-size:14px;color:#6e5a66}
-#screen-inicio .game-sub{order:2;width:100%;display:flex;justify-content:space-between;color:#2b1422;font-size:13px;font-weight:800;margin:6px 0 0}
-#screen-inicio .xp-bar{order:3;width:100%;margin:0;background:#f1dfe9}
+#screen-inicio .hero>:not(.topo){display:none!important}
+.topo{font-family:Nunito,var(--font-sans);text-align:left}
+.topo-ola{display:flex;align-items:center;gap:16px;margin:12px 0 24px}
+.topo-lila{flex:none;width:72px;height:72px;border-radius:50%;background:#fbe9f0;display:grid;place-items:center;line-height:0}
+.topo-lila .mascot{width:54px;margin:0}
+.topo-nome{flex:1;min-width:0}
+.topo-nome p{margin:0;font-size:17px;font-weight:700;color:#634052}
+.topo-nome h1{margin:0!important;font-family:inherit!important;font-size:32px!important;line-height:1.1;font-weight:800;color:#2b0c1c!important}
+.topo-xp{flex:none;background:#fff;border:2px solid #eedde3;border-radius:999px;padding:11px 20px;font-size:17px;font-weight:800;color:#6d1f45}
+.topo-card{background:#6d1f45;color:#fff;border-radius:28px;padding:24px 28px}
+.topo-prova{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.topo-prova b{font-size:62px;line-height:1;font-weight:900}
+.topo-prova strong{flex:1;font-size:19px}
+.topo-prova span{font-size:17px;color:#f6dfea}
+.topo-barra{height:9px;border-radius:9px;background:rgba(255,255,255,.22);margin:20px 0 22px;overflow:hidden}
+.topo-barra i{display:block;height:100%;min-width:9px;border-radius:9px;background:#f6c453}
+.topo-nivel{display:flex;justify-content:space-between;gap:8px;font-size:17px;color:#f6dfea}
+.topo-seq{margin:26px 0 0;font-size:18px;font-weight:700;color:#634052}
+@media(max-width:400px){.topo-ola{gap:12px}.topo-lila{width:62px;height:62px}.topo-lila .mascot{width:48px}.topo-nome h1{font-size:28px!important}.topo-xp{padding:8px 14px;font-size:15px}.topo-card{padding:20px}.topo-prova b{font-size:52px}.topo-prova strong{font-size:16px;white-space:nowrap}.topo-prova span{font-size:14px}.topo-seq{font-size:16px}}
 #screen-inicio #missao{background:none;border:0;box-shadow:none;padding:0;margin:18px 0 0;display:flex;flex-direction:column;gap:18px}
 #screen-inicio #missao>h2,#screen-inicio #mission-sub,#screen-inicio .mission-lila,#screen-inicio #missao .help{display:none}
 #screen-inicio .mission-list{display:flex;flex-direction:column;gap:12px}
@@ -1685,6 +1690,25 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 #screen-cronograma .cron-head{padding-top:calc(14px + env(safe-area-inset-top,0px))}
 }
 </style>
+<style>#screen-inicio .topo-card{background:radial-gradient(220px 160px at 92% 0,rgba(224,160,100,.55),transparent 70%),linear-gradient(150deg,#6d1f45 55%,#8c3a66);box-shadow:0 14px 28px rgba(109,31,69,.28)}
+#screen-inicio .topo-prova{flex-wrap:nowrap;align-items:center}
+#screen-inicio .topo-prova strong{flex:1;white-space:normal;max-width:7.2em;line-height:1.25}
+#screen-inicio .topo-prova span{margin-left:auto;align-self:flex-end;margin-bottom:8px}
+#screen-inicio .topo-xp{display:flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(109,31,69,.08)}
+#screen-inicio .topo-xp .ico{width:17px;height:17px;color:#e39a2d}
+#screen-inicio .topo-seq{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+#screen-inicio .topo-seq .ico{width:18px;height:18px;color:#e2543d}
+#screen-inicio #missao{margin-top:26px}
+#screen-inicio .mission-list .item{background:none!important;color:#2b0c1c!important;box-shadow:none;padding:0;border-radius:0;font-family:Nunito,var(--font-sans)}
+#screen-inicio .item::before{content:attr(data-k);text-transform:uppercase;letter-spacing:.05em;color:#9a6a00;margin:0 40px 10px 0}
+#screen-inicio .item .check{top:-10px;right:0}
+#screen-inicio .item .title{color:#2b0c1c;font-size:20px;line-height:1.35}
+#screen-inicio .item .meta,#screen-inicio .item .note,#screen-inicio .item .quiz-badge{color:#75586a}
+#screen-inicio .item .study-btn{background:#7a2a53;color:#fff;box-shadow:none;border-radius:16px;margin-top:8px}
+#screen-inicio .item .study-btn:hover{background:#6d1f45;color:#fff}
+#screen-inicio .item .study-btn .ico,#screen-inicio .item .actions>:not(.study-btn),#screen-inicio .trail{display:none}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap">
 </head>
 <body>
 <div class="wrap">
@@ -9577,23 +9601,40 @@ document.addEventListener("click",function(e){
   var home=document.getElementById("screen-inicio");
   function q(x){return home.querySelector(x);}
   function el(tag,cls){var e=document.createElement(tag);e.className=cls;return e;}
-  var h1=q("#hero-title"), bar=q("#game-bar"), main=q(".game-main");
-  var top=el("div","h-top"), pills=el("div","pills"), streak=el("span",""), xp=el("span","");
-  pills.append(streak,xp); top.append(h1,pills); q(".hero").prepend(top);
-  var hello=el("div","h-hello"), days=el("p","h-days"); hello.append(q("#game-greet"),days); main.prepend(hello);
+  var topo=el("div","topo");
+  topo.innerHTML='<div class="topo-ola"><span class="topo-lila"></span><div class="topo-nome"><p></p><h1>Rose</h1></div><span class="topo-xp">0 XP</span></div>'+
+    '<div class="topo-card"><div class="topo-prova"><b></b><strong></strong><span></span></div>'+
+    '<div class="topo-barra" aria-hidden="true"><i></i></div><div class="topo-nivel"><span></span><span></span></div></div><p class="topo-seq"></p>';
+  q(".hero").prepend(topo);
   var note=el("p","h-note"); note.textContent=q("#hero-banca-txt").textContent; home.append(note);
   function set(e,v){ if(e.textContent!==v) e.textContent=v; }
   function update(){
-    set(xp,q("#game-xp-chip").textContent.trim()||"0 XP");
-    set(streak,q("#game-streak-chip").textContent.trim().replace(" seguidos","").replace(" seguido",""));
-    var n=q("#cd-num").textContent, l=q("#cd-lbl").textContent, d=q("#cd-date").textContent.split(", ").pop();
-    set(days,isNaN(+n)?n+" "+l:n+" "+l+", em "+d);
-    var sub=q("#game-sub"), p=sub.textContent.split(" · ");
-    if(p.length===3){ sub.innerHTML=""; [p[0],p[2]].forEach(function(t){var s=el("span","");s.textContent=t;sub.append(s);}); }
-    home.querySelectorAll(".item .title").forEach(function(t){
-      if(t.dataset.cut) return; t.dataset.cut=1;
-      var m=t.textContent.match(/^([^:]+):\s*(.+)$/); if(!m) return;
-      var s=el("small",""); s.textContent=m[2]; t.textContent=m[1]; t.append(s);
+    function t(x){return topo.querySelector(x);}
+    set(t(".topo-nome p"),greetingByHour()+",");
+    var xt=q("#game-xp-chip").textContent.trim()||"0 XP", xe=t(".topo-xp");
+    if(xe.dataset.v!==xt){ xe.dataset.v=xt; xe.innerHTML=ico("star")+xt; }
+    var n=q("#cd-num").textContent;
+    set(t(".topo-prova b"),n);
+    set(t(".topo-prova strong"),q("#cd-lbl").textContent);
+    set(t(".topo-prova span"),q("#cd-date").textContent.split(", ").pop());
+    var p=q("#game-sub").textContent.split(" · "), nv=topo.querySelectorAll(".topo-nivel span");
+    if(p.length===3){ set(nv[0],p[0]); set(nv[1],p[2]); }
+    var w=q("#game-xp-fill").style.width, barra=t(".topo-barra i");
+    if(barra.style.width!==w) barra.style.width=w;
+    var sq=q("#game-streak-chip").textContent.trim();
+ var se=t(".topo-seq");
+    if(se.dataset.v!==sq){ se.dataset.v=sq;
+      se.innerHTML=!sq||sq==="Comece hoje"?"Comece hoje a sua sequência de estudos.":ico("flame")+"<span>Sua sequência: <b></b></span>";
+      var sb=se.querySelector("b"); if(sb) sb.textContent=sq; }
+    var mascote=q("#game-mascot"), lila=t(".topo-lila");
+    if(mascote.innerHTML && lila.dataset.src!==mascote.innerHTML){ lila.dataset.src=mascote.innerHTML; lila.innerHTML=mascote.innerHTML; }
+    home.querySelectorAll("#mission-list .item").forEach(function(it){
+      if(it.dataset.cut) return; it.dataset.cut=1;
+      var m=it.querySelector(".meta>span"); if(!m) return;
+      var p=m.textContent.split(" · ");
+      var dia=["domingo","segunda","terça","quarta","quinta","sexta","sábado"][parseISO(todayISO()).getDay()];
+      it.dataset.k="Missão de hoje · "+dia+(p[2]?", "+p[2]:"");
+      m.textContent=(p[0]==="Específicos"?"Conhecimentos Específicos":p[0])+(p[1]?" · "+p[1].toLowerCase():"");
     });
     var a=q("#mission-alert .a-txt strong"), b=q("#btn-late");
     if(a){ set(q("#mission-alert .a-txt"),a.textContent); }
