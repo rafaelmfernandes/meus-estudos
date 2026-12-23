@@ -1522,245 +1522,94 @@
     .study-opt{padding:12px;font-size:15.5px}
     .study-foot .btn{font-size:15px;padding-left:13px;padding-right:13px}
   }
-  /* ============================================================
-     Correção mobile (prints do celular): home limpa, topo vinho
-     contínuo até a borda, estudo/simulado opacos em tela cheia
-     sem vazar a página de trás, sem barra lateral de rolagem,
-     simulado cabendo na tela e menu inferior mais baixo.
-     ============================================================ */
-  :root{
-    /* O topo do gradiente é uma cor só (#38122a, igual ao
-       theme-color e ao fundo html/body): nada de faixa de outro
-       roxo atrás do relógio/bateria. Os brilhos ficam embaixo. */
-    --grad-hero:radial-gradient(540px 300px at 94% 122%,rgba(246,196,83,.30),rgba(246,196,83,0) 62%),
-      radial-gradient(480px 320px at -10% 116%,rgba(201,79,124,.34),rgba(201,79,124,0) 60%),
-      linear-gradient(180deg,#38122a 0%,#42142f 32%,#571939 64%,#6d1f45 100%);
-  }
-  html{background:#38122a}
-  .hero::after,.welcome::after{opacity:.42;
-    -webkit-mask-image:linear-gradient(180deg,transparent 0,transparent 52px,rgba(0,0,0,.5) 96px,#000 150px);
-    mask-image:linear-gradient(180deg,transparent 0,transparent 52px,rgba(0,0,0,.5) 96px,#000 150px)}
 
-  /* Sem barra lateral de rolagem visível: rola com o dedo. */
-  .study-body,.modal,.pills{scrollbar-width:none;-ms-overflow-style:none}
-  .study-body::-webkit-scrollbar,.modal::-webkit-scrollbar,.pills::-webkit-scrollbar{
-    width:0;height:0;display:none}
-  @media(max-width:899px){
-    html,body{background-color:#38122a;scrollbar-width:none;-ms-overflow-style:none}
-    html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none}
-    *{scrollbar-width:none}
-    *::-webkit-scrollbar{width:0;height:0;display:none}
-    /* Faixa vinho fixa atrás do relógio/bateria: o conteúdo que
-       rola nunca aparece atrás do relógio e o topo é contínuo. */
-    body::before{content:"";position:fixed;top:0;left:0;right:0;z-index:65;
-      height:env(safe-area-inset-top,0px);background:#38122a;pointer-events:none}
-  }
-
-  /* ---------- Home nova e limpa ---------- */
-  .hero.home-hero{margin:0 -14px;border-radius:0 0 24px 24px;
-    padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px}
-  .home-hero-top{position:relative;z-index:1;display:flex;align-items:flex-start;
-    justify-content:space-between;gap:12px}
-  .home-hero-txt{flex:1;min-width:0}
-  .hero .home-greet{font-size:27px;line-height:1.12;margin:0;font-weight:850;letter-spacing:-.022em}
-  .home-plan-line{margin:5px 0 0;color:#ecd7e2;font-size:13px;line-height:1.4;
-    display:flex;flex-wrap:wrap;gap:2px 6px}
-  .home-plan-line strong{color:#fff;font-weight:800}
-  .home-countdown{flex:none;min-width:104px;padding:8px 10px;border-radius:15px}
-  .home-cd-main{display:flex;align-items:baseline;justify-content:center;gap:5px}
-  .home-countdown .num{font-size:25px}
-  .home-countdown .lbl{font-size:11.5px;margin:0;color:#f3dce8;font-weight:700;white-space:nowrap}
-  .home-countdown .date{font-size:11px;margin-top:2px;justify-content:center;white-space:nowrap}
-  .hero .game-bar.home-level{display:flex;align-items:center;gap:10px;margin-top:12px;
-    padding:8px 12px 8px 7px;border-radius:16px;position:relative;z-index:1;
-    background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);box-shadow:none}
-  .hero .game-bar.home-level .mascot{width:44px}
-  .home-level .game-main{flex:1;min-width:0}
-  .home-level-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .home-level .game-sub{margin:0;color:#fff;font-size:13.5px;font-weight:750;line-height:1.35;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .home-level .game-chip.xp{flex:none;font-size:12.5px;padding:5px 10px}
-  .home-xp-row{display:flex;align-items:center;gap:9px;margin-top:7px}
-  .home-xp-row .xp-bar{flex:1;height:8px;margin:0;background:rgba(255,255,255,.22)}
-  .home-xp-next{flex:none;font-size:11.5px;color:#ecd7e2;font-variant-numeric:tabular-nums}
-
-  #missao{margin-top:12px;padding:15px}
-  .mission-head{display:flex;gap:11px;align-items:center;margin-bottom:12px}
-  .mission-head .h-ico{width:36px;height:36px;border-radius:11px}
-  .mission-head .h-ico .ico{width:19px;height:19px}
-  #missao h2{font-size:18px;margin:0}
-  #missao .sub{margin:1px 0 0;font-size:13px;line-height:1.4}
-  .mission-list{gap:9px}
-  .mission-list .item{padding:13px}
-  .mission-list .item .title{font-size:15.5px;line-height:1.42}
-  .mission-list .item .meta{font-size:12.5px}
-  .mission-list .item .actions{flex-wrap:nowrap}
-  .mission-list .action-btn{min-height:46px;font-size:12.5px;padding:8px 10px;line-height:1.25}
-  .mission-list .action-btn .ico{width:15px;height:15px;flex:none}
-  .mission-list .item .study-btn{flex:1.5 1 0;min-height:48px}
-  .mission-list .item .action-btn[data-act="review"]{flex:1 1 0}
-
-  /* Atrasados: aviso de uma linha, tocável */
-  .late-line{display:flex;align-items:center;gap:9px;width:100%;margin-top:10px;
-    padding:10px 13px;border-radius:14px;border:1.5px solid #f0bda9;background:#fdf0ec;
-    color:#8c3524;font-size:13.5px;font-weight:750;text-align:left;min-height:46px;
-    transition:transform .16s var(--ease),background .2s}
-  .late-line:active{transform:scale(.985);background:#fde4dc}
-  .late-line>.ico{width:18px;height:18px;color:#c2543a;flex:none}
-  .late-line .late-txt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .late-line .late-go{display:inline-flex;align-items:center;gap:3px;color:#a63d24;
-    font-weight:850;flex:none}
-  .late-line .late-go .ico{width:15px;height:15px}
-
-  /* Três indicadores pequenos */
-  .home-stats{grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
-  .home-stats .stat{padding:11px 8px 10px;border-radius:16px;text-align:center;
-    display:flex;flex-direction:column;align-items:center}
-  .home-stats .stat-ico{width:30px;height:30px;border-radius:9px;margin:0 0 5px}
-  .home-stats .stat-ico .ico{width:17px;height:17px}
-  .home-stats .stat:first-child .stat-ico{color:#c2543a;background:#fdeae6}
-  .home-stats .stat-ico.rose{color:#a63d63;background:#fbe9f0}
-  .home-stats .v{font-size:20px;line-height:1.15}
-  .home-stats .v.small{font-size:16.5px;padding-top:2px;white-space:nowrap}
-  .home-stats .l{font-size:11.5px;line-height:1.3;margin-top:1px}
-  .home-stats .bar{width:100%;height:6px;margin-top:7px}
-
-  /* Atalhos em ícones */
-  .home-shortcuts{grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px}
-  .home-shortcuts .shortcut{flex-direction:column;align-items:center;justify-content:center;
-    gap:7px;min-height:80px;padding:11px 4px;border-radius:16px;text-align:center}
-  .home-shortcuts .sc-ico{width:42px;height:42px;border-radius:14px}
-  .home-shortcuts .sc-lbl{font-size:12.5px;font-weight:800;color:var(--brand2);line-height:1.2}
-
-  @media(max-width:380px){
-    .hero .home-greet{font-size:24.5px}
-    .home-plan-line{font-size:12.5px}
-    .home-countdown{min-width:96px;padding:7px 8px}
-    .home-countdown .num{font-size:23px}
-    .hero .game-bar.home-level .mascot{width:40px}
-    .home-level .game-sub{font-size:13px}
-    #missao{padding:14px 13px}
-    .mission-list .item{padding:12px}
-    .home-stats .v{font-size:18px}
-    .home-stats .v.small{font-size:15px}
-    .home-shortcuts .shortcut{min-height:76px}
-    .home-shortcuts .sc-ico{width:38px;height:38px}
-  }
-  @media(min-width:900px){
-    .hero.home-hero{margin:0;border-radius:24px;padding:24px 26px 20px}
-    .hero .home-greet{font-size:32px}
-    .home-plan-line{font-size:14px}
-    .home-countdown{min-width:122px;padding:10px 14px}
-    .home-countdown .num{font-size:30px}
-    .hero .game-bar.home-level{max-width:640px}
-    #missao{padding:18px}
-    .home-stats{gap:12px}
-    .home-stats .stat{padding:14px 10px 12px}
-    .home-shortcuts .shortcut{min-height:96px}
-    .home-shortcuts .sc-ico{width:48px;height:48px}
-    .home-shortcuts .sc-lbl{font-size:14px}
-  }
-
-  /* ---------- Menu inferior mais baixo ---------- */
-  @media(max-width:899px){
-    :root{--nav-h:52px}
-    .wrap{padding-bottom:calc(var(--nav-h) + 16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-    .bottom-nav{padding:3px 6px calc(3px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-    .nav-btn{min-height:46px;padding:2px;gap:0;font-size:10px;line-height:1.1;border-radius:12px}
-    .nav-btn .nav-ico{width:38px;height:22px}
-    .nav-btn .nav-ico .ico{width:19px;height:19px}
-    .nav-btn.on::after{bottom:0}
-    .nav-orb{width:42px;height:42px;transform:translateY(-6px);border-width:1.5px}
-    .nav-center:active .nav-orb{transform:translateY(-4px) scale(.94)}
-    .nav-orb .mascot{width:35px;margin-top:4px}
-    .nav-center .nav-lbl{margin-top:-7px}
-    .toast{bottom:calc(var(--nav-h) + 10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  }
-
-  /* ---------- Estudo/quiz e simulado: opacos, tela cheia ----------
-     100dvh (não 100lvh) + min-height:0 na área rolável: o rodapé
-     nunca fica fora da tela e a home nunca vaza por trás. */
-  .study-overlay,.welcome{top:0;right:0;bottom:0;left:0;width:100%;
-    height:100vh;height:100dvh;min-height:0;opacity:1;transform:none}
-  .study-overlay{z-index:90;background:var(--bg)}
-  .welcome{z-index:120;background:var(--grad-hero)}
-  body.study-open{position:fixed;left:0;right:0;width:100%;overflow:hidden}
-  body.welcome-open{overflow:hidden}
+  /* ===== Correção: app instalado no celular ===== */
+  /* 1) Estudo, quiz, simulado e boas-vindas: presos às bordas reais.
+        100lvh passava da tela e cortava os botões do rodapé. */
+  .welcome,.study-overlay{top:0;right:0;bottom:0;left:0;height:auto;min-height:0}
+  /* 2) Com o estudo aberto, nada da tela inicial aparece por trás */
   body.study-open .wrap,body.study-open .bottom-nav{visibility:hidden}
-  body.study-open .toast{
-    bottom:calc(68px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-
-  .study-head{padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px}
-  .study-disc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-  #sim-overlay .study-title{display:block;white-space:nowrap;overflow:hidden;
-    text-overflow:ellipsis;-webkit-line-clamp:unset}
-  .study-segments,.study-progress{margin-top:9px}
-  .study-meta{margin-top:7px;flex-wrap:nowrap}
-  .study-phase{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;min-width:0}
-  .study-phase strong{flex:none}
-  .sim-timer{font-size:14px;flex:none}
-  .sim-pause{min-height:34px;padding:4px 11px;flex:none;
-    display:inline-flex;align-items:center;gap:5px}
-  .sim-pause .ico{width:14px;height:14px}
-  .study-meta .xp-chip{flex:none}
-  @media(max-width:560px){.sim-answered{display:none}
-    /* Questão + cronômetro + Pausar/Seguir + XP discreto numa
-       linha só, sem corte, até em 360px. */
-    #sim-overlay .study-head{padding-left:12px;padding-right:12px}
-    #sim-overlay .study-meta{gap:8px}
-    #sim-overlay .study-phase{gap:4px 6px;font-size:12.5px}
-    #sim-overlay .study-phase strong{gap:5px}
-    #sim-overlay .study-phase strong .ico{width:14px;height:14px}
-    #sim-overlay .sim-timer{font-size:13px;gap:5px}
-    #sim-overlay .sim-timer .ico{width:14px;height:14px}
-    #sim-overlay .sim-pause{padding:4px 9px;font-size:12.5px;gap:4px}
-    #sim-overlay .sim-pause .ico{width:13px;height:13px}
-    #sim-overlay .study-meta .xp-chip{padding:4px 8px;font-size:12px;gap:4px}
-    #sim-overlay .study-meta .xp-chip .ico{width:12px;height:12px}
-    .sim-disc-tag{font-size:12px;letter-spacing:.03em;white-space:nowrap;
-      overflow:hidden;text-overflow:ellipsis;max-width:100%}}
-
-  .study-lila{padding:8px 12px 0}
-  .study-lila-in{padding:5px 12px 5px 6px;border-radius:15px}
-  .study-lila .mascot{width:38px}
-  #sim-overlay .study-lila .mascot{width:34px}
-  .speech{font-size:13.5px;line-height:1.38}
-  .study-body{flex:1 1 auto;min-height:0;padding:10px 12px 18px;
-    overscroll-behavior:contain}
-  .study-card{padding:18px 16px}
-  .study-opt{min-height:54px;padding:12px 13px}
-  .sim-nav-grid button{width:38px;height:38px}
-  .study-foot{background:#fffdfb;backdrop-filter:none;-webkit-backdrop-filter:none;
-    padding:8px 12px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  .study-foot .btn{min-height:50px}
-  @media(min-width:700px){
-    .study-body{padding:16px}
-    .study-card{padding:28px 32px}
-    .study-lila{padding:10px 16px 0}
+  body.study-open .study-overlay.open{visibility:visible}
+  @media(max-width:899px){
+    /* 3) Topo na mesma cor da barra de status, sem emenda */
+    .hero,.study-head{background:
+      linear-gradient(180deg,#38122a 0,#38122a env(safe-area-inset-top,0px),rgba(56,18,42,0) calc(env(safe-area-inset-top,0px) + 72px)),
+      var(--grad-hero)}
+    /* 4) Menu inferior encostado embaixo, como em app nativo */
+    .bottom-nav{padding-bottom:max(6px,calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 16px))}
   }
-  @media(max-width:380px){
-    .study-head{padding-left:14px;padding-right:14px}
-    .study-title{font-size:17.5px}
-    .study-phase{font-size:12.5px;gap:4px 8px}
-    .study-meta .xp-chip{padding:4px 8px;font-size:12px}
-    .speech{font-size:13px}
-    .study-card{padding:16px 14px}
-    .study-question{font-size:17px}
-    .study-opt{font-size:15px;padding:11px 12px}
+  @media(max-width:899px){
+    .study-foot{padding-bottom:max(12px,calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 8px))}
   }
 
-  /* Boas-vindas: vinho contínuo, sem faixa no topo */
-  .welcome-in{min-height:0;
-    padding:calc(22px + env(safe-area-inset-top,0px)) 24px
-      calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  .welcome-timer{top:env(safe-area-inset-top,0px)}
-  .welcome-sound{top:calc(10px + env(safe-area-inset-top,0px))}
+  /* ===== Modo leitura no celular ===== */
+  @media(max-width:899px){
+    .study-overlay{background-color:#38122a;
+      background-image:linear-gradient(180deg,#38122a 0,#38122a 60px,var(--bg) 60px)}
+    .study-foot{margin-top:0}
+    .study-body{margin-bottom:0}
+    .study-body,.study-lila{background:var(--bg)}
+    .study-foot{background:#fffdfb}
+    .study-body{min-height:0;padding:10px 10px 24px}
+    .study-head,.study-head *,.study-lila,.study-foot{transition:max-height .25s ease,padding .25s ease,margin .25s ease,opacity .2s ease,font-size .25s ease}
+    .study-lila{max-height:140px;overflow:hidden}
+    .study-foot{max-height:140px;overflow:hidden}
+    .lendo .study-head{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:7px}
+    .lendo .study-disc,#study-overlay.lendo .study-meta{max-height:0;margin:0;opacity:0;overflow:hidden}
+    .lendo .study-toprow{align-items:center}
+    .lendo .study-title{font-size:14.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .lendo .study-close{width:36px;height:36px;min-width:36px;min-height:36px}
+    .lendo .study-segments{margin-top:6px}
+    .lendo .study-lila{max-height:0;padding-top:0;padding-bottom:0;opacity:0}
+    .lendo.sem-rodape .study-foot{max-height:0;padding-top:0;padding-bottom:0;opacity:0;pointer-events:none;box-shadow:none}
+  }
 
-  /* Modais dentro da área visível */
-  .overlay{height:100vh;height:100dvh}
-  .modal{max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px)}
-  @media print{body::before{display:none!important}}
-
+/* ===== Home limpa ===== */
+#screen-inicio .hero{background:none;color:#2b1422;box-shadow:none;border:0;border-radius:0;margin:0;padding:14px 0 0;display:block;overflow:visible}
+#screen-inicio .hero::after,#screen-inicio .hero::before,#screen-inicio .hero-art,#screen-inicio .hero-sub,#screen-inicio .hero-kicker,#screen-inicio .hero-banca,#screen-inicio .countdown,#screen-inicio .game-chips,#screen-inicio #stats,#screen-inicio .shortcuts{display:none}
+#screen-inicio .hero-top,#screen-inicio .hero-txt,#screen-inicio .hero-side{display:contents}
+#screen-inicio .h-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
+#screen-inicio .hero h1{font-family:var(--font-display);font-size:20px;margin:0;color:#6b1d4a;-webkit-text-fill-color:currentColor;text-shadow:none}
+#screen-inicio .pills{display:flex;gap:8px}
+#screen-inicio .pills span{font-size:13px;font-weight:800;border-radius:12px;padding:5px 10px;background:#ffedc2}
+#screen-inicio .pills span:first-child{background:#ffe4d1}
+#screen-inicio .game-bar{background:none;border:0;box-shadow:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px 12px}
+#screen-inicio .game-bar .mascot,#screen-inicio #game-mascot{width:64px;margin:0}
+#screen-inicio .game-main{display:contents}
+#screen-inicio #game-mascot{order:0}
+#screen-inicio .h-hello{order:1;flex:1;min-width:0;align-self:center}
+#screen-inicio .game-greet{color:#2b1422;text-shadow:none;margin:0;font-size:22px}
+#screen-inicio .h-days{margin:0;font-size:14px;color:#6e5a66}
+#screen-inicio .game-sub{order:2;width:100%;display:flex;justify-content:space-between;color:#2b1422;font-size:13px;font-weight:800;margin:6px 0 0}
+#screen-inicio .xp-bar{order:3;width:100%;margin:0;background:#f1dfe9}
+#screen-inicio #missao{background:none;border:0;box-shadow:none;padding:0;margin:18px 0 0;display:flex;flex-direction:column;gap:18px}
+#screen-inicio #missao>h2,#screen-inicio #mission-sub,#screen-inicio .mission-lila,#screen-inicio #missao .help{display:none}
+#screen-inicio .mission-list{display:flex;flex-direction:column;gap:12px}
+#screen-inicio .mission-list .item{display:block;position:relative;background:#6b1d4a!important;color:#fff!important;border:0!important;border-radius:22px;padding:18px;box-shadow:0 6px 0 #43102e}
+#screen-inicio .item::before{content:"Missão de hoje";display:block;font-size:13px;font-weight:800;color:#ffd98a;margin:0 36px 6px 0}
+#screen-inicio .item .check{position:absolute;top:12px;right:12px;margin:0}
+#screen-inicio .item .title{color:#fff;font-size:21px;line-height:1.2}
+#screen-inicio .item .title small{display:block;font-size:13px;font-weight:500;line-height:1.4;color:#f3dce9;margin-top:6px}
+#screen-inicio .item .meta,#screen-inicio .item .note,#screen-inicio .item .quiz-badge{color:#f3dce9}
+#screen-inicio .item .meta>*{background:none;color:inherit;padding:0;border:0}
+#screen-inicio .item .study-btn{width:100%;justify-content:center;min-height:52px;font-size:17px;background:#f4b63f;color:#3a0f27;box-shadow:0 4px 0 #b77d12}
+#screen-inicio .item .study-btn:hover{background:#ffc55a;color:#3a0f27}
+#screen-inicio .item .actions>:not(.study-btn){background:none;border:0;box-shadow:none;color:#f3dce9;min-height:36px;width:100%;justify-content:center}
+#screen-inicio .trail{list-style:none;margin:0;padding:0 0 0 8px;display:grid;gap:16px}
+#screen-inicio .trail li{display:flex;align-items:center;gap:14px}
+#screen-inicio .trail li:nth-child(2){margin-left:36px}
+#screen-inicio .trail b{width:52px;height:48px;border-radius:50%;display:grid;place-items:center;background:#eadbe4;color:#6b1d4a;box-shadow:0 5px 0 #cdb5c3;font-size:20px}
+#screen-inicio .trail li:first-child b{background:#6b1d4a;color:#fff;box-shadow:0 5px 0 #43102e}
+#screen-inicio .trail small{display:block;font-size:13px;color:#6e5a66}
+#screen-inicio #missao:has(.done-msg) .trail b{background:#f4b63f;color:#3a0f27;box-shadow:0 5px 0 #b77d12}
+#screen-inicio #mission-alert:empty{display:none}
+#screen-inicio #mission-alert .alert{margin:0;padding:0 14px;min-height:48px;flex-wrap:nowrap;border:0;border-radius:14px;background:#fdece6;color:#8a2a12;font-weight:800;font-size:14px}
+#screen-inicio #mission-alert .a-txt{min-width:0}
+#screen-inicio #mission-alert #btn-late{background:none;border:0;box-shadow:none;color:#8a2a12;min-height:48px;padding:0}
+#screen-inicio .h-note{text-align:center;font-size:12px;color:#6e5a66;margin:16px 0}
+#screen-inicio #mission-alert{order:5}
+#screen-inicio #mission-alert .alert{flex-direction:row!important;align-items:center;justify-content:space-between}
+#screen-inicio #mission-alert #btn-late{width:auto;flex:none;margin:0}
 </style>
 </head>
 <body>
@@ -1768,48 +1617,103 @@
 
   <!-- ===== Tela: Início ===== -->
   <section class="screen active" id="screen-inicio" data-screen="inicio" aria-label="Início">
-    <header class="hero home-hero">
-      <div class="home-hero-top">
-        <div class="home-hero-txt">
-          <h1 class="home-greet" id="game-greet">Olá, Rose!</h1>
-          <p class="home-plan-line"><strong id="hero-title">Agente Educativo</strong><span aria-hidden="true">·</span><span id="hero-kicker">Prefeitura de Aparecida de Goiânia/GO</span></p>
-        </div>
-        <div class="countdown home-countdown" aria-label="Contagem regressiva para a prova">
-          <span class="home-cd-main"><span class="num" id="cd-num">–</span><span class="lbl" id="cd-lbl">dias p/ prova</span></span>
-          <span class="date"><span class="ico-slot" data-ico="calendar" aria-hidden="true"></span><span id="cd-date">31/01/2027</span></span>
+    <header class="hero">
+    <div class="hero-top">
+      <div class="hero-txt">
+        <p class="hero-kicker"><span class="ico-slot " data-ico="sparkle" aria-hidden="true"></span><span id="hero-kicker">Prefeitura de Aparecida de Goiânia/GO</span></p>
+        <h1 id="hero-title">Agente Educativo</h1>
+        <p class="hero-sub" id="hero-sub">Cronograma de 06/12/2026 a 30/01/2027 · 2h por dia (1h de teoria + 1h de questões) · sábado é dia de simulado.</p>
+        <p class="hero-banca" id="hero-banca"><span class="ico-slot " data-ico="target" aria-hidden="true"></span><span id="hero-banca-txt">Estilo Instituto Verbena/UFG · treino não oficial</span></p>
+      </div>
+      <div class="hero-side">
+        <svg class="hero-art" viewBox="0 0 230 176" role="img" aria-label="Ilustração de um livro aberto com um coração, um lápis e brilhos saindo das páginas">
+          <defs>
+            <linearGradient id="artGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6c453"/><stop offset="1" stop-color="#e39a2d"/></linearGradient>
+            <linearGradient id="artRose" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2a0bf"/><stop offset="1" stop-color="#c94f7c"/></linearGradient>
+            <linearGradient id="artPage" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f6e3cf"/></linearGradient>
+          </defs>
+          <circle cx="115" cy="92" r="75" fill="rgba(255,255,255,.07)"/>
+          <circle cx="115" cy="92" r="85" fill="none" stroke="rgba(246,196,83,.45)" stroke-width="1.6" stroke-dasharray="3 7" stroke-linecap="round"/>
+          <g transform="translate(36 40)"><path class="tw" d="M0 -11 L2.6 -2.6 L11 0 L2.6 2.6 L0 11 L-2.6 2.6 L-11 0 L-2.6 -2.6 Z" fill="#f6c453"/></g>
+          <g transform="translate(197 33) scale(.8)"><path class="tw" style="animation-delay:.7s" d="M0 -11 L2.6 -2.6 L11 0 L2.6 2.6 L0 11 L-2.6 2.6 L-11 0 L-2.6 -2.6 Z" fill="#f2a0bf"/></g>
+          <g transform="translate(207 105) scale(.62)"><path class="tw" style="animation-delay:1.3s" d="M0 -11 L2.6 -2.6 L11 0 L2.6 2.6 L0 11 L-2.6 2.6 L-11 0 L-2.6 -2.6 Z" fill="#f6c453"/></g>
+          <g transform="translate(23 113) scale(.7)"><path class="tw" style="animation-delay:.4s" d="M0 -11 L2.6 -2.6 L11 0 L2.6 2.6 L0 11 L-2.6 2.6 L-11 0 L-2.6 -2.6 Z" fill="#fff3df"/></g>
+          <circle cx="55" cy="17" r="3" fill="#f6c453" opacity=".85"/>
+          <circle cx="183" cy="145" r="3.4" fill="#f2a0bf" opacity=".9"/>
+          <circle cx="29" cy="150" r="2.8" fill="#f6c453" opacity=".8"/>
+          <g stroke="#7fc8a9" stroke-width="3" fill="none" stroke-linecap="round">
+            <path d="M36 152 C27 130 29 108 42 91"/>
+            <path d="M194 152 C203 130 201 108 188 91"/>
+          </g>
+          <g fill="#7fc8a9">
+            <ellipse cx="30" cy="130" rx="11" ry="5.4" transform="rotate(-40 30 130)"/>
+            <ellipse cx="33" cy="110" rx="10" ry="5" transform="rotate(-58 33 110)"/>
+            <ellipse cx="42" cy="94" rx="9" ry="4.6" transform="rotate(-72 42 94)"/>
+            <ellipse cx="200" cy="130" rx="11" ry="5.4" transform="rotate(40 200 130)"/>
+            <ellipse cx="197" cy="110" rx="10" ry="5" transform="rotate(58 197 110)"/>
+            <ellipse cx="188" cy="94" rx="9" ry="4.6" transform="rotate(72 188 94)"/>
+          </g>
+          <g class="art-float">
+            <path d="M115 67 C96 53 68 48 42 52 L42 135 C68 131 96 136 115 150 C134 136 162 131 188 135 L188 52 C162 48 134 53 115 67 Z" fill="url(#artGold)"/>
+            <path d="M115 61 C97 48 71 43 48 47 L48 127 C71 123 97 128 115 141 C133 128 159 123 182 127 L182 47 C159 43 133 48 115 61 Z" fill="url(#artPage)"/>
+            <path d="M115 61 L115 141" stroke="#e3cdb4" stroke-width="2.4"/>
+            <g stroke="#c98aa6" stroke-width="4.4" stroke-linecap="round" fill="none" opacity=".8">
+              <path d="M60 67 C74 64 92 66 104 73"/>
+              <path d="M60 83 C74 80 92 82 104 89"/>
+              <path d="M60 99 C74 96 92 98 104 105"/>
+            </g>
+            <g stroke="#d9b48a" stroke-width="4.4" stroke-linecap="round" fill="none" opacity=".9">
+              <path d="M126 73 C138 66 156 64 170 67"/>
+              <path d="M126 89 C138 82 156 80 170 83"/>
+              <path d="M126 105 C138 98 152 96 164 98"/>
+            </g>
+            <path d="M82 108l1.6 3.4 3.7.4-2.7 2.5.7 3.7-3.3-1.9-3.3 1.9.7-3.7-2.7-2.5 3.7-.4Z" fill="#e39a2d"/>
+            <path d="M150 126 L150 154 L158 147 L166 154 L166 124 C161 123 155 124 150 126 Z" fill="url(#artRose)"/>
+          </g>
+          <path class="art-heart" d="M115 53 C101 41 96 31 102 23 C107 16 115 19 115 27 C115 19 123 16 128 23 C134 31 129 41 115 53 Z" fill="url(#artRose)" stroke="#ffd9e8" stroke-width="2"/>
+          <g transform="rotate(26 193 122)">
+            <rect x="186" y="80" width="14" height="11" rx="4.5" fill="#f2a0bf"/>
+            <rect x="186" y="89" width="14" height="5" fill="#c94f7c"/>
+            <rect x="186" y="94" width="14" height="44" rx="3" fill="url(#artGold)"/>
+            <path d="M186 138 L200 138 L193 155 Z" fill="#f6e3cf"/>
+            <path d="M190.2 146.6 L195.8 146.6 L193 155 Z" fill="#4e1531"/>
+          </g>
+        </svg>
+        <div class="countdown" aria-label="Contagem regressiva para a prova">
+          <div class="num" id="cd-num">–</div>
+          <div class="lbl" id="cd-lbl">dias para a prova</div>
+          <div class="date"><span class="ico-slot " data-ico="calendar" aria-hidden="true"></span><span id="cd-date">domingo, 31/01/2027</span></div>
         </div>
       </div>
-      <div class="game-bar home-level" id="game-bar" aria-label="Seus pontinhos e seu nível">
-        <span id="game-mascot"></span>
-        <div class="game-main">
-          <div class="home-level-row">
-            <p class="game-sub" id="game-sub"></p>
-            <span class="game-chip xp" id="game-xp-chip"></span>
-          </div>
-          <div class="home-xp-row">
-            <div class="xp-bar" aria-hidden="true"><i id="game-xp-fill" style="width:0%"></i></div>
-            <span class="home-xp-next" id="game-xp-next"></span>
-          </div>
-        </div>
-      </div>
-    </header>
+    </div>
+  <div class="game-bar" id="game-bar" aria-label="Seus pontinhos e seu nível">
+    <span id="game-mascot"></span>
+    <div class="game-main">
+      <p class="game-greet" id="game-greet">Olá, Rose!</p>
+      <p class="game-sub" id="game-sub"></p>
+      <div class="xp-bar" aria-hidden="true"><i id="game-xp-fill" style="width:0%"></i></div>
+    </div>
+    <div class="game-chips">
+      <span class="game-chip xp" id="game-xp-chip"></span>
+      <span class="game-chip streak" id="game-streak-chip"></span>
+    </div>
+  </div>
+  </header>
     <section class="card" id="missao" aria-labelledby="mission-title">
-      <div class="mission-head">
-        <span class="h-ico"><span class="ico-slot" data-ico="target" aria-hidden="true"></span></span>
-        <div>
-          <h2 id="mission-title">Missão de hoje</h2>
-          <p class="sub" id="mission-sub"></p>
-        </div>
-      </div>
+      <h2 id="mission-title"><span class="h-ico"><span class="ico-slot " data-ico="target" aria-hidden="true"></span></span>Missão de hoje</h2>
+      <p class="sub" id="mission-sub"></p>
+      <div class="mission-lila"><span id="mission-mascot"></span><p id="mission-lila-txt"></p></div>
+      <p class="help">Toque em <strong><span class="ico-slot " data-ico="book" aria-hidden="true"></span> “Estudar agora”</strong> para ler o material do tema e responder às perguntas aqui mesmo, sem sair da plataforma. Quando terminar um estudo, marque a caixinha dele.</p>
+      <div id="mission-alert"></div>
       <div class="mission-list" id="mission-list"></div>
+<ol class="trail"><li><b>1</b><div><strong>Teoria</strong><small>Comece por aqui</small></div></li><li><b>2</b><div><strong>Questões</strong><small>Depois da teoria</small></div></li><li><b>★</b><div><strong>Missão concluída</strong><small>Marque o estudo como feito</small></div></li></ol>
     </section>
-    <div id="mission-alert"></div>
-    <div class="stats home-stats" id="stats" aria-label="Seus indicadores"></div>
-    <nav class="shortcuts home-shortcuts" aria-label="Atalhos">
-      <button type="button" class="shortcut" data-goto="simulados" aria-label="Simulado da banca"><span class="sc-ico gold"><span class="ico-slot" data-ico="quiz" aria-hidden="true"></span></span><span class="sc-lbl">Simulado</span></button>
-      <button type="button" class="shortcut" data-goto="caderno" aria-label="Caderno de erros"><span class="sc-ico rose"><span class="ico-slot" data-ico="notebook" aria-hidden="true"></span></span><span class="sc-lbl">Caderno</span></button>
-      <button type="button" class="shortcut" data-goto="guia" aria-label="Guia de estudos"><span class="sc-ico mint"><span class="ico-slot" data-ico="compass" aria-hidden="true"></span></span><span class="sc-lbl">Guia</span></button>
-      <button type="button" class="shortcut" data-goto="edital" aria-label="Edital verticalizado"><span class="sc-ico"><span class="ico-slot" data-ico="checklist" aria-hidden="true"></span></span><span class="sc-lbl">Edital</span></button>
+    <div class="stats" id="stats"></div>
+    <nav class="shortcuts" aria-label="Atalhos">
+      <button type="button" class="shortcut" data-goto="simulados"><span class="sc-ico gold"><span class="ico-slot" data-ico="quiz" aria-hidden="true"></span></span><span class="sc-txt"><strong>Simulado da banca</strong><small>Prova completa</small></span><span class="ico-slot" data-ico="arrowRight" aria-hidden="true"></span></button>
+      <button type="button" class="shortcut" data-goto="caderno"><span class="sc-ico rose"><span class="ico-slot" data-ico="notebook" aria-hidden="true"></span></span><span class="sc-txt"><strong>Caderno de erros</strong><small>Erro vira ponto</small></span><span class="ico-slot" data-ico="arrowRight" aria-hidden="true"></span></button>
+      <button type="button" class="shortcut" data-goto="guia"><span class="sc-ico mint"><span class="ico-slot" data-ico="compass" aria-hidden="true"></span></span><span class="sc-txt"><strong>Guia de estudos</strong><small>Método e pontos</small></span><span class="ico-slot" data-ico="arrowRight" aria-hidden="true"></span></button>
+      <button type="button" class="shortcut" data-goto="edital"><span class="sc-ico"><span class="ico-slot" data-ico="checklist" aria-hidden="true"></span></span><span class="sc-txt"><strong>Edital</strong><small>Tópicos do edital</small></span><span class="ico-slot" data-ico="arrowRight" aria-hidden="true"></span></button>
     </nav>
   </section>
 
@@ -3133,17 +3037,32 @@ function greetingByHour(){
 function studiedToday(){ return !!root.game.days[todayISO()]; }
 
 function renderGame(){
-  var xp=root.game.xp, info=levelInfo(xp);
+  var xp=root.game.xp, info=levelInfo(xp), streak=streakDays();
   setMascot(document.getElementById("game-mascot"), studiedToday()?"happy":"idle");
   var navMascot=document.getElementById("nav-mascot");
   if(navMascot) setMascot(navMascot, studiedToday()?"happy":"idle");
   document.getElementById("game-greet").textContent=greetingByHour()+", Rose!";
   document.getElementById("game-sub").textContent=
-    "Nível "+info.level+" · "+info.title;
+    "Nível "+info.level+" · "+info.title+" · faltam "+(info.need-info.into)+" XP";
   document.getElementById("game-xp-fill").style.width=info.pct+"%";
   document.getElementById("game-xp-chip").innerHTML=ico("star")+xp+" XP";
-  document.getElementById("game-xp-next").textContent=
-    "faltam "+(info.need-info.into)+" XP";
+  document.getElementById("game-streak-chip").innerHTML=ico("flame")+
+    (streak===0?"Comece hoje":streak===1?"1 dia seguido":streak+" dias seguidos");
+  /* Lila na missão de hoje */
+  setMascot(document.getElementById("mission-mascot"), studiedToday()?"happy":"idle");
+  var t=todayISO();
+  var todayItems=state.items.filter(function(i){return i.date===t && i.type!=="descanso";});
+  var doneToday=todayItems.filter(function(i){return i.done;}).length;
+  var txt;
+  if(todayItems.length && doneToday===todayItems.length)
+    txt="<strong>Missão de hoje cumprida, Rose!</strong> A Lila está orgulhosa. Descanse sem culpa.";
+  else if(doneToday>0)
+    txt="Você já fez <strong>"+doneToday+" de "+todayItems.length+"</strong> de hoje, Rose. Falta pouquinho!";
+  else if(todayItems.length)
+    txt="Oi, Rose! Eu sou a <strong>Lila</strong>. Vamos fazer a missão de hoje juntas?";
+  else
+    txt="Oi, Rose! Eu sou a <strong>Lila</strong>, sua corujinha de estudos. Hoje é dia de respirar — ou revisar um tema.";
+  document.getElementById("mission-lila-txt").innerHTML=txt;
   updateStudyChip();
 }
 function updateStudyChip(bump){
@@ -3430,7 +3349,6 @@ function showWelcome(){
   welcomeFirstTapAt=0;
   renderVoiceSettings();
   box.classList.add("open");
-  document.body.classList.add("welcome-open");
   document.body.style.overflow="hidden";
   document.getElementById("welcome-btn").focus();
   scheduleWelcomeClose(root.game.voiceWelcome?8000:6000);
@@ -3448,7 +3366,6 @@ function closeWelcome(){
   var box=document.getElementById("welcome");
   if(!box) return;
   box.classList.add("leaving");
-  document.body.classList.remove("welcome-open");
   document.body.style.overflow="";
   setTimeout(function(){ box.classList.remove("open","leaving"); },400);
 }
@@ -3586,6 +3503,8 @@ var ICO={
   speakerOff:'<path d="M4.6 9.4v5.2h3.6l5 4.2V5.2l-5 4.2Z"/><path d="m16.6 9.6 4.4 4.8M21 9.6l-4.4 4.8"/>',
   phone:'<rect x="7" y="2.8" width="10" height="18.4" rx="2.6"/><path d="M10.6 5.4h2.8"/><path d="M12 17.6c-1.5-1.2-2.2-1.8-2.2-2.6 0-.6.5-1.1 1-1.1.5 0 .9.3 1.2.7.3-.4.7-.7 1.2-.7.5 0 1 .5 1 1.1 0 .8-.7 1.4-2.2 2.6Z" fill="currentColor" stroke="none"/>'
 };
+/* Ícones Phosphor (licença MIT) */
+Object.assign(ICO,{"target": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M176,128a48,48,0,1,1-48-48A48,48,0,0,1,176,128Z\" opacity=\"0.2\"/><path d=\"M221.87,83.16A104.1,104.1,0,1,1,195.67,49l22.67-22.68a8,8,0,0,1,11.32,11.32l-96,96a8,8,0,0,1-11.32-11.32l27.72-27.72a40,40,0,1,0,17.87,31.09,8,8,0,1,1,16-.9,56,56,0,1,1-22.38-41.65L184.3,60.39a87.88,87.88,0,1,0,23.13,29.67,8,8,0,0,1,14.44-6.9Z\"/></g>", "calendar": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M216,48V88H40V48a8,8,0,0,1,8-8H208A8,8,0,0,1,216,48Z\" opacity=\"0.2\"/><path d=\"M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Zm-68-76a12,12,0,1,1-12-12A12,12,0,0,1,140,132Zm44,0a12,12,0,1,1-12-12A12,12,0,0,1,184,132ZM96,172a12,12,0,1,1-12-12A12,12,0,0,1,96,172Zm44,0a12,12,0,1,1-12-12A12,12,0,0,1,140,172Zm44,0a12,12,0,1,1-12-12A12,12,0,0,1,184,172Z\"/></g>", "list": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M216,64V192H88V64Z\" opacity=\"0.2\"/><path d=\"M80,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H88A8,8,0,0,1,80,64Zm136,56H88a8,8,0,1,0,0,16H216a8,8,0,0,0,0-16Zm0,64H88a8,8,0,1,0,0,16H216a8,8,0,0,0,0-16ZM44,52A12,12,0,1,0,56,64,12,12,0,0,0,44,52Zm0,64a12,12,0,1,0,12,12A12,12,0,0,0,44,116Zm0,64a12,12,0,1,0,12,12A12,12,0,0,0,44,180Z\"/></g>", "checklist": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M216,64V192H128V64Z\" opacity=\"0.2\"/><path d=\"M224,128a8,8,0,0,1-8,8H128a8,8,0,0,1,0-16h88A8,8,0,0,1,224,128ZM128,72h88a8,8,0,0,0,0-16H128a8,8,0,0,0,0,16Zm88,112H128a8,8,0,0,0,0,16h88a8,8,0,0,0,0-16ZM82.34,42.34,56,68.69,45.66,58.34A8,8,0,0,0,34.34,69.66l16,16a8,8,0,0,0,11.32,0l32-32A8,8,0,0,0,82.34,42.34Zm0,64L56,132.69,45.66,122.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Zm0,64L56,196.69,45.66,186.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Z\"/></g>", "compass": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M128,32a96,96,0,1,0,96,96A96,96,0,0,0,128,32Zm16,112L80,176l32-64,64-32Z\" opacity=\"0.2\"/><path d=\"M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216ZM172.42,72.84l-64,32a8.05,8.05,0,0,0-3.58,3.58l-32,64A8,8,0,0,0,80,184a8.1,8.1,0,0,0,3.58-.84l64-32a8.05,8.05,0,0,0,3.58-3.58l32-64a8,8,0,0,0-10.74-10.74ZM138,138,97.89,158.11,118,118l40.15-20.07Z\"/></g>", "book": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M232,56V200H160a32,32,0,0,0-32,32V88a32,32,0,0,1,32-32Z\" opacity=\"0.2\"/><path d=\"M232,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64ZM160,88h40a8,8,0,0,1,0,16H160a8,8,0,0,1,0-16Zm48,40a8,8,0,0,1-8,8H160a8,8,0,0,1,0-16h40A8,8,0,0,1,208,128Zm0,32a8,8,0,0,1-8,8H160a8,8,0,0,1,0-16h40A8,8,0,0,1,208,160Z\"/></g>", "quiz": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M224,56V216l-32-16-32,16-32-16L96,216,64,200,32,216V56a8,8,0,0,1,8-8H216A8,8,0,0,1,224,56Z\" opacity=\"0.2\"/><path d=\"M216,40H40A16,16,0,0,0,24,56V216a8,8,0,0,0,11.58,7.16L64,208.94l28.42,14.22a8,8,0,0,0,7.16,0L128,208.94l28.42,14.22a8,8,0,0,0,7.16,0L192,208.94l28.42,14.22A8,8,0,0,0,232,216V56A16,16,0,0,0,216,40Zm0,163.06-20.42-10.22a8,8,0,0,0-7.16,0L160,207.06l-28.42-14.22a8,8,0,0,0-7.16,0L96,207.06,67.58,192.84a8,8,0,0,0-7.16,0L40,203.06V56H216ZM60.42,167.16a8,8,0,0,0,10.74-3.58L76.94,152h38.12l5.78,11.58a8,8,0,1,0,14.32-7.16l-32-64a8,8,0,0,0-14.32,0l-32,64A8,8,0,0,0,60.42,167.16ZM96,113.89,107.06,136H84.94ZM136,128a8,8,0,0,1,8-8h16V104a8,8,0,0,1,16,0v16h16a8,8,0,0,1,0,16H176v16a8,8,0,0,1-16,0V136H144A8,8,0,0,1,136,128Z\"/></g>", "clock": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M216,136a88,88,0,1,1-88-88A88,88,0,0,1,216,136Z\" opacity=\"0.2\"/><path d=\"M128,40a96,96,0,1,0,96,96A96.11,96.11,0,0,0,128,40Zm0,176a80,80,0,1,1,80-80A80.09,80.09,0,0,1,128,216ZM173.66,90.34a8,8,0,0,1,0,11.32l-40,40a8,8,0,0,1-11.32-11.32l40-40A8,8,0,0,1,173.66,90.34ZM96,16a8,8,0,0,1,8-8h48a8,8,0,0,1,0,16H104A8,8,0,0,1,96,16Z\"/></g>", "notebook": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M80,40V216H48a8,8,0,0,1-8-8V48a8,8,0,0,1,8-8Z\" opacity=\"0.2\"/><path d=\"M184,112a8,8,0,0,1-8,8H112a8,8,0,0,1,0-16h64A8,8,0,0,1,184,112Zm-8,24H112a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Zm48-88V208a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V48A16,16,0,0,1,48,32H208A16,16,0,0,1,224,48ZM48,208H72V48H48Zm160,0V48H88V208H208Z\"/></g>", "chart": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M208,40V208H152V40Z\" opacity=\"0.2\"/><path d=\"M224,200h-8V40a8,8,0,0,0-8-8H152a8,8,0,0,0-8,8V80H96a8,8,0,0,0-8,8v40H48a8,8,0,0,0-8,8v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16ZM160,48h40V200H160ZM104,96h40V200H104ZM56,144H88v56H56Z\"/></g>", "trophy": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M200,48v63.1c0,39.7-31.75,72.6-71.45,72.9A72,72,0,0,1,56,112V48Z\" opacity=\"0.2\"/><path d=\"M232,64H208V48a8,8,0,0,0-8-8H56a8,8,0,0,0-8,8V64H24A16,16,0,0,0,8,80V96a40,40,0,0,0,40,40h3.65A80.13,80.13,0,0,0,120,191.61V216H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V191.58c31.94-3.23,58.44-25.64,68.08-55.58H208a40,40,0,0,0,40-40V80A16,16,0,0,0,232,64ZM48,120A24,24,0,0,1,24,96V80H48v32q0,4,.39,8Zm144-8.9c0,35.52-29,64.64-64,64.9a64,64,0,0,1-64-64V56H192ZM232,96a24,24,0,0,1-24,24h-.5a81.81,81.81,0,0,0,.5-8.9V80h24Z\"/></g>", "layers": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M224,80l-96,56L32,80l96-56Z\" opacity=\"0.2\"/><path d=\"M230.91,172A8,8,0,0,1,228,182.91l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,36,169.09l92,53.65,92-53.65A8,8,0,0,1,230.91,172ZM220,121.09l-92,53.65L36,121.09A8,8,0,0,0,28,134.91l96,56a8,8,0,0,0,8.06,0l96-56A8,8,0,1,0,220,121.09ZM24,80a8,8,0,0,1,4-6.91l96-56a8,8,0,0,1,8.06,0l96,56a8,8,0,0,1,0,13.82l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,24,80Zm23.88,0L128,126.74,208.12,80,128,33.26Z\"/></g>", "review": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M216,128a88,88,0,1,1-88-88A88,88,0,0,1,216,128Z\" opacity=\"0.2\"/><path d=\"M136,80v43.47l36.12,21.67a8,8,0,0,1-8.24,13.72l-40-24A8,8,0,0,1,120,128V80a8,8,0,0,1,16,0Zm-8-48A95.44,95.44,0,0,0,60.08,60.15C52.81,67.51,46.35,74.59,40,82V64a8,8,0,0,0-16,0v40a8,8,0,0,0,8,8H72a8,8,0,0,0,0-16H49c7.15-8.42,14.27-16.35,22.39-24.57a80,80,0,1,1,1.66,114.75,8,8,0,1,0-11,11.64A96,96,0,1,0,128,32Z\"/></g>", "pencil": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M221.66,90.34,192,120,136,64l29.66-29.66a8,8,0,0,1,11.31,0L221.66,79A8,8,0,0,1,221.66,90.34Z\" opacity=\"0.2\"/><path d=\"M227.32,73.37,182.63,28.69a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H216a8,8,0,0,0,0-16H115.32l112-112A16,16,0,0,0,227.32,73.37ZM79.32,188,164,103.31,180.69,120,96,204.69ZM68,176.69,51.31,160,136,75.31,152.69,92Zm-20,2.62L76.69,208H48Zm144-70.62L147.32,64l24-24L216,84.69Z\"/></g>", "edit": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M221.66,90.34,192,120,136,64l29.66-29.66a8,8,0,0,1,11.31,0L221.66,79A8,8,0,0,1,221.66,90.34Z\" opacity=\"0.2\"/><path d=\"M227.31,73.37,182.63,28.68a16,16,0,0,0-22.63,0L36.69,152A15.86,15.86,0,0,0,32,163.31V208a16,16,0,0,0,16,16H92.69A15.86,15.86,0,0,0,104,219.31L227.31,96a16,16,0,0,0,0-22.63ZM92.69,208H48V163.31l88-88L180.69,120ZM192,108.68,147.31,64l24-24L216,84.68Z\"/></g>", "trash": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M200,56V208a8,8,0,0,1-8,8H64a8,8,0,0,1-8-8V56Z\" opacity=\"0.2\"/><path d=\"M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z\"/></g>", "download": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M216,48V208H40V48A16,16,0,0,1,56,32H200A16,16,0,0,1,216,48Z\" opacity=\"0.2\"/><path d=\"M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z\"/></g>", "upload": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M216,48V208H40V48A16,16,0,0,1,56,32H200A16,16,0,0,1,216,48Z\" opacity=\"0.2\"/><path d=\"M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0ZM93.66,77.66,120,51.31V144a8,8,0,0,0,16,0V51.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,77.66Z\"/></g>", "printer": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M232,96v80H192V152H64v24H24V96c0-8.84,7.76-16,17.33-16H214.67C224.24,80,232,87.16,232,96Z\" opacity=\"0.2\"/><path d=\"M214.67,72H200V40a8,8,0,0,0-8-8H64a8,8,0,0,0-8,8V72H41.33C27.36,72,16,82.77,16,96v80a8,8,0,0,0,8,8H56v32a8,8,0,0,0,8,8H192a8,8,0,0,0,8-8V184h32a8,8,0,0,0,8-8V96C240,82.77,228.64,72,214.67,72ZM72,48H184V72H72ZM184,208H72V160H184Zm40-40H200V152a8,8,0,0,0-8-8H64a8,8,0,0,0-8,8v16H32V96c0-4.41,4.19-8,9.33-8H214.67c5.14,0,9.33,3.59,9.33,8Zm-24-52a12,12,0,1,1-12-12A12,12,0,0,1,200,116Z\"/></g>", "search": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M192,112a80,80,0,1,1-80-80A80,80,0,0,1,192,112Z\" opacity=\"0.2\"/><path d=\"M229.66,218.34,179.6,168.28a88.21,88.21,0,1,0-11.32,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z\"/></g>", "checkCircle": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z\" opacity=\"0.2\"/><path d=\"M173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z\"/></g>", "xCircle": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M224,128a96,96,0,1,1-96-96A96,96,0,0,1,224,128Z\" opacity=\"0.2\"/><path d=\"M165.66,101.66,139.31,128l26.35,26.34a8,8,0,0,1-11.32,11.32L128,139.31l-26.34,26.35a8,8,0,0,1-11.32-11.32L116.69,128,90.34,101.66a8,8,0,0,1,11.32-11.32L128,116.69l26.34-26.35a8,8,0,0,1,11.32,11.32ZM232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z\"/></g>", "alert": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M215.46,216H40.54C27.92,216,20,202.79,26.13,192.09L113.59,40.22c6.3-11,22.52-11,28.82,0l87.46,151.87C236,202.79,228.08,216,215.46,216Z\" opacity=\"0.2\"/><path d=\"M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z\"/></g>", "sparkle": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M194.82,151.43l-55.09,20.3-20.3,55.09a7.92,7.92,0,0,1-14.86,0l-20.3-55.09-55.09-20.3a7.92,7.92,0,0,1,0-14.86l55.09-20.3,20.3-55.09a7.92,7.92,0,0,1,14.86,0l20.3,55.09,55.09,20.3A7.92,7.92,0,0,1,194.82,151.43Z\" opacity=\"0.2\"/><path d=\"M197.58,129.06,146,110l-19-51.62a15.92,15.92,0,0,0-29.88,0L78,110l-51.62,19a15.92,15.92,0,0,0,0,29.88L78,178l19,51.62a15.92,15.92,0,0,0,29.88,0L146,178l51.62-19a15.92,15.92,0,0,0,0-29.88ZM137,164.22a8,8,0,0,0-4.74,4.74L112,223.85,91.78,169A8,8,0,0,0,87,164.22L32.15,144,87,123.78A8,8,0,0,0,91.78,119L112,64.15,132.22,119a8,8,0,0,0,4.74,4.74L191.85,144ZM144,40a8,8,0,0,1,8-8h16V16a8,8,0,0,1,16,0V32h16a8,8,0,0,1,0,16H184V64a8,8,0,0,1-16,0V48H152A8,8,0,0,1,144,40ZM248,88a8,8,0,0,1-8,8h-8v8a8,8,0,0,1-16,0V96h-8a8,8,0,0,1,0-16h8V72a8,8,0,0,1,16,0v8h8A8,8,0,0,1,248,88Z\"/></g>", "heart": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M232,102c0,66-104,122-104,122S24,168,24,102A54,54,0,0,1,78,48c22.59,0,41.94,12.31,50,32,8.06-19.69,27.41-32,50-32A54,54,0,0,1,232,102Z\" opacity=\"0.2\"/><path d=\"M178,40c-20.65,0-38.73,8.88-50,23.89C116.73,48.88,98.65,40,78,40a62.07,62.07,0,0,0-62,62c0,70,103.79,126.66,108.21,129a8,8,0,0,0,7.58,0C136.21,228.66,240,172,240,102A62.07,62.07,0,0,0,178,40ZM128,214.8C109.74,204.16,32,155.69,32,102A46.06,46.06,0,0,1,78,56c19.45,0,35.78,10.36,42.6,27a8,8,0,0,0,14.8,0c6.82-16.67,23.15-27,42.6-27a46.06,46.06,0,0,1,46,46C224,155.61,146.24,204.15,128,214.8Z\"/></g>", "moon": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M210.69,158.18A88,88,0,1,1,97.82,45.31,96.08,96.08,0,0,0,192,160,96.78,96.78,0,0,0,210.69,158.18Z\" opacity=\"0.2\"/><path d=\"M240,96a8,8,0,0,1-8,8H216v16a8,8,0,0,1-16,0V104H184a8,8,0,0,1,0-16h16V72a8,8,0,0,1,16,0V88h16A8,8,0,0,1,240,96ZM144,56h8v8a8,8,0,0,0,16,0V56h8a8,8,0,0,0,0-16h-8V32a8,8,0,0,0-16,0v8h-8a8,8,0,0,0,0,16Zm72.77,97a8,8,0,0,1,1.43,8A96,96,0,1,1,95.07,37.8a8,8,0,0,1,10.6,9.06A88.07,88.07,0,0,0,209.14,150.33,8,8,0,0,1,216.77,153Zm-19.39,14.88c-1.79.09-3.59.14-5.38.14A104.11,104.11,0,0,1,88,64c0-1.79,0-3.59.14-5.38A80,80,0,1,0,197.38,167.86Z\"/></g>", "flag": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M240,104,56,168V40Z\" opacity=\"0.2\"/><path d=\"M242.63,96.44l-184-64A8,8,0,0,0,48,40V216a8,8,0,0,0,16,0V173.69l178.63-62.13a8,8,0,0,0,0-15.12ZM64,156.75V51.25L215.65,104Z\"/></g>", "clipboard": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M208,48V216a8,8,0,0,1-8,8H56a8,8,0,0,1-8-8V48a8,8,0,0,1,8-8H96a39.83,39.83,0,0,0-8,24v8h80V64a39.83,39.83,0,0,0-8-24h40A8,8,0,0,1,208,48Z\" opacity=\"0.2\"/><path d=\"M168,152a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,152Zm-8-40H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16Zm56-64V216a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V48A16,16,0,0,1,56,32H92.26a47.92,47.92,0,0,1,71.48,0H200A16,16,0,0,1,216,48ZM96,64h64a32,32,0,0,0-64,0ZM200,48H173.25A47.93,47.93,0,0,1,176,64v8a8,8,0,0,1-8,8H88a8,8,0,0,1-8-8V64a47.93,47.93,0,0,1,2.75-16H56V216H200Z\"/></g>", "external": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M184,80V208a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H176A8,8,0,0,1,184,80Z\" opacity=\"0.2\"/><path d=\"M224,104a8,8,0,0,1-16,0V59.32l-66.33,66.34a8,8,0,0,1-11.32-11.32L196.68,48H152a8,8,0,0,1,0-16h64a8,8,0,0,1,8,8Zm-40,24a8,8,0,0,0-8,8v72H48V80h72a8,8,0,0,0,0-16H48A16,16,0,0,0,32,80V208a16,16,0,0,0,16,16H176a16,16,0,0,0,16-16V136A8,8,0,0,0,184,128Z\"/></g>", "sliders": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M128,80a24,24,0,1,1-24-24A24,24,0,0,1,128,80Zm40,72a24,24,0,1,0,24,24A24,24,0,0,0,168,152Z\" opacity=\"0.2\"/><path d=\"M40,88H73a32,32,0,0,0,62,0h81a8,8,0,0,0,0-16H135a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16Zm64-24A16,16,0,1,1,88,80,16,16,0,0,1,104,64ZM216,168H199a32,32,0,0,0-62,0H40a8,8,0,0,0,0,16h97a32,32,0,0,0,62,0h17a8,8,0,0,0,0-16Zm-48,24a16,16,0,1,1,16-16A16,16,0,0,1,168,192Z\"/></g>", "archive": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M216,96v96a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V96Z\" opacity=\"0.2\"/><path d=\"M224,48H32A16,16,0,0,0,16,64V88a16,16,0,0,0,16,16v88a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V104a16,16,0,0,0,16-16V64A16,16,0,0,0,224,48ZM208,192H48V104H208ZM224,88H32V64H224V88ZM96,136a8,8,0,0,1,8-8h48a8,8,0,0,1,0,16H104A8,8,0,0,1,96,136Z\"/></g>", "refresh": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M216,128a88,88,0,1,1-88-88A88,88,0,0,1,216,128Z\" opacity=\"0.2\"/><path d=\"M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h28.69L182.06,73.37a79.56,79.56,0,0,0-56.13-23.43h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27a96,96,0,0,1,135,.79L208,76.69V48a8,8,0,0,1,16,0ZM186.41,183.29a80,80,0,0,1-112.47-.66L59.31,168H88a8,8,0,0,0,0-16H40a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V179.31l14.63,14.63A95.43,95.43,0,0,0,130,222.06h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z\"/></g>", "shield": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M216,56v56c0,96-88,120-88,120S40,208,40,112V56a8,8,0,0,1,8-8H208A8,8,0,0,1,216,56Z\" opacity=\"0.2\"/><path d=\"M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z\"/></g>", "bulb": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M208,104a79.86,79.86,0,0,1-30.59,62.92A24.29,24.29,0,0,0,168,186v6a8,8,0,0,1-8,8H96a8,8,0,0,1-8-8v-6a24.11,24.11,0,0,0-9.3-19A79.87,79.87,0,0,1,48,104.45C47.76,61.09,82.72,25,126.07,24A80,80,0,0,1,208,104Z\" opacity=\"0.2\"/><path d=\"M176,232a8,8,0,0,1-8,8H88a8,8,0,0,1,0-16h80A8,8,0,0,1,176,232Zm40-128a87.55,87.55,0,0,1-33.64,69.21A16.24,16.24,0,0,0,176,186v6a16,16,0,0,1-16,16H96a16,16,0,0,1-16-16v-6a16,16,0,0,0-6.23-12.66A87.59,87.59,0,0,1,40,104.49C39.74,56.83,78.26,17.14,125.88,16A88,88,0,0,1,216,104Zm-16,0a72,72,0,0,0-73.74-72c-39,.92-70.47,33.39-70.26,72.39a71.65,71.65,0,0,0,27.64,56.3A32,32,0,0,1,96,186v6h64v-6a32.15,32.15,0,0,1,12.47-25.35A71.65,71.65,0,0,0,200,104Zm-16.11-9.34a57.6,57.6,0,0,0-46.56-46.55,8,8,0,0,0-2.66,15.78c16.57,2.79,30.63,16.85,33.44,33.45A8,8,0,0,0,176,104a9,9,0,0,0,1.35-.11A8,8,0,0,0,183.89,94.66Z\"/></g>", "landmark": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M232,96H24L128,32Z\" opacity=\"0.2\"/><path d=\"M24,104H48v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16H208V104h24a8,8,0,0,0,4.19-14.81l-104-64a8,8,0,0,0-8.38,0l-104,64A8,8,0,0,0,24,104Zm40,0H96v64H64Zm80,0v64H112V104Zm48,64H160V104h32ZM128,41.39,203.74,88H52.26ZM248,208a8,8,0,0,1-8,8H16a8,8,0,0,1,0-16H240A8,8,0,0,1,248,208Z\"/></g>", "filter": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M221.9,61.38,152,136v58.65a8,8,0,0,1-3.56,6.66l-32,21.33A8,8,0,0,1,104,216V136L34.1,61.38A8,8,0,0,1,40,48H216A8,8,0,0,1,221.9,61.38Z\" opacity=\"0.2\"/><path d=\"M230.6,49.53A15.81,15.81,0,0,0,216,40H40A16,16,0,0,0,28.19,66.76l.08.09L96,139.17V216a16,16,0,0,0,24.87,13.32l32-21.34A16,16,0,0,0,160,194.66V139.17l67.74-72.32.08-.09A15.8,15.8,0,0,0,230.6,49.53ZM40,56h0Zm106.18,74.58A8,8,0,0,0,144,136v58.66L112,216V136a8,8,0,0,0-2.16-5.47L40,56H216Z\"/></g>", "share": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M208,104V216H48V104Z\" opacity=\"0.2\"/><path d=\"M216,112v96a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V112A16,16,0,0,1,56,96H80a8,8,0,0,1,0,16H56v96H200V112H176a8,8,0,0,1,0-16h24A16,16,0,0,1,216,112ZM93.66,69.66,120,43.31V136a8,8,0,0,0,16,0V43.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,69.66Z\"/></g>", "home": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M216,120v96H152V152H104v64H40V120a8,8,0,0,1,2.34-5.66l80-80a8,8,0,0,1,11.32,0l80,80A8,8,0,0,1,216,120Z\" opacity=\"0.2\"/><path d=\"M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z\"/></g>", "more": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M112,56v48a8,8,0,0,1-8,8H56a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8h48A8,8,0,0,1,112,56Zm88-8H152a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V56A8,8,0,0,0,200,48Zm-96,96H56a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V152A8,8,0,0,0,104,144Zm96,0H152a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V152A8,8,0,0,0,200,144Z\" opacity=\"0.2\"/><path d=\"M200,136H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48ZM104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Z\"/></g>", "speaker": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M80,88v80H32a8,8,0,0,1-8-8V96a8,8,0,0,1,8-8Z\" opacity=\"0.2\"/><path d=\"M155.51,24.81a8,8,0,0,0-8.42.88L77.25,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V32A8,8,0,0,0,155.51,24.81ZM32,96H72v64H32ZM144,207.64,88,164.09V91.91l56-43.55Zm54-106.08a40,40,0,0,1,0,52.88,8,8,0,0,1-12-10.58,24,24,0,0,0,0-31.72,8,8,0,0,1,12-10.58ZM248,128a79.9,79.9,0,0,1-20.37,53.34,8,8,0,0,1-11.92-10.67,64,64,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67A79.83,79.83,0,0,1,248,128Z\"/></g>", "speakerOff": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M80,88v80H32a8,8,0,0,1-8-8V96a8,8,0,0,1,8-8Z\" opacity=\"0.2\"/><path d=\"M53.92,34.62A8,8,0,1,0,42.08,45.38L73.55,80H32A16,16,0,0,0,16,96v64a16,16,0,0,0,16,16H77.25l69.84,54.31A8,8,0,0,0,160,224V175.09l42.08,46.29a8,8,0,1,0,11.84-10.76ZM32,96H72v64H32ZM144,207.64,88,164.09V95.89l56,61.6Zm42-63.77a24,24,0,0,0,0-31.72,8,8,0,1,1,12-10.57,40,40,0,0,1,0,52.88,8,8,0,0,1-12-10.59Zm-80.16-76a8,8,0,0,1,1.4-11.23l39.85-31A8,8,0,0,1,160,32v74.83a8,8,0,0,1-16,0V48.36l-26.94,21A8,8,0,0,1,105.84,67.91ZM248,128a79.9,79.9,0,0,1-20.37,53.34,8,8,0,0,1-11.92-10.67,64,64,0,0,0,0-85.33,8,8,0,1,1,11.92-10.67A79.83,79.83,0,0,1,248,128Z\"/></g>", "phone": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M192,56V200H64V56Z\" opacity=\"0.2\"/><path d=\"M176,16H80A24,24,0,0,0,56,40V216a24,24,0,0,0,24,24h96a24,24,0,0,0,24-24V40A24,24,0,0,0,176,16ZM72,64H184V192H72Zm8-32h96a8,8,0,0,1,8,8v8H72V40A8,8,0,0,1,80,32Zm96,192H80a8,8,0,0,1-8-8v-8H184v8A8,8,0,0,1,176,224Z\"/></g>", "plus": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M228,128a12,12,0,0,1-12,12H140v76a12,12,0,0,1-24,0V140H40a12,12,0,0,1,0-24h76V40a12,12,0,0,1,24,0v76h76A12,12,0,0,1,228,128Z\"/></g>", "arrowDown": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M208.49,152.49l-72,72a12,12,0,0,1-17,0l-72-72a12,12,0,0,1,17-17L116,187V40a12,12,0,0,1,24,0V187l51.51-51.52a12,12,0,0,1,17,17Z\"/></g>", "arrowRight": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M224.49,136.49l-72,72a12,12,0,0,1-17-17L187,140H40a12,12,0,0,1,0-24H187L135.51,64.48a12,12,0,0,1,17-17l72,72A12,12,0,0,1,224.49,136.49Z\"/></g>", "arrowLeft": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M228,128a12,12,0,0,1-12,12H69l51.52,51.51a12,12,0,0,1-17,17l-72-72a12,12,0,0,1,0-17l72-72a12,12,0,0,1,17,17L69,116H216A12,12,0,0,1,228,128Z\"/></g>", "x": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z\"/></g>", "check": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z\"/></g>", "star": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z\"/></g>", "play": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z\"/></g>", "pause": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M216,48V208a16,16,0,0,1-16,16H160a16,16,0,0,1-16-16V48a16,16,0,0,1,16-16h40A16,16,0,0,1,216,48ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Z\"/></g>", "flame": "<g transform=\"scale(.09375)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M143.38,17.85a8,8,0,0,0-12.63,3.41l-22,60.41L84.59,58.26a8,8,0,0,0-11.93.89C51,87.53,40,116.08,40,144a88,88,0,0,0,176,0C216,84.55,165.21,36,143.38,17.85Zm40.51,135.49a57.6,57.6,0,0,1-46.56,46.55A7.65,7.65,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z\"/></g>"});
 function ico(name, cls){
   return '<svg class="ico'+(cls?" "+cls:"")+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" '+
     'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+
@@ -3701,7 +3620,11 @@ function fmtFull(iso){ var d=parseISO(iso); return DOW[d.getDay()]+", "+fmtShort
 function renderPlanChrome(){
   document.getElementById("hero-kicker").textContent = state.org || "Meu plano de estudos";
   document.getElementById("hero-title").textContent = state.name;
+  document.getElementById("hero-sub").textContent = state.subtitle ||
+    ("Prova em "+fmtFull(state.examDate)+" · "+fmtDur(Math.round((state.hoursPerDay||2)*60))+" de estudo por dia.");
   document.getElementById("cd-date").textContent = fmtShort(state.examDate)+"/"+parseISO(state.examDate).getFullYear();
+  var bancaTxt=document.getElementById("hero-banca-txt");
+  if(bancaTxt) bancaTxt.textContent="Estilo "+bancaName(state)+" · treino não oficial";
   document.title = "Plataforma de Estudos — "+state.name;
   var sel=document.getElementById("plan-select");
   sel.innerHTML=root.plans.map(function(p){
@@ -3782,25 +3705,21 @@ function renderTop(){
     cdNum.classList.remove("pop"); void cdNum.offsetWidth; cdNum.classList.add("pop");
   }
   document.getElementById("cd-lbl").textContent =
-    left>1?"dias p/ prova":left===1?"dia p/ prova":left===0?"é a prova!":"prova feita";
+    left>1?"dias para a prova":left===1?"dia para a prova":left===0?"é o dia da prova!":"prova realizada";
 
   var all=countable(), done=all.filter(function(i){return i.done;}).length;
   var pct=all.length?Math.round(done/all.length*100):0;
-  var streak=streakDays();
-  var nextSim=sortedItems().filter(function(i){
-    return i.type==="simulado" && i.date>=t && !i.done;
-  })[0];
-  var nextSimTxt = !nextSim ? "—"
-    : nextSim.date===t ? "Hoje"
-    : nextSim.date===addDays(t,1) ? "Amanhã"
-    : DOW_SHORT[parseISO(nextSim.date).getDay()]+" "+fmtShort(nextSim.date);
+  var todayItems=all.filter(function(i){return i.date===t;});
+  var todayDone=todayItems.filter(function(i){return i.done;}).length;
+  var late=all.filter(function(i){return i.date<t && !i.done;}).length;
 
   document.getElementById("stats").innerHTML=
-    '<button type="button" class="stat" data-goto="cronograma" aria-label="Sequência: '+streak+(streak===1?" dia seguido":" dias seguidos")+'. Ver o cronograma"><span class="stat-ico">'+ico("flame")+'</span><span class="v" data-count="streak">'+streak+'</span><span class="l">'+(streak===1?"dia seguido":"dias seguidos")+'</span></button>'+
-    '<button type="button" class="stat" data-stat="concluidas" aria-label="Ver estudos concluídos"><span class="stat-ico gold">'+ico("trophy")+'</span><span class="v" data-count="pct" data-suffix="%">'+pct+'%</span><span class="l">do cronograma</span>'+
-      '<span class="bar"><i style="width:'+pct+'%"></i></span></button>'+
-    '<button type="button" class="stat" data-goto="simulados" aria-label="Próximo simulado: '+nextSimTxt+'. Abrir simulados"><span class="stat-ico rose">'+ico("quiz")+'</span><span class="v small">'+nextSimTxt+'</span><span class="l">próximo simulado</span></button>';
-  var nowStats={ pct:pct, streak:streak };
+    '<button type="button" class="stat" data-stat="concluidas" aria-label="Ver estudos concluídos"><span class="stat-ico gold">'+ico("trophy")+'</span><span class="v" data-count="pct" data-suffix="%">'+pct+'%</span><span class="l">do cronograma concluído ('+done+' de '+all.length+')</span>'+
+      '<span class="bar"><i style="width:'+pct+'%"></i></span><span class="go">Toque para ver os concluídos '+ico("arrowRight")+'</span></button>'+
+    '<button type="button" class="stat" data-stat="hoje" aria-label="Ver estudos de hoje"><span class="stat-ico">'+ico("target")+'</span><span class="v"><span data-count="today">'+todayDone+'</span>/'+todayItems.length+'</span><span class="l">de hoje feitos</span><span class="go">Toque para ver os de hoje '+ico("arrowRight")+'</span></button>'+
+    '<button type="button" class="stat'+(late?' warn':'')+'" data-stat="atrasadas" aria-label="Ver estudos atrasados"><span class="stat-ico">'+ico(late?"alert":"checkCircle")+'</span><span class="v" data-count="late">'+late+'</span><span class="l">'+(late===1?"estudo atrasado":"estudos atrasados")+'</span><span class="go">Toque para ver os atrasados '+ico("arrowRight")+'</span></button>'+
+    '<button type="button" class="stat" data-stat="pendentes" aria-label="Ver estudos pendentes"><span class="stat-ico mint">'+ico("flag")+'</span><span class="v" data-count="left">'+(all.length-done)+'</span><span class="l">restantes até a prova</span><span class="go">Toque para ver os pendentes '+ico("arrowRight")+'</span></button>';
+  var nowStats={ pct:pct, today:todayDone, late:late, left:all.length-done };
   document.querySelectorAll("#stats [data-count]").forEach(function(el){
     var key=el.getAttribute("data-count");
     var from=(prevStats[key]==null?0:prevStats[key]);
@@ -3818,9 +3737,9 @@ function renderMission(){
   var alertBox=document.getElementById("mission-alert");
 
   alertBox.innerHTML = late
-    ? '<button type="button" class="late-line" id="btn-late" aria-label="Ver '+late+(late===1?" estudo atrasado":" estudos atrasados")+'">'+
-      ico("alert")+'<span class="late-txt"><strong>'+late+(late===1?" estudo atrasado":" estudos atrasados")+'</strong></span>'+
-      '<span class="late-go">Ver '+ico("arrowRight")+'</span></button>'
+    ? '<div class="alert"><span class="a-txt">'+ico("alert")+'<span>Você tem <strong>'+late+(late===1?" estudo atrasado":" estudos atrasados")+
+      '</strong>. Sem culpa: pegue o mais importante e siga.</span></span>'+
+      '<button type="button" class="btn primary" id="btn-late">'+ico("list")+'Ver atrasados</button></div>'
     : "";
   var bl=document.getElementById("btn-late");
   if(bl) bl.addEventListener("click",function(){ showFiltered("atrasadas"); });
@@ -8621,23 +8540,6 @@ function genericLesson(title, discName){
   ], [], { noQuiz:true, generic:true });
 }
 
-/* Trava a página atrás do estudo/simulado: ela fica fixa e
-   escondida, então nada aparece vazando no topo da tela. */
-var pageLockY=null;
-function lockPage(){
-  if(pageLockY!==null) return;
-  pageLockY=window.scrollY||window.pageYOffset||0;
-  document.body.style.top=(-pageLockY)+"px";
-  document.body.classList.add("study-open");
-}
-function unlockPage(){
-  if(pageLockY===null){ document.body.classList.remove("study-open"); return; }
-  var y=pageLockY; pageLockY=null;
-  document.body.classList.remove("study-open");
-  document.body.style.top="";
-  window.scrollTo(0,y);
-}
-
 /* ---------- Sessão de estudo ---------- */
 var study=null;
 function studyTarget(){
@@ -8660,15 +8562,15 @@ function openStudy(kind, id){
   document.getElementById("study-disc").textContent=disc.name;
   document.getElementById("study-title").textContent=target.title;
   document.getElementById("study-overlay").classList.add("open");
-  lockPage();
+  document.body.classList.add("study-open");
   renderStudy();
   document.getElementById("study-close").focus();
 }
 function closeStudy(){
   document.getElementById("study-overlay").classList.remove("open");
+  document.body.classList.remove("study-open");
   study=null;
   renderAll();
-  unlockPage();
 }
 function studyScore(){
   var quiz=study.lesson.quiz, hits=0;
@@ -9194,11 +9096,11 @@ function startSimulado(num){
   simRun={ num:num, qs:qs, answers:qs.map(function(){return null;}),
     idx:0, remaining:qs.length*360, paused:false, finished:false,
     errorsAdded:false, xpEarned:0 };
-  document.getElementById("sim-disc-ov").textContent="Estilo "+bancaName(state);
+  document.getElementById("sim-disc-ov").textContent=bancaSelo(state);
   document.getElementById("sim-title-ov").textContent=
-    "Simulado "+num+" da banca";
+    "Simulado "+num+" da banca — "+bancaName(state);
   document.getElementById("sim-overlay").classList.add("open");
-  lockPage();
+  document.body.classList.add("study-open");
   clearInterval(simTimerId);
   simTimerId=setInterval(function(){
     if(!simRun || simRun.paused || simRun.finished) return;
@@ -9212,9 +9114,9 @@ function startSimulado(num){
 function closeSimulado(){
   clearInterval(simTimerId); simTimerId=null;
   document.getElementById("sim-overlay").classList.remove("open");
+  document.body.classList.remove("study-open");
   simRun=null;
   renderAll();
-  unlockPage();
 }
 function simAnsweredCount(){
   return simRun.answers.filter(function(a){return a!=null;}).length;
@@ -9224,16 +9126,16 @@ function renderSimPhase(){
   var phase=document.getElementById("sim-phase");
   var bar=document.getElementById("sim-progress-bar");
   if(simRun.finished){
-    phase.innerHTML="<strong>"+ico("trophy")+"Gabarito comentado</strong><span class=\"sim-answered\">Leia a explicação de cada erro com calma</span>";
+    phase.innerHTML="<strong>"+ico("trophy")+"Gabarito comentado</strong><span>Leia a explicação de cada erro com calma</span>";
     bar.style.width="100%";
     return;
   }
   var low=simRun.remaining<600;
-  phase.innerHTML="<strong>"+ico("quiz")+"Questão "+(simRun.idx+1)+"/"+simRun.qs.length+"</strong>"+
-    "<span class=\"sim-answered\">"+simAnsweredCount()+" respondidas</span>"+
+  phase.innerHTML="<strong>"+ico("quiz")+"Questão "+(simRun.idx+1)+" de "+simRun.qs.length+"</strong>"+
+    "<span>"+simAnsweredCount()+" respondidas</span>"+
     '<span class="sim-timer'+(low?" low":"")+'">'+ico("clock")+fmtClock(simRun.remaining)+"</span>"+
     '<button type="button" class="sim-pause" id="sim-pause">'+
-      (simRun.paused?ico("play")+"Seguir":ico("pause")+"Pausar")+"</button>";
+      (simRun.paused?ico("play")+"Continuar":ico("pause")+"Pausar")+"</button>";
   bar.style.width=Math.round(simAnsweredCount()/simRun.qs.length*100)+"%";
   var pauseBtn=document.getElementById("sim-pause");
   if(pauseBtn) pauseBtn.addEventListener("click",function(){
@@ -9263,7 +9165,7 @@ function renderSimulado(){
     '<p class="study-banca-line">'+ico("target")+"Estilo "+esc(bancaName(state))+
     " · treino não oficial</p>"+
     '<p class="sim-disc-tag"><span class="dot" style="background:'+disc.color+'"></span>'+
-      esc(disc.name)+" · questão "+(simRun.idx+1)+"/"+simRun.qs.length+"</p>"+
+      esc(disc.name)+" · questão "+(simRun.idx+1)+" de "+simRun.qs.length+"</p>"+
     '<p class="study-question">'+esc(q[0]).replace(/\n/g,"<br>")+"</p>"+
     '<div class="study-options">'+q[1].map(function(opt,oi){
       return '<button type="button" class="study-opt'+(chosen===oi?" selected":"")+
@@ -9357,7 +9259,7 @@ function renderSimResult(){
       : studyFeedbackHTML(q, chosen);
     return '<div class="gabarito-item"><div class="study-card">'+
       '<p class="sim-disc-tag"><span class="dot" style="background:'+disc.color+'"></span>'+
-        esc(disc.name)+" · questão "+(i+1)+"/"+simRun.qs.length+"</p>"+
+        esc(disc.name)+" · questão "+(i+1)+" de "+simRun.qs.length+"</p>"+
       '<p class="study-question">'+esc(q[0]).replace(/\n/g,"<br>")+"</p>"+
       '<div class="study-options">'+q[1].map(function(opt,oi){
         var cls="study-opt";
@@ -9550,6 +9452,55 @@ document.addEventListener("click",function(e){
   showWelcome();
   // Abre na tela Início (missão de hoje). As outras telas ficam
   // na barra inferior: Cronograma, Estudar, Simulados e Mais.
+})();
+</script>
+<script>
+/* Ao rolar para ler, o cabeçalho encolhe e o rodapé se recolhe */
+["study-overlay","sim-overlay"].forEach(function(id){
+  var tela=document.getElementById(id); if(!tela) return;
+  var area=tela.querySelector(".study-body"), antes=0, trava=0;
+  area.addEventListener("scroll",function(){
+    var y=area.scrollTop, d=y-antes; antes=y;
+    if(y<8){ tela.classList.remove("lendo","sem-rodape"); return; }
+    var fim=area.scrollHeight-area.clientHeight-y<40;
+    if(fim){ tela.classList.remove("sem-rodape"); trava=Date.now()+400; return; }
+    if(Date.now()<trava) return;
+    if(d>4 && y>40 && (tela.classList.contains("lendo") || area.scrollHeight-area.clientHeight>280)){
+      tela.classList.add("lendo","sem-rodape"); trava=Date.now()+300;
+    } else if(d<-6){ tela.classList.remove("sem-rodape"); trava=Date.now()+300; }
+  },{passive:true});
+});
+</script>
+<script>
+/* Home limpa: só reorganiza o que o app já mostra */
+(function(){
+  var home=document.getElementById("screen-inicio");
+  function q(x){return home.querySelector(x);}
+  function el(tag,cls){var e=document.createElement(tag);e.className=cls;return e;}
+  var h1=q("#hero-title"), bar=q("#game-bar"), main=q(".game-main");
+  var top=el("div","h-top"), pills=el("div","pills"), streak=el("span",""), xp=el("span","");
+  pills.append(streak,xp); top.append(h1,pills); q(".hero").prepend(top);
+  var hello=el("div","h-hello"), days=el("p","h-days"); hello.append(q("#game-greet"),days); main.prepend(hello);
+  var note=el("p","h-note"); note.textContent=q("#hero-banca-txt").textContent; home.append(note);
+  function set(e,v){ if(e.textContent!==v) e.textContent=v; }
+  function update(){
+    set(xp,q("#game-xp-chip").textContent.trim()||"0 XP");
+    set(streak,q("#game-streak-chip").textContent.trim().replace(" seguidos","").replace(" seguido",""));
+    var n=q("#cd-num").textContent, l=q("#cd-lbl").textContent, d=q("#cd-date").textContent.split(", ").pop();
+    set(days,isNaN(+n)?n+" "+l:n+" "+l+", em "+d);
+    var sub=q("#game-sub"), p=sub.textContent.split(" · ");
+    if(p.length===3){ sub.innerHTML=""; [p[0],p[2]].forEach(function(t){var s=el("span","");s.textContent=t;sub.append(s);}); }
+    home.querySelectorAll(".item .title").forEach(function(t){
+      if(t.dataset.cut) return; t.dataset.cut=1;
+      var m=t.textContent.match(/^([^:]+):\s*(.+)$/); if(!m) return;
+      var s=el("small",""); s.textContent=m[2]; t.textContent=m[1]; t.append(s);
+    });
+    var a=q("#mission-alert .a-txt strong"), b=q("#btn-late");
+    if(a){ set(q("#mission-alert .a-txt"),a.textContent); }
+    if(b) set(b,"Ver");
+  }
+  new MutationObserver(update).observe(home,{subtree:true,childList:true,characterData:true});
+  update();
 })();
 </script>
 </body>
