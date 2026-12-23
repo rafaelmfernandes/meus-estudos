@@ -8967,6 +8967,41 @@ function saveStudyResult(){
     save();
   }
 }
+(function(){
+  var area=document.getElementById("study-body"), box=document.getElementById("study-content");
+  var x0=null,y0=0,dx=0,arrastando=false;
+  function botao(dir){
+    var b=document.getElementById(dir<0?"study-next":"study-back");
+    if(!study || study.phase==="result" || b.disabled) return null;
+    /* arrastar não sai nem conclui o estudo: isso só pelos botões */
+    return /Sair|Concluir/.test(b.textContent)?null:b;
+  }
+  function soltar(){ box.style.transform=""; x0=null; arrastando=false; }
+  area.addEventListener("touchstart",function(e){
+    soltar(); dx=0;
+    if(e.touches.length!==1 || e.target.closest("input,textarea,table,pre")) return;
+    x0=e.touches[0].clientX; y0=e.touches[0].clientY;
+    box.classList.remove("vira-next","vira-back");
+  },{passive:true});
+  area.addEventListener("touchmove",function(e){
+    if(x0===null) return;
+    if(e.touches.length!==1){ soltar(); return; }
+    dx=e.touches[0].clientX-x0;
+    var dy=e.touches[0].clientY-y0;
+    if(!arrastando){
+      if(Math.abs(dy)>12 && Math.abs(dy)>Math.abs(dx)){ x0=null; return; }
+      arrastando=Math.abs(dx)>12 && Math.abs(dx)>Math.abs(dy)*1.4;
+    }
+    if(arrastando && !reducedMotion()) box.style.transform="translateX("+(botao(dx<0?-1:1)?dx*0.6:dx*0.12)+"px)";
+  },{passive:true});
+  area.addEventListener("touchend",function(){
+    var b=arrastando && Math.abs(dx)>70 ? botao(dx<0?-1:1) : null;
+    var classe=dx<0?"vira-next":"vira-back";
+    soltar();
+    if(b){ b.click(); box.classList.remove("page-fade"); box.classList.add(classe); }
+  });
+  area.addEventListener("touchcancel",soltar);
+})();
 function richText(t){ return richTextBase(t).replace(/(<li[^>]*>)([^<:]{2,40}:)/g,"$1<strong>$2</strong>"); }
 function richTextBase(text){
   /* texto simples -> parágrafos e listas; **negrito**; links viram botão */
@@ -9950,6 +9985,12 @@ document.addEventListener("click",function(e){
 #study-overlay .study-opt .opt-txt,#sim-overlay .study-opt .opt-txt,#sim-overlay .study-card p{font-family:Nunito,var(--font-sans);font-weight:500}
 #study-overlay .study-card .study-question,#sim-overlay .study-card .study-question{font-weight:600}
 #study-overlay .study-card strong{font-weight:800}
+#study-body,#study-body *{touch-action:pan-y pinch-zoom}
+#study-body{overflow-x:hidden}
+#study-content.vira-next{animation:viraNext .28s ease-out}
+#study-content.vira-back{animation:viraBack .28s ease-out}
+@keyframes viraNext{from{opacity:0;transform:translateX(45%)}to{opacity:1;transform:none}}
+@keyframes viraBack{from{opacity:0;transform:translateX(-45%)}to{opacity:1;transform:none}}
 </style>
 <script>
 document.addEventListener("DOMContentLoaded",function(){
