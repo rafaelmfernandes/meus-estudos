@@ -1732,6 +1732,8 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 .tema[aria-pressed="true"]{border-color:var(--brand)}
 .tema i{display:flex;height:24px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
 .tema b{display:block}
+html,body,body *{touch-action:manipulation}
+@media(pointer:coarse){input,select,textarea{font-size:16px!important}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap">
 <script>try{var c=localStorage.getItem('tema-cor');if(c)document.documentElement.setAttribute('data-cor',c)}catch(e){}</script>
