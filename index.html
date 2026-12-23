@@ -1522,25 +1522,245 @@
     .study-opt{padding:12px;font-size:15.5px}
     .study-foot .btn{font-size:15px;padding-left:13px;padding-right:13px}
   }
+  /* ============================================================
+     Correção mobile (prints do celular): home limpa, topo vinho
+     contínuo até a borda, estudo/simulado opacos em tela cheia
+     sem vazar a página de trás, sem barra lateral de rolagem,
+     simulado cabendo na tela e menu inferior mais baixo.
+     ============================================================ */
+  :root{
+    /* O topo do gradiente é uma cor só (#38122a, igual ao
+       theme-color e ao fundo html/body): nada de faixa de outro
+       roxo atrás do relógio/bateria. Os brilhos ficam embaixo. */
+    --grad-hero:radial-gradient(540px 300px at 94% 122%,rgba(246,196,83,.30),rgba(246,196,83,0) 62%),
+      radial-gradient(480px 320px at -10% 116%,rgba(201,79,124,.34),rgba(201,79,124,0) 60%),
+      linear-gradient(180deg,#38122a 0%,#42142f 32%,#571939 64%,#6d1f45 100%);
+  }
+  html{background:#38122a}
+  .hero::after,.welcome::after{opacity:.42;
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,transparent 52px,rgba(0,0,0,.5) 96px,#000 150px);
+    mask-image:linear-gradient(180deg,transparent 0,transparent 52px,rgba(0,0,0,.5) 96px,#000 150px)}
 
-  /* ===== Correção: app instalado no celular ===== */
-  /* 1) Estudo, quiz, simulado e boas-vindas: presos às bordas reais.
-        100lvh passava da tela e cortava os botões do rodapé. */
-  .welcome,.study-overlay{top:0;right:0;bottom:0;left:0;height:auto;min-height:0}
-  /* 2) Com o estudo aberto, nada da tela inicial aparece por trás */
+  /* Sem barra lateral de rolagem visível: rola com o dedo. */
+  .study-body,.modal,.pills{scrollbar-width:none;-ms-overflow-style:none}
+  .study-body::-webkit-scrollbar,.modal::-webkit-scrollbar,.pills::-webkit-scrollbar{
+    width:0;height:0;display:none}
+  @media(max-width:899px){
+    html,body{background-color:#38122a;scrollbar-width:none;-ms-overflow-style:none}
+    html::-webkit-scrollbar,body::-webkit-scrollbar{width:0;height:0;display:none}
+    *{scrollbar-width:none}
+    *::-webkit-scrollbar{width:0;height:0;display:none}
+    /* Faixa vinho fixa atrás do relógio/bateria: o conteúdo que
+       rola nunca aparece atrás do relógio e o topo é contínuo. */
+    body::before{content:"";position:fixed;top:0;left:0;right:0;z-index:65;
+      height:env(safe-area-inset-top,0px);background:#38122a;pointer-events:none}
+  }
+
+  /* ---------- Home nova e limpa ---------- */
+  .hero.home-hero{margin:0 -14px;border-radius:0 0 24px 24px;
+    padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px}
+  .home-hero-top{position:relative;z-index:1;display:flex;align-items:flex-start;
+    justify-content:space-between;gap:12px}
+  .home-hero-txt{flex:1;min-width:0}
+  .hero .home-greet{font-size:27px;line-height:1.12;margin:0;font-weight:850;letter-spacing:-.022em}
+  .home-plan-line{margin:5px 0 0;color:#ecd7e2;font-size:13px;line-height:1.4;
+    display:flex;flex-wrap:wrap;gap:2px 6px}
+  .home-plan-line strong{color:#fff;font-weight:800}
+  .home-countdown{flex:none;min-width:104px;padding:8px 10px;border-radius:15px}
+  .home-cd-main{display:flex;align-items:baseline;justify-content:center;gap:5px}
+  .home-countdown .num{font-size:25px}
+  .home-countdown .lbl{font-size:11.5px;margin:0;color:#f3dce8;font-weight:700;white-space:nowrap}
+  .home-countdown .date{font-size:11px;margin-top:2px;justify-content:center;white-space:nowrap}
+  .hero .game-bar.home-level{display:flex;align-items:center;gap:10px;margin-top:12px;
+    padding:8px 12px 8px 7px;border-radius:16px;position:relative;z-index:1;
+    background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);box-shadow:none}
+  .hero .game-bar.home-level .mascot{width:44px}
+  .home-level .game-main{flex:1;min-width:0}
+  .home-level-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .home-level .game-sub{margin:0;color:#fff;font-size:13.5px;font-weight:750;line-height:1.35;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .home-level .game-chip.xp{flex:none;font-size:12.5px;padding:5px 10px}
+  .home-xp-row{display:flex;align-items:center;gap:9px;margin-top:7px}
+  .home-xp-row .xp-bar{flex:1;height:8px;margin:0;background:rgba(255,255,255,.22)}
+  .home-xp-next{flex:none;font-size:11.5px;color:#ecd7e2;font-variant-numeric:tabular-nums}
+
+  #missao{margin-top:12px;padding:15px}
+  .mission-head{display:flex;gap:11px;align-items:center;margin-bottom:12px}
+  .mission-head .h-ico{width:36px;height:36px;border-radius:11px}
+  .mission-head .h-ico .ico{width:19px;height:19px}
+  #missao h2{font-size:18px;margin:0}
+  #missao .sub{margin:1px 0 0;font-size:13px;line-height:1.4}
+  .mission-list{gap:9px}
+  .mission-list .item{padding:13px}
+  .mission-list .item .title{font-size:15.5px;line-height:1.42}
+  .mission-list .item .meta{font-size:12.5px}
+  .mission-list .item .actions{flex-wrap:nowrap}
+  .mission-list .action-btn{min-height:46px;font-size:12.5px;padding:8px 10px;line-height:1.25}
+  .mission-list .action-btn .ico{width:15px;height:15px;flex:none}
+  .mission-list .item .study-btn{flex:1.5 1 0;min-height:48px}
+  .mission-list .item .action-btn[data-act="review"]{flex:1 1 0}
+
+  /* Atrasados: aviso de uma linha, tocável */
+  .late-line{display:flex;align-items:center;gap:9px;width:100%;margin-top:10px;
+    padding:10px 13px;border-radius:14px;border:1.5px solid #f0bda9;background:#fdf0ec;
+    color:#8c3524;font-size:13.5px;font-weight:750;text-align:left;min-height:46px;
+    transition:transform .16s var(--ease),background .2s}
+  .late-line:active{transform:scale(.985);background:#fde4dc}
+  .late-line>.ico{width:18px;height:18px;color:#c2543a;flex:none}
+  .late-line .late-txt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .late-line .late-go{display:inline-flex;align-items:center;gap:3px;color:#a63d24;
+    font-weight:850;flex:none}
+  .late-line .late-go .ico{width:15px;height:15px}
+
+  /* Três indicadores pequenos */
+  .home-stats{grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+  .home-stats .stat{padding:11px 8px 10px;border-radius:16px;text-align:center;
+    display:flex;flex-direction:column;align-items:center}
+  .home-stats .stat-ico{width:30px;height:30px;border-radius:9px;margin:0 0 5px}
+  .home-stats .stat-ico .ico{width:17px;height:17px}
+  .home-stats .stat:first-child .stat-ico{color:#c2543a;background:#fdeae6}
+  .home-stats .stat-ico.rose{color:#a63d63;background:#fbe9f0}
+  .home-stats .v{font-size:20px;line-height:1.15}
+  .home-stats .v.small{font-size:16.5px;padding-top:2px;white-space:nowrap}
+  .home-stats .l{font-size:11.5px;line-height:1.3;margin-top:1px}
+  .home-stats .bar{width:100%;height:6px;margin-top:7px}
+
+  /* Atalhos em ícones */
+  .home-shortcuts{grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px}
+  .home-shortcuts .shortcut{flex-direction:column;align-items:center;justify-content:center;
+    gap:7px;min-height:80px;padding:11px 4px;border-radius:16px;text-align:center}
+  .home-shortcuts .sc-ico{width:42px;height:42px;border-radius:14px}
+  .home-shortcuts .sc-lbl{font-size:12.5px;font-weight:800;color:var(--brand2);line-height:1.2}
+
+  @media(max-width:380px){
+    .hero .home-greet{font-size:24.5px}
+    .home-plan-line{font-size:12.5px}
+    .home-countdown{min-width:96px;padding:7px 8px}
+    .home-countdown .num{font-size:23px}
+    .hero .game-bar.home-level .mascot{width:40px}
+    .home-level .game-sub{font-size:13px}
+    #missao{padding:14px 13px}
+    .mission-list .item{padding:12px}
+    .home-stats .v{font-size:18px}
+    .home-stats .v.small{font-size:15px}
+    .home-shortcuts .shortcut{min-height:76px}
+    .home-shortcuts .sc-ico{width:38px;height:38px}
+  }
+  @media(min-width:900px){
+    .hero.home-hero{margin:0;border-radius:24px;padding:24px 26px 20px}
+    .hero .home-greet{font-size:32px}
+    .home-plan-line{font-size:14px}
+    .home-countdown{min-width:122px;padding:10px 14px}
+    .home-countdown .num{font-size:30px}
+    .hero .game-bar.home-level{max-width:640px}
+    #missao{padding:18px}
+    .home-stats{gap:12px}
+    .home-stats .stat{padding:14px 10px 12px}
+    .home-shortcuts .shortcut{min-height:96px}
+    .home-shortcuts .sc-ico{width:48px;height:48px}
+    .home-shortcuts .sc-lbl{font-size:14px}
+  }
+
+  /* ---------- Menu inferior mais baixo ---------- */
+  @media(max-width:899px){
+    :root{--nav-h:52px}
+    .wrap{padding-bottom:calc(var(--nav-h) + 16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .bottom-nav{padding:3px 6px calc(3px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .nav-btn{min-height:46px;padding:2px;gap:0;font-size:10px;line-height:1.1;border-radius:12px}
+    .nav-btn .nav-ico{width:38px;height:22px}
+    .nav-btn .nav-ico .ico{width:19px;height:19px}
+    .nav-btn.on::after{bottom:0}
+    .nav-orb{width:42px;height:42px;transform:translateY(-6px);border-width:1.5px}
+    .nav-center:active .nav-orb{transform:translateY(-4px) scale(.94)}
+    .nav-orb .mascot{width:35px;margin-top:4px}
+    .nav-center .nav-lbl{margin-top:-7px}
+    .toast{bottom:calc(var(--nav-h) + 10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  }
+
+  /* ---------- Estudo/quiz e simulado: opacos, tela cheia ----------
+     100dvh (não 100lvh) + min-height:0 na área rolável: o rodapé
+     nunca fica fora da tela e a home nunca vaza por trás. */
+  .study-overlay,.welcome{top:0;right:0;bottom:0;left:0;width:100%;
+    height:100vh;height:100dvh;min-height:0;opacity:1;transform:none}
+  .study-overlay{z-index:90;background:var(--bg)}
+  .welcome{z-index:120;background:var(--grad-hero)}
+  body.study-open{position:fixed;left:0;right:0;width:100%;overflow:hidden}
+  body.welcome-open{overflow:hidden}
   body.study-open .wrap,body.study-open .bottom-nav{visibility:hidden}
-  body.study-open .study-overlay.open{visibility:visible}
-  @media(max-width:899px){
-    /* 3) Topo na mesma cor da barra de status, sem emenda */
-    .hero,.study-head{background:
-      linear-gradient(180deg,#38122a 0,#38122a env(safe-area-inset-top,0px),rgba(56,18,42,0) calc(env(safe-area-inset-top,0px) + 72px)),
-      var(--grad-hero)}
-    /* 4) Menu inferior encostado embaixo, como em app nativo */
-    .bottom-nav{padding-bottom:max(6px,calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 16px))}
+  body.study-open .toast{
+    bottom:calc(68px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+
+  .study-head{padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px}
+  .study-disc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  #sim-overlay .study-title{display:block;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;-webkit-line-clamp:unset}
+  .study-segments,.study-progress{margin-top:9px}
+  .study-meta{margin-top:7px;flex-wrap:nowrap}
+  .study-phase{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;min-width:0}
+  .study-phase strong{flex:none}
+  .sim-timer{font-size:14px;flex:none}
+  .sim-pause{min-height:34px;padding:4px 11px;flex:none;
+    display:inline-flex;align-items:center;gap:5px}
+  .sim-pause .ico{width:14px;height:14px}
+  .study-meta .xp-chip{flex:none}
+  @media(max-width:560px){.sim-answered{display:none}
+    /* Questão + cronômetro + Pausar/Seguir + XP discreto numa
+       linha só, sem corte, até em 360px. */
+    #sim-overlay .study-head{padding-left:12px;padding-right:12px}
+    #sim-overlay .study-meta{gap:8px}
+    #sim-overlay .study-phase{gap:4px 6px;font-size:12.5px}
+    #sim-overlay .study-phase strong{gap:5px}
+    #sim-overlay .study-phase strong .ico{width:14px;height:14px}
+    #sim-overlay .sim-timer{font-size:13px;gap:5px}
+    #sim-overlay .sim-timer .ico{width:14px;height:14px}
+    #sim-overlay .sim-pause{padding:4px 9px;font-size:12.5px;gap:4px}
+    #sim-overlay .sim-pause .ico{width:13px;height:13px}
+    #sim-overlay .study-meta .xp-chip{padding:4px 8px;font-size:12px;gap:4px}
+    #sim-overlay .study-meta .xp-chip .ico{width:12px;height:12px}
+    .sim-disc-tag{font-size:12px;letter-spacing:.03em;white-space:nowrap;
+      overflow:hidden;text-overflow:ellipsis;max-width:100%}}
+
+  .study-lila{padding:8px 12px 0}
+  .study-lila-in{padding:5px 12px 5px 6px;border-radius:15px}
+  .study-lila .mascot{width:38px}
+  #sim-overlay .study-lila .mascot{width:34px}
+  .speech{font-size:13.5px;line-height:1.38}
+  .study-body{flex:1 1 auto;min-height:0;padding:10px 12px 18px;
+    overscroll-behavior:contain}
+  .study-card{padding:18px 16px}
+  .study-opt{min-height:54px;padding:12px 13px}
+  .sim-nav-grid button{width:38px;height:38px}
+  .study-foot{background:#fffdfb;backdrop-filter:none;-webkit-backdrop-filter:none;
+    padding:8px 12px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .study-foot .btn{min-height:50px}
+  @media(min-width:700px){
+    .study-body{padding:16px}
+    .study-card{padding:28px 32px}
+    .study-lila{padding:10px 16px 0}
   }
-  @media(max-width:899px){
-    .study-foot{padding-bottom:max(12px,calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 8px))}
+  @media(max-width:380px){
+    .study-head{padding-left:14px;padding-right:14px}
+    .study-title{font-size:17.5px}
+    .study-phase{font-size:12.5px;gap:4px 8px}
+    .study-meta .xp-chip{padding:4px 8px;font-size:12px}
+    .speech{font-size:13px}
+    .study-card{padding:16px 14px}
+    .study-question{font-size:17px}
+    .study-opt{font-size:15px;padding:11px 12px}
   }
+
+  /* Boas-vindas: vinho contínuo, sem faixa no topo */
+  .welcome-in{min-height:0;
+    padding:calc(22px + env(safe-area-inset-top,0px)) 24px
+      calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .welcome-timer{top:env(safe-area-inset-top,0px)}
+  .welcome-sound{top:calc(10px + env(safe-area-inset-top,0px))}
+
+  /* Modais dentro da área visível */
+  .overlay{height:100vh;height:100dvh}
+  .modal{max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px)}
+  @media print{body::before{display:none!important}}
+
 </style>
 </head>
 <body>
@@ -1548,102 +1768,48 @@
 
   <!-- ===== Tela: Início ===== -->
   <section class="screen active" id="screen-inicio" data-screen="inicio" aria-label="Início">
-    <header class="hero">
-    <div class="hero-top">
-      <div class="hero-txt">
-        <p class="hero-kicker"><span class="ico-slot " data-ico="sparkle" aria-hidden="true"></span><span id="hero-kicker">Prefeitura de Aparecida de Goiânia/GO</span></p>
-        <h1 id="hero-title">Agente Educativo</h1>
-        <p class="hero-sub" id="hero-sub">Cronograma de 06/12/2026 a 30/01/2027 · 2h por dia (1h de teoria + 1h de questões) · sábado é dia de simulado.</p>
-        <p class="hero-banca" id="hero-banca"><span class="ico-slot " data-ico="target" aria-hidden="true"></span><span id="hero-banca-txt">Estilo Instituto Verbena/UFG · treino não oficial</span></p>
-      </div>
-      <div class="hero-side">
-        <svg class="hero-art" viewBox="0 0 230 176" role="img" aria-label="Ilustração de um livro aberto com um coração, um lápis e brilhos saindo das páginas">
-          <defs>
-            <linearGradient id="artGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6c453"/><stop offset="1" stop-color="#e39a2d"/></linearGradient>
-            <linearGradient id="artRose" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2a0bf"/><stop offset="1" stop-color="#c94f7c"/></linearGradient>
-            <linearGradient id="artPage" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f6e3cf"/></linearGradient>
-          </defs>
-          <circle cx="115" cy="92" r="75" fill="rgba(255,255,255,.07)"/>
-          <circle cx="115" cy="92" r="85" fill="none" stroke="rgba(246,196,83,.45)" stroke-width="1.6" stroke-dasharray="3 7" stroke-linecap="round"/>
-          <g transform="translate(36 40)"><path class="tw" d="M0 -11 L2.6 -2.6 L11 0 L2.6 2.6 L0 11 L-2.6 2.6 L-11 0 L-2.6 -2.6 Z" fill="#f6c453"/></g>
-          <g transform="translate(197 33) scale(.8)"><path class="tw" style="animation-delay:.7s" d="M0 -11 L2.6 -2.6 L11 0 L2.6 2.6 L0 11 L-2.6 2.6 L-11 0 L-2.6 -2.6 Z" fill="#f2a0bf"/></g>
-          <g transform="translate(207 105) scale(.62)"><path class="tw" style="animation-delay:1.3s" d="M0 -11 L2.6 -2.6 L11 0 L2.6 2.6 L0 11 L-2.6 2.6 L-11 0 L-2.6 -2.6 Z" fill="#f6c453"/></g>
-          <g transform="translate(23 113) scale(.7)"><path class="tw" style="animation-delay:.4s" d="M0 -11 L2.6 -2.6 L11 0 L2.6 2.6 L0 11 L-2.6 2.6 L-11 0 L-2.6 -2.6 Z" fill="#fff3df"/></g>
-          <circle cx="55" cy="17" r="3" fill="#f6c453" opacity=".85"/>
-          <circle cx="183" cy="145" r="3.4" fill="#f2a0bf" opacity=".9"/>
-          <circle cx="29" cy="150" r="2.8" fill="#f6c453" opacity=".8"/>
-          <g stroke="#7fc8a9" stroke-width="3" fill="none" stroke-linecap="round">
-            <path d="M36 152 C27 130 29 108 42 91"/>
-            <path d="M194 152 C203 130 201 108 188 91"/>
-          </g>
-          <g fill="#7fc8a9">
-            <ellipse cx="30" cy="130" rx="11" ry="5.4" transform="rotate(-40 30 130)"/>
-            <ellipse cx="33" cy="110" rx="10" ry="5" transform="rotate(-58 33 110)"/>
-            <ellipse cx="42" cy="94" rx="9" ry="4.6" transform="rotate(-72 42 94)"/>
-            <ellipse cx="200" cy="130" rx="11" ry="5.4" transform="rotate(40 200 130)"/>
-            <ellipse cx="197" cy="110" rx="10" ry="5" transform="rotate(58 197 110)"/>
-            <ellipse cx="188" cy="94" rx="9" ry="4.6" transform="rotate(72 188 94)"/>
-          </g>
-          <g class="art-float">
-            <path d="M115 67 C96 53 68 48 42 52 L42 135 C68 131 96 136 115 150 C134 136 162 131 188 135 L188 52 C162 48 134 53 115 67 Z" fill="url(#artGold)"/>
-            <path d="M115 61 C97 48 71 43 48 47 L48 127 C71 123 97 128 115 141 C133 128 159 123 182 127 L182 47 C159 43 133 48 115 61 Z" fill="url(#artPage)"/>
-            <path d="M115 61 L115 141" stroke="#e3cdb4" stroke-width="2.4"/>
-            <g stroke="#c98aa6" stroke-width="4.4" stroke-linecap="round" fill="none" opacity=".8">
-              <path d="M60 67 C74 64 92 66 104 73"/>
-              <path d="M60 83 C74 80 92 82 104 89"/>
-              <path d="M60 99 C74 96 92 98 104 105"/>
-            </g>
-            <g stroke="#d9b48a" stroke-width="4.4" stroke-linecap="round" fill="none" opacity=".9">
-              <path d="M126 73 C138 66 156 64 170 67"/>
-              <path d="M126 89 C138 82 156 80 170 83"/>
-              <path d="M126 105 C138 98 152 96 164 98"/>
-            </g>
-            <path d="M82 108l1.6 3.4 3.7.4-2.7 2.5.7 3.7-3.3-1.9-3.3 1.9.7-3.7-2.7-2.5 3.7-.4Z" fill="#e39a2d"/>
-            <path d="M150 126 L150 154 L158 147 L166 154 L166 124 C161 123 155 124 150 126 Z" fill="url(#artRose)"/>
-          </g>
-          <path class="art-heart" d="M115 53 C101 41 96 31 102 23 C107 16 115 19 115 27 C115 19 123 16 128 23 C134 31 129 41 115 53 Z" fill="url(#artRose)" stroke="#ffd9e8" stroke-width="2"/>
-          <g transform="rotate(26 193 122)">
-            <rect x="186" y="80" width="14" height="11" rx="4.5" fill="#f2a0bf"/>
-            <rect x="186" y="89" width="14" height="5" fill="#c94f7c"/>
-            <rect x="186" y="94" width="14" height="44" rx="3" fill="url(#artGold)"/>
-            <path d="M186 138 L200 138 L193 155 Z" fill="#f6e3cf"/>
-            <path d="M190.2 146.6 L195.8 146.6 L193 155 Z" fill="#4e1531"/>
-          </g>
-        </svg>
-        <div class="countdown" aria-label="Contagem regressiva para a prova">
-          <div class="num" id="cd-num">–</div>
-          <div class="lbl" id="cd-lbl">dias para a prova</div>
-          <div class="date"><span class="ico-slot " data-ico="calendar" aria-hidden="true"></span><span id="cd-date">domingo, 31/01/2027</span></div>
+    <header class="hero home-hero">
+      <div class="home-hero-top">
+        <div class="home-hero-txt">
+          <h1 class="home-greet" id="game-greet">Olá, Rose!</h1>
+          <p class="home-plan-line"><strong id="hero-title">Agente Educativo</strong><span aria-hidden="true">·</span><span id="hero-kicker">Prefeitura de Aparecida de Goiânia/GO</span></p>
+        </div>
+        <div class="countdown home-countdown" aria-label="Contagem regressiva para a prova">
+          <span class="home-cd-main"><span class="num" id="cd-num">–</span><span class="lbl" id="cd-lbl">dias p/ prova</span></span>
+          <span class="date"><span class="ico-slot" data-ico="calendar" aria-hidden="true"></span><span id="cd-date">31/01/2027</span></span>
         </div>
       </div>
-    </div>
-  <div class="game-bar" id="game-bar" aria-label="Seus pontinhos e seu nível">
-    <span id="game-mascot"></span>
-    <div class="game-main">
-      <p class="game-greet" id="game-greet">Olá, Rose!</p>
-      <p class="game-sub" id="game-sub"></p>
-      <div class="xp-bar" aria-hidden="true"><i id="game-xp-fill" style="width:0%"></i></div>
-    </div>
-    <div class="game-chips">
-      <span class="game-chip xp" id="game-xp-chip"></span>
-      <span class="game-chip streak" id="game-streak-chip"></span>
-    </div>
-  </div>
-  </header>
+      <div class="game-bar home-level" id="game-bar" aria-label="Seus pontinhos e seu nível">
+        <span id="game-mascot"></span>
+        <div class="game-main">
+          <div class="home-level-row">
+            <p class="game-sub" id="game-sub"></p>
+            <span class="game-chip xp" id="game-xp-chip"></span>
+          </div>
+          <div class="home-xp-row">
+            <div class="xp-bar" aria-hidden="true"><i id="game-xp-fill" style="width:0%"></i></div>
+            <span class="home-xp-next" id="game-xp-next"></span>
+          </div>
+        </div>
+      </div>
+    </header>
     <section class="card" id="missao" aria-labelledby="mission-title">
-      <h2 id="mission-title"><span class="h-ico"><span class="ico-slot " data-ico="target" aria-hidden="true"></span></span>Missão de hoje</h2>
-      <p class="sub" id="mission-sub"></p>
-      <div class="mission-lila"><span id="mission-mascot"></span><p id="mission-lila-txt"></p></div>
-      <p class="help">Toque em <strong><span class="ico-slot " data-ico="book" aria-hidden="true"></span> “Estudar agora”</strong> para ler o material do tema e responder às perguntas aqui mesmo, sem sair da plataforma. Quando terminar um estudo, marque a caixinha dele.</p>
-      <div id="mission-alert"></div>
+      <div class="mission-head">
+        <span class="h-ico"><span class="ico-slot" data-ico="target" aria-hidden="true"></span></span>
+        <div>
+          <h2 id="mission-title">Missão de hoje</h2>
+          <p class="sub" id="mission-sub"></p>
+        </div>
+      </div>
       <div class="mission-list" id="mission-list"></div>
     </section>
-    <div class="stats" id="stats"></div>
-    <nav class="shortcuts" aria-label="Atalhos">
-      <button type="button" class="shortcut" data-goto="simulados"><span class="sc-ico gold"><span class="ico-slot" data-ico="quiz" aria-hidden="true"></span></span><span class="sc-txt"><strong>Simulado da banca</strong><small>Prova completa</small></span><span class="ico-slot" data-ico="arrowRight" aria-hidden="true"></span></button>
-      <button type="button" class="shortcut" data-goto="caderno"><span class="sc-ico rose"><span class="ico-slot" data-ico="notebook" aria-hidden="true"></span></span><span class="sc-txt"><strong>Caderno de erros</strong><small>Erro vira ponto</small></span><span class="ico-slot" data-ico="arrowRight" aria-hidden="true"></span></button>
-      <button type="button" class="shortcut" data-goto="guia"><span class="sc-ico mint"><span class="ico-slot" data-ico="compass" aria-hidden="true"></span></span><span class="sc-txt"><strong>Guia de estudos</strong><small>Método e pontos</small></span><span class="ico-slot" data-ico="arrowRight" aria-hidden="true"></span></button>
-      <button type="button" class="shortcut" data-goto="edital"><span class="sc-ico"><span class="ico-slot" data-ico="checklist" aria-hidden="true"></span></span><span class="sc-txt"><strong>Edital</strong><small>Tópicos do edital</small></span><span class="ico-slot" data-ico="arrowRight" aria-hidden="true"></span></button>
+    <div id="mission-alert"></div>
+    <div class="stats home-stats" id="stats" aria-label="Seus indicadores"></div>
+    <nav class="shortcuts home-shortcuts" aria-label="Atalhos">
+      <button type="button" class="shortcut" data-goto="simulados" aria-label="Simulado da banca"><span class="sc-ico gold"><span class="ico-slot" data-ico="quiz" aria-hidden="true"></span></span><span class="sc-lbl">Simulado</span></button>
+      <button type="button" class="shortcut" data-goto="caderno" aria-label="Caderno de erros"><span class="sc-ico rose"><span class="ico-slot" data-ico="notebook" aria-hidden="true"></span></span><span class="sc-lbl">Caderno</span></button>
+      <button type="button" class="shortcut" data-goto="guia" aria-label="Guia de estudos"><span class="sc-ico mint"><span class="ico-slot" data-ico="compass" aria-hidden="true"></span></span><span class="sc-lbl">Guia</span></button>
+      <button type="button" class="shortcut" data-goto="edital" aria-label="Edital verticalizado"><span class="sc-ico"><span class="ico-slot" data-ico="checklist" aria-hidden="true"></span></span><span class="sc-lbl">Edital</span></button>
     </nav>
   </section>
 
@@ -2967,32 +3133,17 @@ function greetingByHour(){
 function studiedToday(){ return !!root.game.days[todayISO()]; }
 
 function renderGame(){
-  var xp=root.game.xp, info=levelInfo(xp), streak=streakDays();
+  var xp=root.game.xp, info=levelInfo(xp);
   setMascot(document.getElementById("game-mascot"), studiedToday()?"happy":"idle");
   var navMascot=document.getElementById("nav-mascot");
   if(navMascot) setMascot(navMascot, studiedToday()?"happy":"idle");
   document.getElementById("game-greet").textContent=greetingByHour()+", Rose!";
   document.getElementById("game-sub").textContent=
-    "Nível "+info.level+" · "+info.title+" · faltam "+(info.need-info.into)+" XP";
+    "Nível "+info.level+" · "+info.title;
   document.getElementById("game-xp-fill").style.width=info.pct+"%";
   document.getElementById("game-xp-chip").innerHTML=ico("star")+xp+" XP";
-  document.getElementById("game-streak-chip").innerHTML=ico("flame")+
-    (streak===0?"Comece hoje":streak===1?"1 dia seguido":streak+" dias seguidos");
-  /* Lila na missão de hoje */
-  setMascot(document.getElementById("mission-mascot"), studiedToday()?"happy":"idle");
-  var t=todayISO();
-  var todayItems=state.items.filter(function(i){return i.date===t && i.type!=="descanso";});
-  var doneToday=todayItems.filter(function(i){return i.done;}).length;
-  var txt;
-  if(todayItems.length && doneToday===todayItems.length)
-    txt="<strong>Missão de hoje cumprida, Rose!</strong> A Lila está orgulhosa. Descanse sem culpa.";
-  else if(doneToday>0)
-    txt="Você já fez <strong>"+doneToday+" de "+todayItems.length+"</strong> de hoje, Rose. Falta pouquinho!";
-  else if(todayItems.length)
-    txt="Oi, Rose! Eu sou a <strong>Lila</strong>. Vamos fazer a missão de hoje juntas?";
-  else
-    txt="Oi, Rose! Eu sou a <strong>Lila</strong>, sua corujinha de estudos. Hoje é dia de respirar — ou revisar um tema.";
-  document.getElementById("mission-lila-txt").innerHTML=txt;
+  document.getElementById("game-xp-next").textContent=
+    "faltam "+(info.need-info.into)+" XP";
   updateStudyChip();
 }
 function updateStudyChip(bump){
@@ -3279,6 +3430,7 @@ function showWelcome(){
   welcomeFirstTapAt=0;
   renderVoiceSettings();
   box.classList.add("open");
+  document.body.classList.add("welcome-open");
   document.body.style.overflow="hidden";
   document.getElementById("welcome-btn").focus();
   scheduleWelcomeClose(root.game.voiceWelcome?8000:6000);
@@ -3296,6 +3448,7 @@ function closeWelcome(){
   var box=document.getElementById("welcome");
   if(!box) return;
   box.classList.add("leaving");
+  document.body.classList.remove("welcome-open");
   document.body.style.overflow="";
   setTimeout(function(){ box.classList.remove("open","leaving"); },400);
 }
@@ -3548,11 +3701,7 @@ function fmtFull(iso){ var d=parseISO(iso); return DOW[d.getDay()]+", "+fmtShort
 function renderPlanChrome(){
   document.getElementById("hero-kicker").textContent = state.org || "Meu plano de estudos";
   document.getElementById("hero-title").textContent = state.name;
-  document.getElementById("hero-sub").textContent = state.subtitle ||
-    ("Prova em "+fmtFull(state.examDate)+" · "+fmtDur(Math.round((state.hoursPerDay||2)*60))+" de estudo por dia.");
   document.getElementById("cd-date").textContent = fmtShort(state.examDate)+"/"+parseISO(state.examDate).getFullYear();
-  var bancaTxt=document.getElementById("hero-banca-txt");
-  if(bancaTxt) bancaTxt.textContent="Estilo "+bancaName(state)+" · treino não oficial";
   document.title = "Plataforma de Estudos — "+state.name;
   var sel=document.getElementById("plan-select");
   sel.innerHTML=root.plans.map(function(p){
@@ -3633,21 +3782,25 @@ function renderTop(){
     cdNum.classList.remove("pop"); void cdNum.offsetWidth; cdNum.classList.add("pop");
   }
   document.getElementById("cd-lbl").textContent =
-    left>1?"dias para a prova":left===1?"dia para a prova":left===0?"é o dia da prova!":"prova realizada";
+    left>1?"dias p/ prova":left===1?"dia p/ prova":left===0?"é a prova!":"prova feita";
 
   var all=countable(), done=all.filter(function(i){return i.done;}).length;
   var pct=all.length?Math.round(done/all.length*100):0;
-  var todayItems=all.filter(function(i){return i.date===t;});
-  var todayDone=todayItems.filter(function(i){return i.done;}).length;
-  var late=all.filter(function(i){return i.date<t && !i.done;}).length;
+  var streak=streakDays();
+  var nextSim=sortedItems().filter(function(i){
+    return i.type==="simulado" && i.date>=t && !i.done;
+  })[0];
+  var nextSimTxt = !nextSim ? "—"
+    : nextSim.date===t ? "Hoje"
+    : nextSim.date===addDays(t,1) ? "Amanhã"
+    : DOW_SHORT[parseISO(nextSim.date).getDay()]+" "+fmtShort(nextSim.date);
 
   document.getElementById("stats").innerHTML=
-    '<button type="button" class="stat" data-stat="concluidas" aria-label="Ver estudos concluídos"><span class="stat-ico gold">'+ico("trophy")+'</span><span class="v" data-count="pct" data-suffix="%">'+pct+'%</span><span class="l">do cronograma concluído ('+done+' de '+all.length+')</span>'+
-      '<span class="bar"><i style="width:'+pct+'%"></i></span><span class="go">Toque para ver os concluídos '+ico("arrowRight")+'</span></button>'+
-    '<button type="button" class="stat" data-stat="hoje" aria-label="Ver estudos de hoje"><span class="stat-ico">'+ico("target")+'</span><span class="v"><span data-count="today">'+todayDone+'</span>/'+todayItems.length+'</span><span class="l">de hoje feitos</span><span class="go">Toque para ver os de hoje '+ico("arrowRight")+'</span></button>'+
-    '<button type="button" class="stat'+(late?' warn':'')+'" data-stat="atrasadas" aria-label="Ver estudos atrasados"><span class="stat-ico">'+ico(late?"alert":"checkCircle")+'</span><span class="v" data-count="late">'+late+'</span><span class="l">'+(late===1?"estudo atrasado":"estudos atrasados")+'</span><span class="go">Toque para ver os atrasados '+ico("arrowRight")+'</span></button>'+
-    '<button type="button" class="stat" data-stat="pendentes" aria-label="Ver estudos pendentes"><span class="stat-ico mint">'+ico("flag")+'</span><span class="v" data-count="left">'+(all.length-done)+'</span><span class="l">restantes até a prova</span><span class="go">Toque para ver os pendentes '+ico("arrowRight")+'</span></button>';
-  var nowStats={ pct:pct, today:todayDone, late:late, left:all.length-done };
+    '<button type="button" class="stat" data-goto="cronograma" aria-label="Sequência: '+streak+(streak===1?" dia seguido":" dias seguidos")+'. Ver o cronograma"><span class="stat-ico">'+ico("flame")+'</span><span class="v" data-count="streak">'+streak+'</span><span class="l">'+(streak===1?"dia seguido":"dias seguidos")+'</span></button>'+
+    '<button type="button" class="stat" data-stat="concluidas" aria-label="Ver estudos concluídos"><span class="stat-ico gold">'+ico("trophy")+'</span><span class="v" data-count="pct" data-suffix="%">'+pct+'%</span><span class="l">do cronograma</span>'+
+      '<span class="bar"><i style="width:'+pct+'%"></i></span></button>'+
+    '<button type="button" class="stat" data-goto="simulados" aria-label="Próximo simulado: '+nextSimTxt+'. Abrir simulados"><span class="stat-ico rose">'+ico("quiz")+'</span><span class="v small">'+nextSimTxt+'</span><span class="l">próximo simulado</span></button>';
+  var nowStats={ pct:pct, streak:streak };
   document.querySelectorAll("#stats [data-count]").forEach(function(el){
     var key=el.getAttribute("data-count");
     var from=(prevStats[key]==null?0:prevStats[key]);
@@ -3665,9 +3818,9 @@ function renderMission(){
   var alertBox=document.getElementById("mission-alert");
 
   alertBox.innerHTML = late
-    ? '<div class="alert"><span class="a-txt">'+ico("alert")+'<span>Você tem <strong>'+late+(late===1?" estudo atrasado":" estudos atrasados")+
-      '</strong>. Sem culpa: pegue o mais importante e siga.</span></span>'+
-      '<button type="button" class="btn primary" id="btn-late">'+ico("list")+'Ver atrasados</button></div>'
+    ? '<button type="button" class="late-line" id="btn-late" aria-label="Ver '+late+(late===1?" estudo atrasado":" estudos atrasados")+'">'+
+      ico("alert")+'<span class="late-txt"><strong>'+late+(late===1?" estudo atrasado":" estudos atrasados")+'</strong></span>'+
+      '<span class="late-go">Ver '+ico("arrowRight")+'</span></button>'
     : "";
   var bl=document.getElementById("btn-late");
   if(bl) bl.addEventListener("click",function(){ showFiltered("atrasadas"); });
@@ -8468,6 +8621,23 @@ function genericLesson(title, discName){
   ], [], { noQuiz:true, generic:true });
 }
 
+/* Trava a página atrás do estudo/simulado: ela fica fixa e
+   escondida, então nada aparece vazando no topo da tela. */
+var pageLockY=null;
+function lockPage(){
+  if(pageLockY!==null) return;
+  pageLockY=window.scrollY||window.pageYOffset||0;
+  document.body.style.top=(-pageLockY)+"px";
+  document.body.classList.add("study-open");
+}
+function unlockPage(){
+  if(pageLockY===null){ document.body.classList.remove("study-open"); return; }
+  var y=pageLockY; pageLockY=null;
+  document.body.classList.remove("study-open");
+  document.body.style.top="";
+  window.scrollTo(0,y);
+}
+
 /* ---------- Sessão de estudo ---------- */
 var study=null;
 function studyTarget(){
@@ -8490,15 +8660,15 @@ function openStudy(kind, id){
   document.getElementById("study-disc").textContent=disc.name;
   document.getElementById("study-title").textContent=target.title;
   document.getElementById("study-overlay").classList.add("open");
-  document.body.classList.add("study-open");
+  lockPage();
   renderStudy();
   document.getElementById("study-close").focus();
 }
 function closeStudy(){
   document.getElementById("study-overlay").classList.remove("open");
-  document.body.classList.remove("study-open");
   study=null;
   renderAll();
+  unlockPage();
 }
 function studyScore(){
   var quiz=study.lesson.quiz, hits=0;
@@ -9024,11 +9194,11 @@ function startSimulado(num){
   simRun={ num:num, qs:qs, answers:qs.map(function(){return null;}),
     idx:0, remaining:qs.length*360, paused:false, finished:false,
     errorsAdded:false, xpEarned:0 };
-  document.getElementById("sim-disc-ov").textContent=bancaSelo(state);
+  document.getElementById("sim-disc-ov").textContent="Estilo "+bancaName(state);
   document.getElementById("sim-title-ov").textContent=
-    "Simulado "+num+" da banca — "+bancaName(state);
+    "Simulado "+num+" da banca";
   document.getElementById("sim-overlay").classList.add("open");
-  document.body.classList.add("study-open");
+  lockPage();
   clearInterval(simTimerId);
   simTimerId=setInterval(function(){
     if(!simRun || simRun.paused || simRun.finished) return;
@@ -9042,9 +9212,9 @@ function startSimulado(num){
 function closeSimulado(){
   clearInterval(simTimerId); simTimerId=null;
   document.getElementById("sim-overlay").classList.remove("open");
-  document.body.classList.remove("study-open");
   simRun=null;
   renderAll();
+  unlockPage();
 }
 function simAnsweredCount(){
   return simRun.answers.filter(function(a){return a!=null;}).length;
@@ -9054,16 +9224,16 @@ function renderSimPhase(){
   var phase=document.getElementById("sim-phase");
   var bar=document.getElementById("sim-progress-bar");
   if(simRun.finished){
-    phase.innerHTML="<strong>"+ico("trophy")+"Gabarito comentado</strong><span>Leia a explicação de cada erro com calma</span>";
+    phase.innerHTML="<strong>"+ico("trophy")+"Gabarito comentado</strong><span class=\"sim-answered\">Leia a explicação de cada erro com calma</span>";
     bar.style.width="100%";
     return;
   }
   var low=simRun.remaining<600;
-  phase.innerHTML="<strong>"+ico("quiz")+"Questão "+(simRun.idx+1)+" de "+simRun.qs.length+"</strong>"+
-    "<span>"+simAnsweredCount()+" respondidas</span>"+
+  phase.innerHTML="<strong>"+ico("quiz")+"Questão "+(simRun.idx+1)+"/"+simRun.qs.length+"</strong>"+
+    "<span class=\"sim-answered\">"+simAnsweredCount()+" respondidas</span>"+
     '<span class="sim-timer'+(low?" low":"")+'">'+ico("clock")+fmtClock(simRun.remaining)+"</span>"+
     '<button type="button" class="sim-pause" id="sim-pause">'+
-      (simRun.paused?ico("play")+"Continuar":ico("pause")+"Pausar")+"</button>";
+      (simRun.paused?ico("play")+"Seguir":ico("pause")+"Pausar")+"</button>";
   bar.style.width=Math.round(simAnsweredCount()/simRun.qs.length*100)+"%";
   var pauseBtn=document.getElementById("sim-pause");
   if(pauseBtn) pauseBtn.addEventListener("click",function(){
@@ -9093,7 +9263,7 @@ function renderSimulado(){
     '<p class="study-banca-line">'+ico("target")+"Estilo "+esc(bancaName(state))+
     " · treino não oficial</p>"+
     '<p class="sim-disc-tag"><span class="dot" style="background:'+disc.color+'"></span>'+
-      esc(disc.name)+" · questão "+(simRun.idx+1)+" de "+simRun.qs.length+"</p>"+
+      esc(disc.name)+" · questão "+(simRun.idx+1)+"/"+simRun.qs.length+"</p>"+
     '<p class="study-question">'+esc(q[0]).replace(/\n/g,"<br>")+"</p>"+
     '<div class="study-options">'+q[1].map(function(opt,oi){
       return '<button type="button" class="study-opt'+(chosen===oi?" selected":"")+
@@ -9187,7 +9357,7 @@ function renderSimResult(){
       : studyFeedbackHTML(q, chosen);
     return '<div class="gabarito-item"><div class="study-card">'+
       '<p class="sim-disc-tag"><span class="dot" style="background:'+disc.color+'"></span>'+
-        esc(disc.name)+" · questão "+(i+1)+" de "+simRun.qs.length+"</p>"+
+        esc(disc.name)+" · questão "+(i+1)+"/"+simRun.qs.length+"</p>"+
       '<p class="study-question">'+esc(q[0]).replace(/\n/g,"<br>")+"</p>"+
       '<div class="study-options">'+q[1].map(function(opt,oi){
         var cls="study-opt";
