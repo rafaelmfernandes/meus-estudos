@@ -1610,6 +1610,72 @@
 #screen-inicio #mission-alert{order:5}
 #screen-inicio #mission-alert .alert{flex-direction:row!important;align-items:center;justify-content:space-between}
 #screen-inicio #mission-alert #btn-late{width:auto;flex:none;margin:0}
+
+/* Cronograma simples */
+.more-btn{display:none}
+@media screen{
+#screen-cronograma .cron-head{position:static;background:none;box-shadow:none;border:0;padding:14px 0 0;margin:0}
+#screen-cronograma .cron-head p,#screen-cronograma .h-ico,#screen-cronograma .tab-ind,#screen-cronograma .toolbar .ico-slot,#screen-cronograma #legend,#screen-cronograma #search-hint,#screen-cronograma [data-f="concluidas"]{display:none!important}
+#screen-cronograma .cron-head h2{font-size:24px;color:var(--brand)}
+#screen-cronograma #btn-goto-today{background:#ffedc0;color:#4a1530;border:0;box-shadow:none;border-radius:12px;font-weight:800}
+#screen-cronograma .toolbar{display:flex;flex-direction:column;gap:10px;background:none;border:0;box-shadow:none;padding:0;margin:14px 0 0;position:static}
+#screen-cronograma .tabs,#screen-cronograma .pills{display:flex;gap:8px;background:none;border:0;padding:0;margin:0;box-shadow:none;overflow:visible}
+#screen-cronograma .tabs button,#screen-cronograma .pills button{flex:1;min-width:0;justify-content:center;min-height:44px;padding:8px 4px;border:0;border-radius:10px;background:var(--rose-soft);color:var(--ink);font-weight:800;font-size:13.5px;box-shadow:none}
+#screen-cronograma .tabs button.on,#screen-cronograma .pills button.on{background:#6d1f45;color:#fff}
+#screen-cronograma .tools{display:flex;flex-wrap:nowrap;gap:8px;margin:0}
+#screen-cronograma .search{flex:1;min-width:0;background:var(--rose-soft);border:0;border-radius:10px;box-shadow:none}
+#screen-cronograma .search input{background:none;border:0;box-shadow:none;padding-left:12px}
+#screen-cronograma #filter-disc{flex:0 0 118px;width:118px;background:var(--rose-soft);border:0;border-radius:10px;font-weight:800;font-size:13px}
+#screen-cronograma #result-head{background:none;border:0;box-shadow:none;padding:0;margin:14px 0 4px;animation:none}
+#screen-cronograma #result-head p,#screen-cronograma #result-head .ico-slot,#screen-cronograma #result-head svg,#screen-cronograma .result-side{display:none}
+#screen-cronograma #result-head h3{font-size:14px;margin:0;color:var(--brand)}
+#screen-cronograma #result-head.warn h3{color:#b3261e}
+#screen-cronograma .list-items,#screen-cronograma .day .items{display:block}
+#screen-cronograma .item{display:flex;align-items:center;flex-wrap:nowrap;gap:12px;background:none;border:0;border-bottom:1px solid rgba(109,31,69,.14);border-radius:0;box-shadow:none;padding:12px 0;margin:0}
+#screen-cronograma .item::before{display:none}
+#screen-cronograma .item .body{flex:1;min-width:0}
+#screen-cronograma .item .title{font-size:14.5px;font-weight:800}
+#screen-cronograma .item .meta{font-size:12.5px;color:var(--muted)}
+#screen-cronograma .item .meta span{background:none;padding:0;color:inherit}
+#screen-cronograma .item .note,#screen-cronograma .item .quiz-badge,#screen-cronograma .item .actions{display:none}
+#screen-cronograma .item.open .note{display:block}
+#screen-cronograma .item.open .actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#screen-cronograma .more-btn{display:block;flex:none;width:36px;height:36px;border:0;border-radius:50%;background:var(--rose-soft);color:var(--brand);font-size:22px;line-height:1;cursor:pointer}
+#screen-cronograma .item.open .more-btn{transform:rotate(90deg)}
+#screen-cronograma #btn-add{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;width:max-content;flex:none;margin:16px 0 0 auto;border-radius:999px;padding:13px 20px;font-weight:800}
+}
+
+/* Cronograma ainda mais limpo */
+.filtros-btn,.week-nav{display:none}
+@media screen{
+#screen-cronograma .filtros-btn{display:block;flex:none;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--rose-soft);color:var(--brand);font-weight:800;cursor:pointer}
+#screen-cronograma .filtros-btn[aria-expanded="true"]{background:#6d1f45;color:#fff}
+#screen-cronograma .toolbar:has(.pills button:not([data-f="tudo"]).on) .filtros-btn::after{content:" \2022"}
+#screen-cronograma .tools{order:0;flex-wrap:wrap}
+#screen-cronograma .tabs,#screen-cronograma .pills,#screen-cronograma #filter-disc{display:none}
+#screen-cronograma.filtros-abertos .tabs{display:flex;order:1}
+#screen-cronograma.filtros-abertos .pills{display:flex;order:2;flex-wrap:wrap}
+#screen-cronograma.filtros-abertos .pills button{flex:1 0 30%}
+#screen-cronograma.filtros-abertos [data-f="concluidas"]{display:flex!important}
+#screen-cronograma.filtros-abertos #filter-disc{display:block;flex:1 0 100%;width:100%}
+#screen-cronograma #result-head:not(.warn):not(:has(~ * .fora)) h3{font-size:14px}
+#screen-cronograma:has(.pills [data-f="tudo"].on) #result-head{display:none}
+#screen-cronograma .week.fora{display:none}
+#screen-cronograma .week-title{font-size:16px;background:none;border:0;padding:0;margin:18px 0 4px}
+#screen-cronograma .week-title .ico-slot,#screen-cronograma .week-title svg,#screen-cronograma .wpct,#screen-cronograma .add-day,#screen-cronograma .no-items{display:none}
+#screen-cronograma .days{display:block}
+#screen-cronograma .day{background:none;border:0;box-shadow:none;border-radius:0;padding:14px 0 0;margin:0;min-height:0}
+#screen-cronograma .day:not(:has(.item)){display:none}
+#screen-cronograma .day-head{background:none;border:0;padding:0;font-size:13px}
+#screen-cronograma .day-head .dnum{font-size:15px}
+#screen-cronograma .item{background:none!important}
+#screen-cronograma .item .title{color:var(--ink);font-weight:700}
+#screen-cronograma .week-nav{display:flex;justify-content:space-between;margin-top:14px}
+#screen-cronograma .week-nav button{border:0;background:none;color:var(--brand);font-weight:800;min-height:44px;cursor:pointer}
+#screen-cronograma .week-nav button:disabled{opacity:.3}
+#screen-cronograma #btn-add{width:52px;height:52px;padding:0;justify-content:center;align-items:center;font-size:0}
+#screen-cronograma #btn-add::before{content:"+";font-size:30px;line-height:1}
+}
 </style>
 </head>
 <body>
@@ -1726,7 +1792,7 @@
         <h2 id="cron-title"><span class="h-ico"><span class="ico-slot " data-ico="calendar" aria-hidden="true"></span></span>Cronograma</h2>
         <p>Semanas ou lista, com busca e filtros.</p>
       </div>
-      <button type="button" class="btn" id="btn-goto-today"><span class="ico-slot " data-ico="target" aria-hidden="true"></span>Ir para hoje</button>
+      <button type="button" class="btn" id="btn-goto-today">Hoje</button>
     </div>
   </section>
   <div class="toolbar">
@@ -1741,16 +1807,16 @@
         <input type="search" id="search" placeholder="Buscar assunto…" aria-label="Buscar assunto" />
         <button type="button" class="search-clear" id="search-clear" aria-label="Limpar busca" title="Limpar busca"><span class="ico-slot " data-ico="x" aria-hidden="true"></span></button>
       </label>
+      <button type="button" class="filtros-btn" id="btn-filtros" aria-expanded="false">Filtros</button>
       <select class="input" id="filter-disc" aria-label="Filtrar por disciplina">
-        <option value="">Todas as disciplinas</option>
+        <option value="">Disciplina</option>
       </select>
-      <button type="button" class="btn gold" id="btn-add"><span class="ico-slot " data-ico="plus" aria-hidden="true"></span>Adicionar estudo</button>
     </div>
     <div class="pills" id="filter-status" role="group" aria-label="Filtrar por situação">
       <button type="button" data-f="tudo" class="on"><span class="ico-slot " data-ico="list" aria-hidden="true"></span>Tudo</button>
       <button type="button" data-f="hoje"><span class="ico-slot " data-ico="target" aria-hidden="true"></span>Hoje</button>
       <button type="button" data-f="pendentes"><span class="ico-slot " data-ico="clock" aria-hidden="true"></span>Pendentes</button>
-      <button type="button" data-f="atrasadas"><span class="ico-slot " data-ico="alert" aria-hidden="true"></span>Atrasadas</button>
+      <button type="button" data-f="atrasadas">Atrasados</button>
       <button type="button" data-f="concluidas"><span class="ico-slot " data-ico="checkCircle" aria-hidden="true"></span>Concluídas</button>
     </div>
     <div class="search-hint hidden" id="search-hint" role="status"></div>
@@ -1760,6 +1826,7 @@
   <div class="result-head" id="result-head" role="status"></div>
     <section id="view-semanas" aria-label="Cronograma por semanas"></section>
     <section id="view-lista" class="hidden" aria-label="Cronograma em lista"></section>
+    <button type="button" class="btn gold" id="btn-add" aria-label="Adicionar estudo">+ Adicionar estudo</button>
   </section>
 
   <!-- ===== Tela: Simulados ===== -->
@@ -3590,6 +3657,11 @@ function itemHTML(item, showDate){
   meta.push(esc(TYPE_LABEL[item.type]||item.type));
   if(item.min) meta.push(fmtDur(item.min));
   if(showDate) meta.push(fmtShort(item.date));
+  if(showDate==="lista"){
+    var dt=parseISO(item.date);
+    meta=[DOW_SHORT[dt.getDay()]+", "+dt.getDate()+" "+String(MONTHS[dt.getMonth()]).slice(0,3).toLowerCase(), esc(d.short)];
+    if(item.min) meta.push(fmtDur(item.min));
+  }
   var quizBadge = item.quizBest
     ? ' <span class="quiz-badge" title="Melhor resultado nas perguntas deste estudo">'+ico("quiz")+"Quiz: "+
       item.quizBest.score+"/"+item.quizBest.total+"</span>" : "";
@@ -3606,7 +3678,8 @@ function itemHTML(item, showDate){
         : "")+
       '<button type="button" class="action-btn" data-act="edit" data-id="'+esc(item.id)+'" aria-label="Editar '+esc(item.title)+'">'+ico("pencil")+'Editar</button>'+
       '<button type="button" class="action-btn del" data-act="del" data-id="'+esc(item.id)+'" aria-label="Excluir '+esc(item.title)+'">'+ico("trash")+'Excluir</button>'+
-    '</div></div></article>';
+    '</div></div>'+
+    '<button type="button" class="more-btn" aria-expanded="false" aria-label="Ver opções de '+esc(item.title)+'">\u203a</button></article>';
 }
 function sortedItems(){
   return state.items.slice().sort(function(a,b){
@@ -3643,7 +3716,7 @@ function renderPlanChrome(){
   eDisc.innerHTML=state.disciplines.map(function(d){
     return '<option value="'+d.key+'">'+esc(d.name)+'</option>';
   }).join("")+'<option value="out">Descanso / outro</option>';
-  filterDisc.innerHTML='<option value="">Todas as disciplinas</option>'+options;
+  filterDisc.innerHTML='<option value="">Disciplina</option>'+options;
   if(DISC[keepF]) fDisc.value=keepF;
   if(DISC[keepE]) eDisc.value=keepE;
   if(DISC[keepFilter]) filterDisc.value=keepFilter;
@@ -3824,25 +3897,31 @@ function renderWeeks(){
   }).join("");
 
   document.getElementById("view-semanas").innerHTML = html || emptyHTML();
+  paginarSemanas();
+}
+var semanaAtual=null;
+function paginarSemanas(){
+  var box=document.getElementById("view-semanas"), ws=box.querySelectorAll(".week");
+  var velho=box.querySelector(".week-nav"); if(velho) velho.remove();
+  if(isFiltering() || !ws.length){ ws.forEach(function(w){w.classList.remove("fora");}); return; }
+  if(semanaAtual===null){
+    semanaAtual=0;
+    ws.forEach(function(w,i){ if(w.querySelector("#today-card")) semanaAtual=i; });
+  }
+  semanaAtual=Math.max(0,Math.min(semanaAtual,ws.length-1));
+  ws.forEach(function(w,i){ w.classList.toggle("fora",i!==semanaAtual); });
+  var nav=document.createElement("div"); nav.className="week-nav";
+  nav.innerHTML='<button type="button" data-semana="-1"'+(semanaAtual===0?" disabled":"")+'>\u2039 Anterior</button>'+
+    '<button type="button" data-semana="1"'+(semanaAtual===ws.length-1?" disabled":"")+'>Próxima \u203a</button>';
+  box.appendChild(nav);
 }
 
 /* ---------- Render: lista ---------- */
 function renderList(){
   var items=sortedItems().filter(matches);
-  if(!items.length){
-    document.getElementById("view-lista").innerHTML=emptyHTML();
-    return;
-  }
-  var groups={}, order=[];
-  items.forEach(function(i){
-    if(!groups[i.date]){ groups[i.date]=[]; order.push(i.date); }
-    groups[i.date].push(i);
-  });
-  var t=todayISO();
-  document.getElementById("view-lista").innerHTML=order.map(function(date){
-    return '<div class="list-group"><h3>'+ico("calendar")+fmtLong(date)+(date===t?" · hoje":"")+(date<t?" · já passou":"")+'</h3>'+
-      '<div class="list-items">'+groups[date].map(function(i){return itemHTML(i,false);}).join("")+'</div></div>';
-  }).join("");
+  document.getElementById("view-lista").innerHTML=items.length
+    ? '<div class="list-items">'+items.map(function(i){return itemHTML(i,"lista");}).join("")+'</div>'
+    : emptyHTML();
 }
 
 /* ---------- Render: edital ---------- */
@@ -4004,7 +4083,7 @@ function renderResultHead(){
   var title, desc, warn=false, headIco="list";
   if(filterStatus==="atrasadas"){
     warn=true; headIco="alert";
-    title="Mostrando "+n+(n===1?" estudo atrasado":" estudos atrasados");
+    title=n+(n===1?" estudo atrasado":" estudos atrasados");
     desc="São estudos de dias que já passaram e ainda não foram marcados como feitos. Sem culpa: comece pelo primeiro da lista, um de cada vez.";
   }else if(filterStatus==="hoje"){
     headIco="target";
@@ -4042,6 +4121,11 @@ function renderResultHead(){
 /* Rolagem + destaque: todo clique mostra onde o resultado está */
 function scrollToEl(el,center){
   if(!el) return;
+  var fora=el.closest(".week.fora");
+  if(fora){
+    semanaAtual=Array.prototype.indexOf.call(document.querySelectorAll("#view-semanas .week"),fora);
+    paginarSemanas();
+  }
   var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   el.scrollIntoView({behavior:reduced?"auto":"smooth",block:center?"center":"start"});
 }
@@ -4442,8 +4526,16 @@ document.querySelectorAll(".tabs button").forEach(function(b){
     setView(b.getAttribute("data-view"));
   });
 });
+document.getElementById("screen-cronograma").addEventListener("click",function(e){
+  var nav=e.target.closest("[data-semana]");
+  if(nav){ semanaAtual+=Number(nav.getAttribute("data-semana")); paginarSemanas(); window.scrollTo(0,0); return; }
+  var f=e.target.closest("#btn-filtros");
+  if(f){ f.setAttribute("aria-expanded", this.classList.toggle("filtros-abertos")); return; }
+  var m=e.target.closest(".more-btn");
+  if(m) m.setAttribute("aria-expanded", m.closest(".item").classList.toggle("open"));
+});
 document.getElementById("btn-goto-today").addEventListener("click",function(){
-  clearFilters(); setView("semanas"); renderAll();
+  clearFilters(); semanaAtual=null; setView("semanas"); renderAll();
   var card=document.getElementById("today-card");
   if(card){ scrollToEl(card,true); flash(card); }
   else { scrollToResults(); toast("Hoje está fora do período do cronograma."); }
