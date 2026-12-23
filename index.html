@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" style="background:#38122a">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -543,7 +543,7 @@
 
   /* ---------- Modal / toast ---------- */
   .overlay{position:fixed;inset:0;background:rgba(46,16,34,.58);display:none;align-items:flex-end;
-    justify-content:center;z-index:50;padding:0}
+    justify-content:center;z-index:95;padding:0}
   .overlay.open{display:flex;animation:fadeIn .25s ease}
   @media(min-width:700px){.overlay{align-items:center;padding:20px}}
   .modal{background:#fffdfb;width:100%;max-width:540px;border-radius:24px 24px 0 0;padding:23px;
@@ -564,7 +564,7 @@
   .toast{position:fixed;left:50%;transform:translate(-50%,18px) scale(.96);
     bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     background:linear-gradient(135deg,#4e1531,#6d1f45);color:#fff;border-radius:15px;padding:13px 17px;
-    font-size:15px;font-weight:700;z-index:70;opacity:0;pointer-events:none;
+    font-size:15px;font-weight:700;z-index:125;opacity:0;pointer-events:none;
     transition:opacity .28s,transform .34s var(--ease);max-width:calc(100vw - 32px);text-align:left;
     box-shadow:0 14px 34px rgba(56,18,42,.4);display:flex;align-items:center;gap:11px}
   .toast .t-ico{display:inline-flex;color:var(--gold2);flex:none}
@@ -739,6 +739,38 @@
     .study-foot .next{font-size:16.5px}
   }
   @media print{.study-overlay{display:none!important}}
+
+  /* ---------- Banca / selo / simulado da banca ---------- */
+  .hero-banca{display:inline-flex;align-items:center;gap:8px;margin-top:14px;position:relative;z-index:1;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;
+    border-radius:99px;padding:8px 14px;font-size:13.5px;font-weight:800;line-height:1.35}
+  .hero-banca .ico{width:16px;height:16px;color:var(--gold2);flex:none}
+  .banca-badge{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(120deg,#fdf6e0,#fbe9f0);
+    border:1.5px solid #f0dcae;color:#6d5205;border-radius:99px;padding:7px 13px;
+    font-size:13.5px;font-weight:800;line-height:1.35;margin:0 0 14px}
+  .banca-badge .ico{width:16px;height:16px;color:#c98a12;flex:none}
+  .sim-start-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .sim-start-btns .btn{flex:1 1 200px;justify-content:center;min-height:56px;font-size:16px;border-radius:15px}
+  .sim-timer{font-variant-numeric:tabular-nums;font-weight:900;color:#fff;font-size:17px;
+    display:inline-flex;align-items:center;gap:7px}
+  .sim-timer .ico{color:var(--gold2)}
+  .sim-timer.low{color:#ffb3a0}
+  .sim-pause{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);color:#fff;
+    border-radius:99px;padding:7px 14px;font-weight:800;font-size:13.5px;min-height:38px}
+  .sim-nav-grid{display:flex;flex-wrap:wrap;gap:7px;margin-top:18px}
+  .sim-nav-grid button{width:42px;height:42px;border-radius:12px;border:2px solid var(--line);
+    background:#fff;font-weight:800;font-size:14px;color:var(--muted);padding:0}
+  .sim-nav-grid button.answered{background:var(--grad-brand);color:#fff;border-color:transparent}
+  .sim-nav-grid button.current{outline:3px solid var(--gold2);outline-offset:1px}
+  .study-opt.selected{border-color:var(--brand);background:var(--rose-soft)}
+  .study-opt.selected .letter{background:var(--brand);color:#fff}
+  .sim-disc-tag{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:800;
+    letter-spacing:.05em;text-transform:uppercase;color:var(--brand);margin:0 0 8px}
+  .sim-disc-tag .dot{width:10px;height:10px;border-radius:50%;flex:none}
+  .gabarito-item{margin-top:16px}
+  .gabarito-item .study-card{padding:20px}
+  @media print{#sim-overlay{display:none!important}}
+
 
   /* ---------- Hero de ponta a ponta no celular ---------- */
   @media(max-width:700px){
@@ -1005,18 +1037,315 @@
     html{scroll-behavior:auto}
     *,*::before,*::after{animation:none!important;transition:none!important}
   }
+
+  /* ============================================================
+     Estrutura de aplicativo: telas próprias + barra inferior.
+     Início / Cronograma / Estudar (Lila) / Simulados / Mais,
+     com painéis (Edital, Guia, Caderno, Foco, Progresso,
+     Planos, Backup) a no máximo 2 toques.
+     ============================================================ */
+  :root{ --nav-h:74px; }
+  body{padding-bottom:0}
+  .wrap{max-width:1120px;padding:0 14px calc(var(--nav-h) + 26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .screen{display:none}
+  .screen.active{display:block}
+  .screen.enter{animation:screenIn .38s var(--ease) both}
+  @keyframes screenIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+  /* Cabeçalhos de tela/painel: compactos, fixos, até o topo */
+  .screen-head,.panel-head{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;
+    margin:0 -14px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;
+    background:rgba(250,245,240,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line)}
+  .screen-head h2,.panel-head h2{font-size:21px;font-weight:850;letter-spacing:-.018em;margin:0;color:var(--brand2)}
+  .screen-head p,.panel-head p{margin:1px 0 0;font-size:13.5px;color:var(--muted);line-height:1.4}
+  .panel-head-txt{flex:1;min-width:0}
+  .back-btn{flex:none;width:44px;height:44px;border-radius:14px;border:1.5px solid var(--line);
+    background:#fff;color:var(--brand);display:inline-flex;align-items:center;justify-content:center;padding:0;
+    box-shadow:var(--shadow);transition:transform .16s var(--ease),background .2s}
+  .back-btn .ico{width:20px;height:20px}
+  .back-btn:active{transform:scale(.92);background:var(--rose-soft)}
+
+  /* Hero compacto de ponta a ponta, sob a barra de status */
+  .hero{margin:0 -14px;border-radius:0 0 26px 26px;
+    padding:calc(16px + env(safe-area-inset-top,0px)) 18px 16px}
+  .hero-top{gap:12px;flex-wrap:nowrap}
+  .hero h1{font-size:clamp(24px,6vw,34px);margin-bottom:5px}
+  .hero-sub{font-size:13.5px;line-height:1.45}
+  .hero-kicker{font-size:11.5px;margin-bottom:5px}
+  .hero-banca{margin-top:9px;padding:6px 11px;font-size:12.5px}
+  .hero-art{display:none}
+  .hero-side{width:auto;flex:none}
+  .countdown{min-width:96px;padding:10px 12px;border-radius:16px}
+  .countdown .num{font-size:32px}
+  .countdown .lbl{font-size:11.5px;margin-top:2px}
+  .countdown .date{font-size:11.5px}
+  /* Barra do jogo dentro do hero */
+  .hero .game-bar{position:relative;z-index:1;margin-top:14px;background:rgba(255,255,255,.10);
+    border:1px solid rgba(255,255,255,.22);box-shadow:none;padding:8px 12px 8px 6px;border-radius:18px}
+  .hero .game-bar .mascot{width:58px}
+  .hero .game-greet{color:#fff;font-size:16px}
+  .hero .game-sub{color:#ecd7e2;margin-bottom:6px}
+  .hero .xp-bar{background:rgba(255,255,255,.22)}
+  .hero .game-chip.streak{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35)}
+  .hero .game-chip.streak .ico{color:var(--gold2)}
+
+  /* Missão enxuta */
+  #missao{margin-top:14px;padding:15px}
+  #missao h2{font-size:18px}
+  #missao .help{display:none}
+  .mission-lila{margin-bottom:10px}
+  .mission-lila .mascot{width:46px}
+  .mission-list{gap:9px}
+  .mission-list .item{padding:12px}
+  .mission-list .item .title{font-size:15.5px}
+
+  /* Botões proporcionais: principal grande, secundários compactos */
+  .btn{min-height:44px;padding:9px 14px;font-size:14.5px;border-radius:12px}
+  .big-btn{min-height:52px;font-size:16px}
+  .item .actions{gap:7px;margin-top:9px}
+  .action-btn{min-height:44px;padding:8px 11px;font-size:13px;border-radius:11px;flex:1 1 auto;justify-content:center}
+  .item .study-btn{flex:1 1 100%;min-height:50px;font-size:15.5px;border-radius:13px}
+  .day .item .study-btn{flex:1 1 auto;min-height:44px;font-size:14px;padding:8px 12px}
+  .sim-start-btns .btn{min-height:52px;font-size:15.5px}
+  .data-btns .btn{flex:1 1 44%;justify-content:center;min-height:48px}
+
+  /* Indicadores compactos */
+  .stats{gap:9px;margin-top:12px}
+  .stat{padding:12px 13px 11px;border-radius:16px}
+  .stat-ico{width:30px;height:30px;border-radius:9px;margin-bottom:6px}
+  .stat-ico .ico{width:17px;height:17px}
+  .stat .v{font-size:22px}
+  .stat .l{font-size:12.5px;line-height:1.35}
+  .stat .go{display:none}
+  .stat .bar{height:7px;margin-top:7px}
+
+  /* Atalhos 2x2 + lista do Mais (linhas estilo ajustes) */
+  .shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+  .shortcut,.menu-row{display:flex;align-items:center;gap:11px;text-align:left;width:100%;
+    background:var(--card);border:1.5px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+    padding:12px;color:var(--ink);transition:transform .18s var(--ease),box-shadow .2s,border-color .2s}
+  .shortcut{min-height:74px}
+  .shortcut:active,.menu-row:active{transform:scale(.98)}
+  @media(hover:hover){.shortcut:hover,.menu-row:hover{border-color:#e3c3d2;box-shadow:var(--shadow-lg)}}
+  .sc-ico{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;
+    border-radius:12px;color:#fff;background:var(--grad-brand);
+    box-shadow:0 5px 13px rgba(109,31,69,.26),inset 0 1px 0 rgba(255,255,255,.35)}
+  .sc-ico .ico{width:20px;height:20px}
+  .sc-ico.gold{background:var(--grad-gold);color:var(--gold-ink)}
+  .sc-ico.rose{background:linear-gradient(135deg,#e0709c,#c94f7c)}
+  .sc-ico.mint{background:linear-gradient(135deg,#3fae8c,#2e7d66)}
+  .sc-txt{flex:1;min-width:0}
+  .sc-txt strong{display:block;font-size:14.5px;font-weight:800;line-height:1.25;letter-spacing:-.01em}
+  .sc-txt small{display:block;font-size:12px;color:var(--muted);line-height:1.3;margin-top:1px}
+  .shortcut>.ico,.menu-row>.ico{width:17px;height:17px;color:var(--faint);flex:none}
+  .menu-list{margin-top:14px;background:var(--card);border:1.5px solid var(--line);border-radius:20px;
+    box-shadow:var(--shadow);overflow:hidden}
+  .menu-row{border:0;border-radius:0;box-shadow:none;min-height:66px;padding:11px 14px;background:transparent}
+  .menu-row+.menu-row{border-top:1px solid var(--line2)}
+  .menu-row .sc-txt strong{font-size:15.5px}
+  .menu-row .sc-txt small{font-size:12.5px}
+  #screen-mais footer{margin-top:18px}
+
+  /* Cronograma: cabeçalho fixo + filtros compactos */
+  #screen-cronograma .cron-head{position:sticky;top:0;z-index:40;margin:0 -14px;
+    padding:calc(12px + env(safe-area-inset-top,0px)) 16px 10px;
+    background:rgba(250,245,240,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line)}
+  #screen-cronograma .cron-head .block-head{margin:0}
+  #screen-cronograma .cron-head h2{font-size:21px}
+  #screen-cronograma .cron-head p{font-size:13.5px}
+  #btn-goto-today{min-height:44px}
+  .toolbar{margin-top:12px;gap:9px}
+  .tabs{border-radius:14px}
+  .tab-ind{width:calc((100% - 8px)/2)}
+  .tabs button{min-height:46px;font-size:14.5px;padding:9px 4px}
+  .tools{gap:8px}
+  .search{min-height:48px;flex:1 1 100%}
+  .search input{min-height:44px;font-size:16px}
+  #filter-disc{flex:1 1 46%;min-height:46px;font-size:14.5px}
+  #btn-add{flex:1 1 46%;justify-content:center;min-height:46px}
+  .pills{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:2px 14px 6px;
+    -webkit-overflow-scrolling:touch}
+  .pills::-webkit-scrollbar{display:none}
+  .pills button{flex:none;min-height:44px;padding:8px 14px;font-size:13.5px}
+  .legend{display:none}
+  .result-head{margin-top:10px;padding:12px 14px;border-radius:16px}
+  .result-head h3{font-size:16px}
+  .result-head p{font-size:13px}
+  .week{margin-top:20px}
+  .day{padding:11px;border-radius:16px}
+  .add-day{min-height:44px;font-size:13px;padding:8px}
+  .err-filter-wrap .pills{margin:0;padding:2px 0 6px}
+  #err-filter{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
+  #err-filter button{flex:1 1 auto}
+
+  /* Painéis: respiro e cartões sem margem duplicada */
+  .screen .tool-card,.screen .data-card{margin-top:14px}
+  #screen-planos .plan-bar{margin-top:14px}
+  #screen-dados .install-card{margin-top:14px}
+  #screen-guia .acc:first-of-type{margin-top:14px}
+  #screen-simulados #guia-banca .acc{margin-top:14px}
+  .timer-ring{width:184px;height:184px}
+
+  /* Barra inferior do aplicativo */
+  .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:70;display:grid;
+    grid-template-columns:repeat(5,1fr);align-items:end;
+    background:rgba(255,253,251,.96);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border-top:1px solid var(--line);box-shadow:0 -10px 30px rgba(56,18,42,.12);
+    padding:7px 8px calc(7px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .nav-btn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    border:0;background:transparent;color:var(--faint);min-height:56px;padding:5px 2px;border-radius:16px;
+    font-size:11px;font-weight:800;letter-spacing:.01em;
+    transition:color .22s,transform .16s var(--ease)}
+  .nav-btn:active{transform:scale(.93)}
+  .nav-btn .nav-ico{display:inline-flex;align-items:center;justify-content:center;width:46px;height:30px;
+    border-radius:99px;transition:background .28s var(--ease),transform .28s var(--ease)}
+  .nav-btn .nav-ico .ico{width:22px;height:22px}
+  .nav-btn.on{color:var(--brand)}
+  .nav-btn.on .nav-ico{background:var(--rose-soft);transform:translateY(-1px)}
+  .nav-btn.on::after{content:"";position:absolute;bottom:1px;left:50%;width:5px;height:5px;border-radius:50%;
+    background:var(--gold);transform:translateX(-50%);animation:navDot .35s var(--ease) both}
+  @keyframes navDot{from{opacity:0;transform:translateX(-50%) scale(.3)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+  .nav-center{color:var(--brand)}
+  .nav-orb{display:flex;align-items:center;justify-content:center;width:60px;height:60px;border-radius:50%;
+    background:linear-gradient(150deg,#fff6ec,#fbe9f0);border:2px solid #f0dcae;
+    box-shadow:0 10px 24px rgba(227,154,45,.38),inset 0 1px 0 #fff;
+    transform:translateY(-16px);transition:transform .2s var(--ease),box-shadow .2s;overflow:hidden}
+  .nav-center:active .nav-orb{transform:translateY(-13px) scale(.94)}
+  .nav-orb .mascot{width:50px;margin-top:7px}
+  .nav-center .nav-lbl{margin-top:-13px}
+  .toast{bottom:calc(var(--nav-h) + 14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+
+  /* Desktop: a navegação vira barra lateral elegante */
+  @media(min-width:900px){
+    .wrap{margin-left:236px;margin-right:auto;padding:20px 28px 56px}
+    .hero{margin:0;border-radius:24px;padding:24px 26px 20px}
+    .hero-art{display:block;width:132px}
+    .screen-head,.panel-head,#screen-cronograma .cron-head{margin:0 -8px;border-radius:0 0 18px 18px;
+      padding-top:14px}
+    .stats{grid-template-columns:repeat(4,1fr)}
+    .shortcuts{grid-template-columns:repeat(4,1fr)}
+    .shortcut{flex-direction:column;align-items:flex-start;min-height:112px}
+    .shortcut>.ico{display:none}
+    .legend{display:flex}
+    .bottom-nav{left:0;right:auto;top:0;bottom:0;width:236px;display:flex;flex-direction:column;
+      align-items:stretch;justify-content:flex-start;gap:6px;border-top:0;border-right:1px solid var(--line);
+      box-shadow:12px 0 34px rgba(56,18,42,.08);padding:calc(26px + env(safe-area-inset-top,0px)) 16px 22px;
+      background:linear-gradient(180deg,#fffdfb,#fdf3f7)}
+    .bottom-nav::before{content:"Meus Estudos";font-size:19px;font-weight:850;letter-spacing:-.018em;
+      color:var(--brand2);padding:2px 10px 16px}
+    .nav-btn{flex-direction:row;justify-content:flex-start;gap:12px;min-height:52px;padding:8px 12px;
+      font-size:15px;border-radius:15px}
+    .nav-btn .nav-ico{width:38px;height:38px;border-radius:12px}
+    .nav-btn.on{background:var(--rose-soft)}
+    .nav-btn.on::after{display:none}
+    .nav-center{order:5;margin-top:14px;background:var(--grad-gold);color:var(--gold-ink);
+      box-shadow:0 10px 24px rgba(227,154,45,.35);min-height:58px}
+    .nav-orb{width:44px;height:44px;transform:none;border:0;box-shadow:none;background:rgba(255,255,255,.55)}
+    .nav-orb .mascot{width:38px;margin-top:5px}
+    .nav-center .nav-lbl{margin-top:0}
+    .nav-center:active .nav-orb{transform:scale(.94)}
+    .toast{bottom:24px}
+  }
+  @media print{
+    .bottom-nav,.shortcuts,.screen-head,.panel-head{display:none!important}
+    .screen{display:none!important}
+    #screen-cronograma{display:block!important}
+    .wrap{margin:0;padding:0}
+    #screen-cronograma .cron-head{position:static}
+  }
+
+  /* Tela cheia de verdade: nenhum branco no topo/rodapé.
+     Fundo vinho no html/body (overscroll e área do sistema),
+     boas-vindas e estudo até as bordas com 100lvh. */
+  html{background:#38122a}
+  body{background-color:#38122a;background-image:none;overscroll-behavior-y:none}
+  .wrap{background:
+      radial-gradient(720px 380px at 96% -60px,rgba(246,196,83,.20),rgba(246,196,83,0) 65%),
+      radial-gradient(640px 420px at -120px 340px,rgba(201,79,124,.10),rgba(201,79,124,0) 65%),
+      var(--bg);
+    min-height:100vh;min-height:100dvh}
+  .welcome,.study-overlay{inset:0;height:100vh;height:100lvh;min-height:100dvh;background-color:#38122a}
+  .welcome{background:var(--grad-hero)}
+  @media(min-width:900px){ body{background-color:var(--bg)} }
+
+  /* Compactação fina (conferida em 390x844) */
+  .hero-kicker{font-size:10.5px;letter-spacing:.07em;line-height:1.35}
+  .hero-banca{border-radius:13px;max-width:100%}
+  .countdown{min-width:104px}
+  .countdown .date{white-space:nowrap;font-size:11px}
+  .hero .game-chip{font-size:12.5px;padding:6px 10px}
+  .hero .game-sub{font-size:12.5px}
+  #missao .alert{padding:10px 12px;font-size:13.5px;margin-bottom:10px}
+  #missao .alert .btn{width:auto;min-height:44px;padding:8px 13px}
+  #missao .item [data-act="edit"],#missao .item [data-act="del"]{display:none}
+  #screen-cronograma .block-head{flex-wrap:nowrap;align-items:center}
+  #screen-cronograma .block-head>div{flex:1;min-width:0}
+  #btn-goto-today{flex:none}
+  #filter-disc,#btn-add{flex:1 1 0;width:0;min-width:0}
+  #screen-simulados.active{display:flex;flex-direction:column}
+  #screen-simulados .screen-head{order:0}
+  #screen-simulados #simulado-banca{order:1;margin-top:14px}
+  #screen-simulados #meus-simulados{order:2}
+  #screen-simulados #guia-banca{order:3}
+  @media(max-width:430px){
+    .hero h1{font-size:23px}
+    .hero-sub{font-size:12.5px}
+    .nav-btn{font-size:10.5px}
+  }
+
+  /* Início em ~1 tela no celular */
+  @media(max-width:700px){
+    .hero-sub{display:none}
+    .hero .game-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #missao .alert{flex-wrap:nowrap}
+    #missao .alert .a-txt{min-width:0}
+    .mission-list .item .title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .shortcut>.ico{display:none}
+    .shortcut{gap:9px;padding:11px;min-height:68px}
+    .sc-ico{width:36px;height:36px;border-radius:11px}
+    .sc-txt strong{font-size:14px}
+    .stat{padding:11px 12px 10px}
+  }
+
+  /* Voz da Lila: botão de som e interruptores */
+  .welcome-sound{position:absolute;z-index:3;
+    top:calc(14px + env(safe-area-inset-top,0px));right:16px;
+    width:48px;height:48px;border-radius:50%;padding:0;
+    border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.13);color:#fff;
+    display:inline-flex;align-items:center;justify-content:center;
+    transition:background .2s,transform .16s var(--ease)}
+  .welcome-sound .ico{width:23px;height:23px}
+  .welcome-sound:active{transform:scale(.92);background:rgba(255,255,255,.26)}
+  .voice-card{margin-top:14px}
+  .voice-row{display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid var(--line2)}
+  .voice-row .sc-txt strong{font-size:15.5px}
+  .voice-row .sc-txt small{font-size:12.5px}
+  .switch{flex:none;width:58px;height:34px;border-radius:99px;border:0;padding:3px;min-height:34px;
+    background:#e3c3d2;display:inline-flex;align-items:center;
+    transition:background .25s var(--ease)}
+  .switch-knob{width:28px;height:28px;border-radius:50%;background:#fff;
+    box-shadow:0 2px 7px rgba(56,18,42,.3);transition:transform .28s var(--ease)}
+  .switch.on{background:linear-gradient(135deg,#3fae5f,#2e7d46)}
+  .switch.on .switch-knob{transform:translateX(24px)}
+  .switch:active .switch-knob{transform:scale(.92)}
+  .switch.on:active .switch-knob{transform:translateX(24px) scale(.92)}
+  .voice-note{color:var(--muted);font-size:13px;line-height:1.55;margin:11px 0 0}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <!-- ===== Topo ===== -->
-  <header class="hero">
+  <!-- ===== Tela: Início ===== -->
+  <section class="screen active" id="screen-inicio" data-screen="inicio" aria-label="Início">
+    <header class="hero">
     <div class="hero-top">
       <div class="hero-txt">
         <p class="hero-kicker"><span class="ico-slot " data-ico="sparkle" aria-hidden="true"></span><span id="hero-kicker">Prefeitura de Aparecida de Goiânia/GO</span></p>
         <h1 id="hero-title">Agente Educativo</h1>
         <p class="hero-sub" id="hero-sub">Cronograma de 06/12/2026 a 30/01/2027 · 2h por dia (1h de teoria + 1h de questões) · sábado é dia de simulado.</p>
+        <p class="hero-banca" id="hero-banca"><span class="ico-slot " data-ico="target" aria-hidden="true"></span><span id="hero-banca-txt">Exercícios no estilo Instituto Verbena/UFG</span></p>
       </div>
       <div class="hero-side">
         <svg class="hero-art" viewBox="0 0 230 176" role="img" aria-label="Ilustração de um livro aberto com um coração, um lápis e brilhos saindo das páginas">
@@ -1079,15 +1408,6 @@
         </div>
       </div>
     </div>
-    <nav class="hero-nav" aria-label="Ir direto para">
-      <button type="button" data-nav="hoje"><span class="ico-slot " data-ico="target" aria-hidden="true"></span>Missão de hoje<span class="ico-slot chev" data-ico="arrowDown" aria-hidden="true"></span></button>
-      <button type="button" data-nav="cronograma"><span class="ico-slot " data-ico="calendar" aria-hidden="true"></span>Cronograma<span class="ico-slot chev" data-ico="arrowDown" aria-hidden="true"></span></button>
-      <button type="button" data-nav="edital"><span class="ico-slot " data-ico="checklist" aria-hidden="true"></span>Edital<span class="ico-slot chev" data-ico="arrowDown" aria-hidden="true"></span></button>
-      <button type="button" data-nav="guia"><span class="ico-slot " data-ico="compass" aria-hidden="true"></span>Guia de estudos<span class="ico-slot chev" data-ico="arrowDown" aria-hidden="true"></span></button>
-      <button type="button" data-nav="dados"><span class="ico-slot " data-ico="shield" aria-hidden="true"></span>Backup e impressão<span class="ico-slot chev" data-ico="arrowDown" aria-hidden="true"></span></button>
-    </nav>
-  </header>
-
   <div class="game-bar" id="game-bar" aria-label="Seus pontinhos e seu nível">
     <span id="game-mascot"></span>
     <div class="game-main">
@@ -1100,29 +1420,7 @@
       <span class="game-chip streak" id="game-streak-chip"></span>
     </div>
   </div>
-
-  <div class="install-card hidden" id="install-card">
-    <span class="h-ico gold"><span class="ico-slot " data-ico="phone" aria-hidden="true"></span></span>
-    <div>
-      <h3>Deixe a plataforma como um aplicativo</h3>
-      <p>Fixe na tela inicial do celular: ela abre em <strong>tela cheia</strong>, sem a barra do navegador, igual a um app.</p>
-      <p><strong>iPhone (Safari):</strong> toque em <span class="ico-slot " data-ico="share" aria-hidden="true"></span> <strong>Compartilhar</strong> e depois em <strong>“Adicionar à Tela de Início”</strong>.</p>
-      <p><strong>Android (Chrome):</strong> toque nos <strong>três pontinhos ⋮</strong> e depois em <strong>“Instalar app”</strong> ou <strong>“Adicionar à tela inicial”</strong>.</p>
-    </div>
-    <button type="button" class="install-close" id="install-close" aria-label="Esconder este aviso"><span class="ico-slot " data-ico="x" aria-hidden="true"></span></button>
-  </div>
-
-  <div class="plan-bar" id="plan-bar">
-    <label for="plan-select"><span class="ico-slot " data-ico="layers" aria-hidden="true"></span>Plano de estudos atual:</label>
-    <select class="input" id="plan-select" aria-label="Trocar de plano de estudos"></select>
-    <button type="button" class="btn gold" id="btn-new-plan"><span class="ico-slot " data-ico="plus" aria-hidden="true"></span>Novo plano</button>
-    <button type="button" class="btn" id="btn-manage-plans"><span class="ico-slot " data-ico="layers" aria-hidden="true"></span>Meus planos</button>
-  </div>
-
-  <div class="stats" id="stats"></div>
-
-  <!-- ===== Missão de hoje + foco ===== -->
-  <div class="grid-main">
+  </header>
     <section class="card" id="missao" aria-labelledby="mission-title">
       <h2 id="mission-title"><span class="h-ico"><span class="ico-slot " data-ico="target" aria-hidden="true"></span></span>Missão de hoje</h2>
       <p class="sub" id="mission-sub"></p>
@@ -1131,47 +1429,23 @@
       <div id="mission-alert"></div>
       <div class="mission-list" id="mission-list"></div>
     </section>
-
-    <section class="card timer-card" aria-labelledby="timer-title">
-      <h2 id="timer-title"><span class="h-ico gold"><span class="ico-slot " data-ico="clock" aria-hidden="true"></span></span>Cronômetro de foco</h2>
-      <p class="sub">Estude sem olhar o celular. Quando apitar, faça uma pausa.</p>
-      <div class="timer">
-        <div class="seg" role="group" aria-label="Duração do foco">
-          <button type="button" id="t-25" class="on"><span class="ico-slot " data-ico="clock" aria-hidden="true"></span>25 min</button>
-          <button type="button" id="t-50"><span class="ico-slot " data-ico="clock" aria-hidden="true"></span>50 min</button>
-        </div>
-        <p class="timer-status" id="timer-status">Pronto: 25 minutos de foco.</p>
-        <div class="timer-ring">
-          <svg viewBox="0 0 198 198" aria-hidden="true">
-            <defs><linearGradient id="timerGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#f6c453"/><stop offset=".55" stop-color="#e0709c"/><stop offset="1" stop-color="#8a2a57"/>
-            </linearGradient></defs>
-            <circle class="track" cx="99" cy="99" r="84"/>
-            <circle class="arc" id="timer-arc" cx="99" cy="99" r="84"/>
-          </svg>
-          <div class="time" id="timer-time" aria-label="Tempo restante">25:00</div>
-        </div>
-        <div class="row">
-          <button type="button" class="btn primary" id="timer-toggle">Começar</button>
-          <button type="button" class="btn" id="timer-reset"><span class="ico-slot " data-ico="refresh" aria-hidden="true"></span>Zerar</button>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- ===== Progresso por disciplina ===== -->
-  <section class="card block" aria-labelledby="prog-title" style="margin-top:14px">
-    <h2 id="prog-title"><span class="h-ico rose"><span class="ico-slot " data-ico="trophy" aria-hidden="true"></span></span>Progresso por disciplina</h2>
-    <p class="sub" id="prog-sub">As disciplinas que valem mais pontos são a prioridade do cronograma.</p>
-    <div class="prog-grid" id="progress"></div>
+    <div class="stats" id="stats"></div>
+    <nav class="shortcuts" aria-label="Atalhos">
+      <button type="button" class="shortcut" data-goto="simulados"><span class="sc-ico gold"><span class="ico-slot" data-ico="quiz" aria-hidden="true"></span></span><span class="sc-txt"><strong>Simulado da banca</strong><small>Prova completa</small></span><span class="ico-slot" data-ico="arrowRight" aria-hidden="true"></span></button>
+      <button type="button" class="shortcut" data-goto="caderno"><span class="sc-ico rose"><span class="ico-slot" data-ico="notebook" aria-hidden="true"></span></span><span class="sc-txt"><strong>Caderno de erros</strong><small>Erro vira ponto</small></span><span class="ico-slot" data-ico="arrowRight" aria-hidden="true"></span></button>
+      <button type="button" class="shortcut" data-goto="guia"><span class="sc-ico mint"><span class="ico-slot" data-ico="compass" aria-hidden="true"></span></span><span class="sc-txt"><strong>Guia de estudos</strong><small>Método e pontos</small></span><span class="ico-slot" data-ico="arrowRight" aria-hidden="true"></span></button>
+      <button type="button" class="shortcut" data-goto="edital"><span class="sc-ico"><span class="ico-slot" data-ico="checklist" aria-hidden="true"></span></span><span class="sc-txt"><strong>Edital</strong><small>Tópicos do edital</small></span><span class="ico-slot" data-ico="arrowRight" aria-hidden="true"></span></button>
+    </nav>
   </section>
 
-  <!-- ===== Abas e filtros ===== -->
+  <!-- ===== Tela: Cronograma ===== -->
+  <section class="screen" id="screen-cronograma" data-screen="cronograma" aria-label="Cronograma">
+    <!-- ===== Abas e filtros ===== -->
   <section class="block cron-head" id="cronograma" aria-labelledby="cron-title">
     <div class="block-head" style="margin-bottom:0">
       <div>
-        <h2 id="cron-title"><span class="h-ico"><span class="ico-slot " data-ico="calendar" aria-hidden="true"></span></span>Seu cronograma</h2>
-        <p>Veja por semanas ou em lista, busque um assunto ou filtre (por exemplo, só os atrasados). Ao filtrar, a tela desce sozinha até o resultado.</p>
+        <h2 id="cron-title"><span class="h-ico"><span class="ico-slot " data-ico="calendar" aria-hidden="true"></span></span>Cronograma</h2>
+        <p>Semanas ou lista, com busca e filtros.</p>
       </div>
       <button type="button" class="btn" id="btn-goto-today"><span class="ico-slot " data-ico="target" aria-hidden="true"></span>Ir para hoje</button>
     </div>
@@ -1181,8 +1455,6 @@
       <span class="tab-ind" aria-hidden="true"></span>
       <button type="button" data-view="semanas" class="on"><span class="ico-slot " data-ico="calendar" aria-hidden="true"></span>Semanas</button>
       <button type="button" data-view="lista"><span class="ico-slot " data-ico="list" aria-hidden="true"></span>Lista</button>
-      <button type="button" data-view="edital"><span class="ico-slot " data-ico="checklist" aria-hidden="true"></span>Edital</button>
-      <button type="button" data-view="guia"><span class="ico-slot " data-ico="compass" aria-hidden="true"></span>Guia</button>
     </nav>
     <div class="tools" id="tools">
       <label class="search">
@@ -1207,28 +1479,76 @@
   </div>
 
   <div class="result-head" id="result-head" role="status"></div>
-
-  <!-- ===== Visões ===== -->
-  <main>
     <section id="view-semanas" aria-label="Cronograma por semanas"></section>
     <section id="view-lista" class="hidden" aria-label="Cronograma em lista"></section>
-    <section id="view-edital" class="hidden" aria-label="Edital verticalizado">
-      <div class="block-head" id="edital-head" style="margin-top:20px">
-        <div>
-          <h2><span class="h-ico mint"><span class="ico-slot " data-ico="checklist" aria-hidden="true"></span></span>Edital verticalizado</h2>
-          <p>Marque cada tópico quando terminar de estudá-lo. Você também pode adicionar e remover tópicos.</p>
+  </section>
+
+  <!-- ===== Tela: Simulados ===== -->
+  <section class="screen" id="screen-simulados" data-screen="simulados" aria-label="Simulados">
+    <div class="screen-head"><div><h2>Simulados</h2><p>Treine no formato da banca e acompanhe sua evolução.</p></div></div>
+    <div id="guia-banca"></div>
+
+      <!-- ===== Simulado da banca ===== -->
+      <section class="card tool-card" id="simulado-banca" aria-labelledby="sim-banca-title">
+        <h2 id="sim-banca-title"><span class="h-ico gold"><span class="ico-slot " data-ico="quiz" aria-hidden="true"></span></span><span id="sim-banca-h">Simulado da banca</span></h2>
+        <p class="sub" id="sim-banca-desc">Prova completa de treino, no formato da banca, com cronômetro, gabarito comentado e pontos com os pesos do edital.</p>
+        <div class="sim-start-btns">
+          <button type="button" class="btn primary" data-sim-start="1"><span class="ico-slot " data-ico="play" aria-hidden="true"></span>Simulado 1 da banca</button>
+          <button type="button" class="btn gold" data-sim-start="2"><span class="ico-slot " data-ico="play" aria-hidden="true"></span>Simulado 2 da banca</button>
         </div>
+        <p class="study-note" id="sim-banca-note">Questões inéditas, criadas para treinar no estilo da banca — não são questões oficiais. Ao terminar, o resultado entra sozinho em “Meus simulados” e você ganha XP.</p>
+      </section>
+
+      <!-- ===== Meus simulados ===== -->
+      <section class="card tool-card" id="meus-simulados" aria-labelledby="sim-title">
+        <h2 id="sim-title"><span class="h-ico mint"><span class="ico-slot " data-ico="chart" aria-hidden="true"></span></span>Meus simulados</h2>
+        <p class="sub">Registre os acertos de cada simulado de sábado. A plataforma calcula os pontos com os pesos da prova (máximo 100) e mostra sua evolução.</p>
+        <form class="tool-form" id="form-sim">
+          <div class="field"><label for="s-date">Data do simulado</label><input class="input" type="date" id="s-date" required /></div>
+          <div class="sim-inputs" id="sim-inputs"></div>
+          <div class="sim-preview"><span>Pontuação com os pesos da prova</span><span class="pts" id="sim-preview">0 / 100</span></div>
+          <button type="submit" class="btn primary" style="justify-content:center;min-height:52px"><span class="ico-slot " data-ico="chart" aria-hidden="true"></span>Registrar simulado</button>
+        </form>
+        <div id="sim-list"></div>
+      </section>
+  </section>
+
+  <!-- ===== Tela: Mais ===== -->
+  <section class="screen" id="screen-mais" data-screen="mais" aria-label="Mais opções">
+    <div class="screen-head"><div><h2>Mais</h2><p>Edital, guia, planos e os cuidados com seus dados.</p></div></div>
+    <div class="menu-list"><button type="button" class="menu-row" data-goto="edital"><span class="sc-ico "><span class="ico-slot" data-ico="checklist" aria-hidden="true"></span></span><span class="sc-txt"><strong>Edital verticalizado</strong><small>Tópicos do edital para marcar</small></span><span class="ico-slot" data-ico="arrowRight" aria-hidden="true"></span></button><button type="button" class="menu-row" data-goto="guia"><span class="sc-ico mint"><span class="ico-slot" data-ico="compass" aria-hidden="true"></span></span><span class="sc-txt"><strong>Guia de estudos</strong><small>Método, banca e reta final</small></span><span class="ico-slot" data-ico="arrowRight" aria-hidden="true"></span></button><button type="button" class="menu-row" data-goto="caderno"><span class="sc-ico rose"><span class="ico-slot" data-ico="notebook" aria-hidden="true"></span></span><span class="sc-txt"><strong>Caderno de erros</strong><small>Suas anotações de revisão</small></span><span class="ico-slot" data-ico="arrowRight" aria-hidden="true"></span></button><button type="button" class="menu-row" data-goto="foco"><span class="sc-ico gold"><span class="ico-slot" data-ico="clock" aria-hidden="true"></span></span><span class="sc-txt"><strong>Cronômetro de foco</strong><small>25 ou 50 minutos sem celular</small></span><span class="ico-slot" data-ico="arrowRight" aria-hidden="true"></span></button><button type="button" class="menu-row" data-goto="progresso"><span class="sc-ico "><span class="ico-slot" data-ico="chart" aria-hidden="true"></span></span><span class="sc-txt"><strong>Progresso por disciplina</strong><small>Quanto já fez de cada matéria</small></span><span class="ico-slot" data-ico="arrowRight" aria-hidden="true"></span></button><button type="button" class="menu-row" data-goto="planos"><span class="sc-ico mint"><span class="ico-slot" data-ico="layers" aria-hidden="true"></span></span><span class="sc-txt"><strong>Planos de estudo</strong><small>Trocar, criar novo com banca, arquivar</small></span><span class="ico-slot" data-ico="arrowRight" aria-hidden="true"></span></button><button type="button" class="menu-row" data-goto="dados"><span class="sc-ico gold"><span class="ico-slot" data-ico="shield" aria-hidden="true"></span></span><span class="sc-txt"><strong>Backup e impressão</strong><small>Baixar, restaurar e imprimir</small></span><span class="ico-slot" data-ico="arrowRight" aria-hidden="true"></span></button><button type="button" class="menu-row" data-goto="dados" data-goto-scroll="install-card"><span class="sc-ico rose"><span class="ico-slot" data-ico="phone" aria-hidden="true"></span></span><span class="sc-txt"><strong>Fixar na tela inicial</strong><small>Abrir como aplicativo, em tela cheia</small></span><span class="ico-slot" data-ico="arrowRight" aria-hidden="true"></span></button></div>
+    <section class="card voice-card" aria-labelledby="voice-title">
+      <h2 id="voice-title"><span class="h-ico rose"><span class="ico-slot" data-ico="speaker" aria-hidden="true"></span></span>Voz da Lila</h2>
+      <p class="sub">A Lila pode falar com você usando a voz do próprio celular.</p>
+      <div class="voice-row">
+        <div class="sc-txt"><strong>Boas-vindas faladas</strong><small>Saudação pelo horário ao abrir, com o seu nome.</small></div>
+        <button type="button" class="switch" id="voice-welcome-toggle" role="switch" aria-checked="true" aria-label="Boas-vindas faladas"><span class="switch-knob"></span></button>
       </div>
+      <div class="voice-row">
+        <div class="sc-txt"><strong>Voz nas perguntas</strong><small>Comemora o acerto e incentiva no erro. Vem desligada.</small></div>
+        <button type="button" class="switch" id="voice-quiz-toggle" role="switch" aria-checked="false" aria-label="Voz nas perguntas"><span class="switch-knob"></span></button>
+      </div>
+      <p class="voice-note">Se o celular não tiver voz em português, a plataforma funciona normalmente, só sem falar. Alguns aparelhos só liberam a voz depois do primeiro toque na tela.</p>
+    </section>
+    <footer>
+    <p id="footer-routine">Domingo: Realidade de Goiás e Aparecida · Segunda e quarta: Específicos · Terça e quinta: Português · Sexta: Raciocínio Lógico-Matemático · Sábado: simulado de 40 questões (25 Específicos, 10 Português, 3 RLM, 2 Realidade).</p>
+    <p>Se algum tópico for mal nos simulados, troque a sessão do dia por ele. Boa prova! <span class="ico-slot " data-ico="heart" aria-hidden="true"></span></p>
+  </footer>
+  </section>
+
+  <!-- ===== Painéis (abrem a partir de Mais / atalhos) ===== -->
+  <section class="screen" id="screen-edital" data-screen="edital" aria-label="Edital verticalizado">
+    <div class="panel-head"><button type="button" class="back-btn" data-back aria-label="Voltar"><span class="ico-slot" data-ico="arrowLeft" aria-hidden="true"></span></button><div class="panel-head-txt"><h2>Edital verticalizado</h2><p>Marque cada tópico quando terminar de estudá-lo.</p></div></div>
+    <section id="view-edital" aria-label="Edital verticalizado">
+      
       <div class="edital-grid" id="edital"></div>
     </section>
+  </section>
 
-    <section id="view-guia" class="hidden" aria-label="Guia de estudos">
-      <div class="block-head guide-intro" id="guia-head">
-        <div>
-          <h2><span class="h-ico gold"><span class="ico-slot " data-ico="compass" aria-hidden="true"></span></span>Guia de estudos</h2>
-          <p>Como estudar, onde estão os pontos da prova e as ferramentas para acompanhar seu progresso. Toque em cada título para abrir. <strong id="guide-plan-name"></strong></p>
-        </div>
-      </div>
+  <section class="screen" id="screen-guia" data-screen="guia" aria-label="Guia de estudos">
+    <div class="panel-head"><button type="button" class="back-btn" data-back aria-label="Voltar"><span class="ico-slot" data-ico="arrowLeft" aria-hidden="true"></span></button><div class="panel-head-txt"><h2>Guia de estudos</h2><p>Como estudar e onde estão os pontos. <strong id="guide-plan-name"></strong></p></div></div>
+    <section id="view-guia" aria-label="Guia de estudos">
+      
 
       <details class="acc" open>
         <summary><span class="h-ico "><span class="ico-slot " data-ico="book" aria-hidden="true"></span></span><span class="sum-txt">Como usar esta plataforma (4 passos)</span></summary>
@@ -1387,11 +1707,15 @@
           <p>Na Lei Orgânica, foque nos trechos do edital: <strong>Título VIII</strong> (servidores públicos) e <strong>Título VII, Cap. I, Seção III</strong> (educação). Se algum link mudar, procure a lei nos sites oficiais da Prefeitura ou da Câmara de Aparecida de Goiânia.</p>
         </div>
       </details>
+    </section>
+  </section>
 
-      <!-- ===== Caderno de erros ===== -->
+  <section class="screen" id="screen-caderno" data-screen="caderno" aria-label="Caderno de erros">
+    <div class="panel-head"><button type="button" class="back-btn" data-back aria-label="Voltar"><span class="ico-slot" data-ico="arrowLeft" aria-hidden="true"></span></button><div class="panel-head-txt"><h2>Caderno de erros</h2><p>Anote cada erro e a regra certa. Reler nas revisões é o jeito mais rápido de transformar erro em ponto.</p></div></div>
+    <!-- ===== Caderno de erros ===== -->
       <section class="card tool-card" id="caderno-erros" aria-labelledby="err-title">
-        <h2 id="err-title"><span class="h-ico rose"><span class="ico-slot " data-ico="notebook" aria-hidden="true"></span></span>Caderno de erros</h2>
-        <p class="sub">Anote cada questão que errar e a regra certa. Reler este caderno nas revisões é o jeito mais rápido de transformar erro em ponto.</p>
+        
+        
         <form class="tool-form" id="form-error">
           <div class="field-row">
             <div class="field"><label for="e-date">Data</label><input class="input" type="date" id="e-date" required /></div>
@@ -1405,26 +1729,73 @@
         <div class="pills" id="err-filter" role="group" aria-label="Filtrar erros por disciplina" style="margin-top:18px"></div>
         <div id="err-list"></div>
       </section>
+  </section>
 
-      <!-- ===== Meus simulados ===== -->
-      <section class="card tool-card" id="meus-simulados" aria-labelledby="sim-title">
-        <h2 id="sim-title"><span class="h-ico mint"><span class="ico-slot " data-ico="chart" aria-hidden="true"></span></span>Meus simulados</h2>
-        <p class="sub">Registre os acertos de cada simulado de sábado. A plataforma calcula os pontos com os pesos da prova (máximo 100) e mostra sua evolução.</p>
-        <form class="tool-form" id="form-sim">
-          <div class="field"><label for="s-date">Data do simulado</label><input class="input" type="date" id="s-date" required /></div>
-          <div class="sim-inputs" id="sim-inputs"></div>
-          <div class="sim-preview"><span>Pontuação com os pesos da prova</span><span class="pts" id="sim-preview">0 / 100</span></div>
-          <button type="submit" class="btn primary" style="justify-content:center;min-height:52px"><span class="ico-slot " data-ico="chart" aria-hidden="true"></span>Registrar simulado</button>
-        </form>
-        <div id="sim-list"></div>
-      </section>
+  <section class="screen" id="screen-foco" data-screen="foco" aria-label="Cronômetro de foco">
+    <div class="panel-head"><button type="button" class="back-btn" data-back aria-label="Voltar"><span class="ico-slot" data-ico="arrowLeft" aria-hidden="true"></span></button><div class="panel-head-txt"><h2>Cronômetro de foco</h2><p>Estude sem olhar o celular. Quando apitar, faça uma pausa.</p></div></div>
+    <section class="card timer-card" aria-labelledby="timer-title">
+      
+      
+      <div class="timer">
+        <div class="seg" role="group" aria-label="Duração do foco">
+          <button type="button" id="t-25" class="on"><span class="ico-slot " data-ico="clock" aria-hidden="true"></span>25 min</button>
+          <button type="button" id="t-50"><span class="ico-slot " data-ico="clock" aria-hidden="true"></span>50 min</button>
+        </div>
+        <p class="timer-status" id="timer-status">Pronto: 25 minutos de foco.</p>
+        <div class="timer-ring">
+          <svg viewBox="0 0 198 198" aria-hidden="true">
+            <defs><linearGradient id="timerGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#f6c453"/><stop offset=".55" stop-color="#e0709c"/><stop offset="1" stop-color="#8a2a57"/>
+            </linearGradient></defs>
+            <circle class="track" cx="99" cy="99" r="84"/>
+            <circle class="arc" id="timer-arc" cx="99" cy="99" r="84"/>
+          </svg>
+          <div class="time" id="timer-time" aria-label="Tempo restante">25:00</div>
+        </div>
+        <div class="row">
+          <button type="button" class="btn primary" id="timer-toggle">Começar</button>
+          <button type="button" class="btn" id="timer-reset"><span class="ico-slot " data-ico="refresh" aria-hidden="true"></span>Zerar</button>
+        </div>
+      </div>
     </section>
-  </main>
+  </section>
 
-  <!-- ===== Seus dados ===== -->
+  <section class="screen" id="screen-progresso" data-screen="progresso" aria-label="Progresso por disciplina">
+    <div class="panel-head"><button type="button" class="back-btn" data-back aria-label="Voltar"><span class="ico-slot" data-ico="arrowLeft" aria-hidden="true"></span></button><div class="panel-head-txt"><h2>Progresso por disciplina</h2><p id="prog-sub">As disciplinas que valem mais pontos são a prioridade do cronograma.</p></div></div>
+    <section class="card block" aria-labelledby="prog-title" style="margin-top:14px">
+    
+    
+    <div class="prog-grid" id="progress"></div>
+  </section>
+  </section>
+
+  <section class="screen" id="screen-planos" data-screen="planos" aria-label="Planos de estudo">
+    <div class="panel-head"><button type="button" class="back-btn" data-back aria-label="Voltar"><span class="ico-slot" data-ico="arrowLeft" aria-hidden="true"></span></button><div class="panel-head-txt"><h2>Planos de estudo</h2><p>Troque de plano ou crie um novo — inclusive colando o edital e escolhendo a banca.</p></div></div>
+    <div class="plan-bar" id="plan-bar">
+    <label for="plan-select"><span class="ico-slot " data-ico="layers" aria-hidden="true"></span>Plano de estudos atual:</label>
+    <select class="input" id="plan-select" aria-label="Trocar de plano de estudos"></select>
+    <button type="button" class="btn gold" id="btn-new-plan"><span class="ico-slot " data-ico="plus" aria-hidden="true"></span>Novo plano</button>
+    <button type="button" class="btn" id="btn-manage-plans"><span class="ico-slot " data-ico="layers" aria-hidden="true"></span>Meus planos</button>
+  </div>
+    <div class="note-box rose"><span class="ico-slot" data-ico="sparkle" aria-hidden="true"></span><span>Vai fazer outro concurso? Toque em <strong>Novo plano</strong>: você escolhe a <strong>banca organizadora</strong>, cola o conteúdo do edital e os exercícios já nascem no formato daquela banca.</span></div>
+  </section>
+
+  <section class="screen" id="screen-dados" data-screen="dados" aria-label="Backup e impressão">
+    <div class="panel-head"><button type="button" class="back-btn" data-back aria-label="Voltar"><span class="ico-slot" data-ico="arrowLeft" aria-hidden="true"></span></button><div class="panel-head-txt"><h2>Backup e impressão</h2><p>Imprima o cronograma, baixe um backup ou volte ao cronograma original.</p></div></div>
+    <div class="install-card hidden" id="install-card">
+    <span class="h-ico gold"><span class="ico-slot " data-ico="phone" aria-hidden="true"></span></span>
+    <div>
+      <h3>Deixe a plataforma como um aplicativo</h3>
+      <p>Fixe na tela inicial do celular: ela abre em <strong>tela cheia</strong>, sem a barra do navegador, igual a um app.</p>
+      <p><strong>iPhone (Safari):</strong> toque em <span class="ico-slot " data-ico="share" aria-hidden="true"></span> <strong>Compartilhar</strong> e depois em <strong>“Adicionar à Tela de Início”</strong>.</p>
+      <p><strong>Android (Chrome):</strong> toque nos <strong>três pontinhos ⋮</strong> e depois em <strong>“Instalar app”</strong> ou <strong>“Adicionar à tela inicial”</strong>.</p>
+    </div>
+    <button type="button" class="install-close" id="install-close" aria-label="Esconder este aviso"><span class="ico-slot " data-ico="x" aria-hidden="true"></span></button>
+  </div>
+    <!-- ===== Seus dados ===== -->
   <section class="card data-card" id="dados" aria-labelledby="data-title">
-    <h2 id="data-title"><span class="h-ico"><span class="ico-slot " data-ico="shield" aria-hidden="true"></span></span>Seus dados</h2>
-    <p class="sub">Imprima o cronograma, baixe um backup (inclui o caderno de erros e os simulados) ou volte ao cronograma original.</p>
+    
+    
     <div class="data-btns">
       <button type="button" class="btn" id="btn-print"><span class="ico-slot " data-ico="printer" aria-hidden="true"></span>Imprimir</button>
       <button type="button" class="btn" id="btn-backup"><span class="ico-slot " data-ico="download" aria-hidden="true"></span>Baixar backup</button>
@@ -1438,12 +1809,18 @@
       e guarde o arquivo. Para recuperar, use “Restaurar backup”.</span>
     </div>
   </section>
+  </section>
 
-  <footer>
-    <p id="footer-routine">Domingo: Realidade de Goiás e Aparecida · Segunda e quarta: Específicos · Terça e quinta: Português · Sexta: Raciocínio Lógico-Matemático · Sábado: simulado de 40 questões (25 Específicos, 10 Português, 3 RLM, 2 Realidade).</p>
-    <p>Se algum tópico for mal nos simulados, troque a sessão do dia por ele. Boa prova! <span class="ico-slot " data-ico="heart" aria-hidden="true"></span></p>
-  </footer>
 </div>
+
+<!-- ===== Barra de navegação do aplicativo ===== -->
+<nav class="bottom-nav" aria-label="Navegação principal">
+  <button type="button" class="nav-btn on" data-screen-btn="inicio" aria-current="page"><span class="nav-ico"><span class="ico-slot" data-ico="home" aria-hidden="true"></span></span><span class="nav-lbl">Início</span></button>
+  <button type="button" class="nav-btn" data-screen-btn="cronograma"><span class="nav-ico"><span class="ico-slot" data-ico="calendar" aria-hidden="true"></span></span><span class="nav-lbl">Cronograma</span></button>
+  <button type="button" class="nav-btn nav-center" id="nav-study" aria-label="Estudar agora: abrir a missão de hoje"><span class="nav-orb"><span id="nav-mascot"></span></span><span class="nav-lbl">Estudar</span></button>
+  <button type="button" class="nav-btn" data-screen-btn="simulados"><span class="nav-ico"><span class="ico-slot" data-ico="quiz" aria-hidden="true"></span></span><span class="nav-lbl">Simulados</span></button>
+  <button type="button" class="nav-btn" data-screen-btn="mais"><span class="nav-ico"><span class="ico-slot" data-ico="more" aria-hidden="true"></span></span><span class="nav-lbl">Mais</span></button>
+</nav>
 
 <!-- ===== Modal adicionar/editar ===== -->
 <div class="overlay" id="overlay-form" role="dialog" aria-modal="true" aria-labelledby="form-title">
@@ -1521,6 +1898,15 @@
       <div class="field">
         <label for="p-org">Cidade / órgão</label>
         <input class="input" id="p-org" placeholder="Ex.: Prefeitura de Goiânia/GO" />
+      </div>
+      <div class="field">
+        <label for="p-banca">Banca organizadora (quem faz a prova)</label>
+        <select class="input" id="p-banca"></select>
+        <p class="paste-hint" style="margin-top:7px">Os exercícios e simulados deste plano já nascem <strong>no estilo dessa banca</strong> (formato das alternativas, tom das perguntas e dicas). Está no edital, geralmente na capa.</p>
+      </div>
+      <div class="field hidden" id="p-banca-other-wrap">
+        <label for="p-banca-other">Nome da banca</label>
+        <input class="input" id="p-banca-other" placeholder="Ex.: Instituto XYZ" />
       </div>
       <div class="field">
         <label for="p-exam">Data da prova (se já souber)</label>
@@ -1646,16 +2032,42 @@
   </div></footer>
 </div>
 
+<!-- ===== Simulado da banca (tela cheia) ===== -->
+<div class="study-overlay" id="sim-overlay" role="dialog" aria-modal="true" aria-labelledby="sim-title-ov">
+  <header class="study-head">
+    <div class="study-head-in">
+      <div class="study-toprow">
+        <div style="flex:1;min-width:0">
+          <p class="study-disc" id="sim-disc-ov"></p>
+          <h2 class="study-title" id="sim-title-ov">Simulado da banca</h2>
+        </div>
+        <button type="button" class="study-close" id="sim-close" aria-label="Fechar o simulado"><span class="ico-slot " data-ico="x" aria-hidden="true"></span></button>
+      </div>
+      <div class="study-phase" id="sim-phase"></div>
+      <div class="study-progress" aria-hidden="true"><i id="sim-progress-bar" style="width:0%"></i></div>
+    </div>
+  </header>
+  <div class="study-lila"><div class="study-lila-in">
+    <span id="sim-mascot"></span>
+    <p class="speech" id="sim-speech" aria-live="polite"></p>
+    <span class="xp-chip" id="sim-xp-chip"></span>
+  </div></div>
+  <div class="study-body" id="sim-body"><div class="study-body-in" id="sim-content"></div></div>
+  <footer class="study-foot"><div class="study-foot-in">
+    <button type="button" class="btn back" id="sim-back">Voltar</button>
+    <button type="button" class="btn primary next" id="sim-next">Continuar</button>
+  </div></footer>
+</div>
+
 <!-- ===== Boas-vindas da Rose ===== -->
 <div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
-  <div class="welcome-timer" aria-hidden="true"></div>
+  <div class="welcome-timer" id="welcome-timer" aria-hidden="true"></div>
+  <button type="button" class="welcome-sound" id="welcome-sound" aria-pressed="true" aria-label="Voz da Lila nas boas-vindas: ligada. Toque para desligar"></button>
   <div class="welcome-in">
     <span id="welcome-mascot"></span>
     <h2 id="welcome-title">Olá, Rose!</h2>
     <p class="w-line" id="welcome-line"></p>
-    <div class="welcome-chips" id="welcome-chips"></div>
     <button type="button" class="welcome-btn" id="welcome-btn"></button>
-    <p class="welcome-hint">Toque em qualquer lugar para entrar</p>
   </div>
 </div>
 
@@ -1674,6 +2086,130 @@ var EXAM_DATE = "2027-01-31";
 var START_DATE = "2026-12-06"; // domingo
 
 var PALETTE = ["#d1495b","#4a7fc9","#3d9970","#e08a1e","#7c5cbf","#1a9e8f","#c94f7c","#5b7c99","#a67c1a","#3d7ea6"];
+
+/* ============================================================
+   Bancas organizadoras: perfil de estilo aplicado ao quiz e
+   aos simulados de cada plano. Exercícios INÉDITOS no estilo
+   da banca (formato, tom e pegadinhas típicas) — nunca são
+   questões oficiais copiadas de provas anteriores.
+   ============================================================ */
+var BANCA_PROFILES = {
+  verbena:{ name:"Instituto Verbena/UFG", format:"multi", alts:4,
+    tagline:"4 alternativas (A a D), textos de apoio e situações do cotidiano escolar",
+    desc:"A prova do Instituto Verbena/UFG é de múltipla escolha com 4 alternativas (A a D) e uma só correta, sem desconto por erro — vale chutar com consciência no fim. Em Português, a banca gosta de texto de apoio (muitas vezes reportagem ou tema regional de Goiás) e cobra interpretação combinada com gramática dentro do texto. Em Específicos, mistura lei seca (LDB, ECA, Estatuto da Pessoa com Deficiência, Lei Orgânica) com situações práticas do dia a dia da escola: a pergunta descreve uma cena e pede a conduta certa. As pegadinhas clássicas são trocar uma palavra do artigo (obrigatório/vedado/preferencialmente), trocar datas e idades, e alternativas absolutas (“sempre”, “nunca”, “apenas”).",
+    tips:["Leia o texto de apoio de Português com calma: várias questões nascem do mesmo texto.","Em Específicos, imagine a cena na escola e pergunte: qual conduta protege a criança e segue a lei?","Sublinhe palavras como “obrigatório”, “vedado”, “preferencialmente”, prazos, idades e números.","Não há desconto por erro: nunca deixe questão em branco.","Ritmo da prova da Rose: 40 questões em 4 horas = 6 minutos por questão, com folga para revisar."]},
+  cebraspe:{ name:"Cebraspe", format:"certoerrado", alts:2,
+    tagline:"itens para julgar CERTO ou ERRADO, com penalização por erro",
+    desc:"O Cebraspe não usa alternativas A–E: cada item é uma afirmação para julgar CERTO ou ERRADO. O detalhe que muda tudo é a penalização: em geral, um item errado anula um certo, então chutar sem critério custa pontos. Os enunciados costumam vir ligados a um texto-base e as pegadinhas moram em uma palavra trocada, em generalizações (“sempre”, “todos”, “somente”) e em exceções escondidas.",
+    tips:["Só marque quando tiver convicção razoável: erro anula acerto.","Desconfie de afirmações absolutas e de uma palavrinha que muda o sentido.","Leia o item inteiro até o fim: a pegadinha costuma estar no final.","Em dúvida total, deixar em branco pode valer mais que chutar."]},
+  fgv:{ name:"FGV", format:"multi", alts:5,
+    tagline:"5 alternativas, enunciados longos e muita interpretação",
+    desc:"A FGV é conhecida por enunciados longos, textos densos e alternativas bem parecidas entre si. Em Português, interpretação e reescrita de frases pesam muito; nas específicas, ela cobra raciocínio aplicado a situações, não só memorização. A dificuldade está em ler com precisão: um detalhe do enunciado decide entre duas alternativas quase iguais.",
+    tips:["Leia o enunciado até o fim antes de olhar as alternativas.","Elimine alternativas por detalhe: compare palavra por palavra as duas finalistas.","Treine resistência de leitura: textos longos fazem parte do jogo.","Cuidado com alternativas verdadeiras, mas que não respondem ao que foi pedido."]},
+  fcc:{ name:"FCC", format:"multi", alts:5,
+    tagline:"5 alternativas, lei seca e literalidade",
+    desc:"A FCC cobra muito a letra da lei e o conteúdo clássico, com 5 alternativas e enunciados objetivos. Em Direito e legislação, a resposta costuma estar no texto do artigo — a banca troca prazos, quóruns e palavras como “poderá/deverá”. Em Português, gramática normativa e interpretação aparecem de forma bem tradicional.",
+    tips:["Lei seca é o coração da prova: leia os artigos indicados no edital.","Guarde prazos, números e a diferença entre “poderá” e “deverá”.","Questões costumam ser diretas: quem sabe o conteúdo, acerta rápido.","Revise exceções: a FCC adora o “salvo” e o “exceto”."]},
+  vunesp:{ name:"Vunesp", format:"multi", alts:5,
+    tagline:"5 alternativas, objetividade e gramática bem cobrada",
+    desc:"A Vunesp faz provas objetivas e bem organizadas, com 5 alternativas e enunciados claros. Em Português, gramática (concordância, regência, crase, pontuação) e interpretação de textos de gêneros variados são o forte. Nas específicas, cobra o conteúdo do edital de forma direta, com situações práticas moderadas.",
+    tips:["Gramática dentro de frases e textos: treine identificar o erro na frase.","Enunciados claros pedem leitura atenta, não pressa.","Em interpretação, a resposta está no texto: volte e confira a linha.","Elimine as alternativas absurdas primeiro e decida entre as restantes."]},
+  ibfc:{ name:"IBFC", format:"multi", alts:4,
+    tagline:"4 alternativas, enunciados diretos e conteúdo do edital",
+    desc:"O IBFC usa múltipla escolha com 4 alternativas e enunciados em geral diretos, cobrando o conteúdo programático sem rodeios. Em Português, interpretação e gramática básica; nas específicas, conceitos e procedimentos do cargo, com algumas situações práticas.",
+    tips:["Domine os conceitos centrais de cada assunto do edital.","Leia todas as alternativas: às vezes duas parecem certas e uma é mais completa.","Treine questões do tema logo depois de estudar a teoria."]},
+  aocp:{ name:"Instituto AOCP", format:"multi", alts:5,
+    tagline:"5 alternativas, textos de apoio e questões contextualizadas",
+    desc:"O Instituto AOCP usa 5 alternativas e gosta de contextualizar: textos, charges e situações do cotidiano abrem as questões, inclusive nas específicas. Em Português, interpretação e gramática aplicada ao texto; nas específicas, aplicação prática do conteúdo do cargo.",
+    tips:["Use o texto de apoio: a resposta costuma estar ligada a ele.","Em situações práticas, escolha a conduta mais segura e dentro da lei.","Cuidado com alternativas que fogem do contexto apresentado."]},
+  consulpam:{ name:"Consulpam", format:"multi", alts:4,
+    tagline:"4 alternativas, provas de prefeituras com cobrança direta",
+    desc:"A Consulpam organiza muitos concursos municipais, com múltipla escolha de 4 alternativas e cobrança direta do edital. Português traz interpretação e gramática; conhecimentos gerais e realidade local aparecem com frequência; nas específicas, conceitos e rotinas do cargo.",
+    tips:["Realidade local conta: história, geografia e atualidades do município.","Revise os conceitos básicos de cada assunto: a cobrança é direta.","Não deixe em branco: em geral não há desconto por erro (confira o edital)."]},
+  idib:{ name:"IDIB", format:"multi", alts:5,
+    tagline:"5 alternativas, enunciados objetivos e lei seca moderada",
+    desc:"O IDIB aplica múltipla escolha com 5 alternativas, enunciados objetivos e mistura de lei seca com situações práticas. Em Português, interpretação e gramática; nas específicas, o conteúdo do edital aplicado ao cargo.",
+    tips:["Leia o comando da questão: “assinale a incorreta” muda tudo.","Guarde prazos, idades e palavras-chave da legislação.","Elimine alternativas extremas (“sempre”, “nunca”) com desconfiança."]},
+  quadrix:{ name:"Quadrix", format:"multi", alts:5,
+    tagline:"5 alternativas, textos longos e interpretação",
+    desc:"A Quadrix usa 5 alternativas e enunciados frequentemente longos, com textos de apoio e cobrança de interpretação também nas específicas. A leitura cuidadosa vale tanto quanto o conteúdo: detalhes do texto decidem a questão.",
+    tips:["Treine leitura de textos longos sem perder o fio.","Volte ao texto para confirmar cada alternativa finalista.","Cuidado com alternativas que dizem algo verdadeiro, mas fora do texto."]},
+  outra:{ name:"Outra banca", format:"multi", alts:4,
+    tagline:"perfil equilibrado de múltipla escolha",
+    desc:"Como a banca deste plano não está na lista, os exercícios seguem um perfil equilibrado de múltipla escolha com 4 alternativas: interpretação, lei seca e situações práticas, no nível típico de concursos municipais. Confira no edital o número de alternativas e se há desconto por erro.",
+    tips:["Confira no edital: número de alternativas, tempo de prova e desconto por erro.","Treine interpretação, lei seca e situações práticas do cargo.","Nunca deixe questão em branco se não houver desconto por erro."]},
+  naosei:{ name:"Banca a confirmar", format:"multi", alts:4,
+    tagline:"perfil equilibrado até você confirmar a banca no edital",
+    desc:"Você ainda não informou a banca, então os exercícios seguem um perfil equilibrado de múltipla escolha com 4 alternativas. Quando souber a banca (está na capa do edital), crie o plano com ela para os exercícios assumirem o formato certinho da sua prova.",
+    tips:["Procure a banca na capa do edital e nos comunicados oficiais.","Confira número de alternativas, tempo de prova e desconto por erro.","Enquanto isso, treine interpretação, lei seca e situações práticas."]}
+};
+var BANCA_ORDER = ["verbena","cebraspe","fgv","fcc","vunesp","ibfc","aocp","consulpam","idib","quadrix","outra","naosei"];
+function bancaKeyOf(plan){
+  var k = plan && plan.banca;
+  return BANCA_PROFILES[k] ? k : (plan && plan.builtin ? "verbena" : "naosei");
+}
+function bancaProfile(plan){ return BANCA_PROFILES[bancaKeyOf(plan)]; }
+function bancaName(plan){
+  if(plan && plan.bancaName && String(plan.bancaName).trim()) return String(plan.bancaName).trim();
+  return bancaProfile(plan).name;
+}
+function bancaSelo(plan){
+  return "Exercícios no estilo "+bancaName(plan)+" · questões inéditas de treino, não oficiais";
+}
+function hashStr(str){
+  var h=2166136261;
+  str=String(str||"");
+  for(var i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); }
+  return (h>>>0);
+}
+function seededShuffle(arr, seedStr){
+  var a=arr.slice(), seed=hashStr(seedStr)||1;
+  function rnd(){ seed=(Math.imul(seed,1103515245)+12345)>>>0; return seed/4294967296; }
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+/* Adapta uma questão do banco ao formato da banca do plano,
+   mantendo explicação da certa, do erro e o “para guardar”. */
+function adaptQuestion(q, profile, seedStr){
+  var opts=q[1].slice(), correct=q[2], wrongs=(q[4]||[]).slice();
+  if(profile.format==="certoerrado"){
+    var idx=hashStr(seedStr+"|"+q[0])%opts.length;
+    var isRight = idx===correct;
+    var stem=q[0]+"\n\nJulgue a afirmação a seguir, marcando CERTO ou ERRADO:\n“"+opts[idx]+"”";
+    var why = isRight
+      ? "a afirmação está certa, porque "+q[3]
+      : "a afirmação está errada, porque "+(wrongs[idx]||"não corresponde ao conteúdo cobrado")+
+        " O correto é: “"+opts[correct]+"”, porque "+q[3];
+    return [stem, ["Certo","Errado"], isRight?0:1, why,
+      [isRight?"":("a afirmação não está certa: "+(wrongs[idx]||"ela troca o conteúdo cobrado.")),
+       isRight?("a afirmação está certa: "+q[3]):""],
+      (q[5]||q[3])+" No Cebraspe, item errado anula um certo: só marque com convicção."];
+  }
+  if(profile.alts===5 && opts.length===4){
+    opts.push("Nenhuma das alternativas anteriores");
+    wrongs.push("há uma alternativa correta entre as anteriores — “nenhuma” só serve quando todas falham.");
+  }
+  if(profile.alts===4 && opts.length>4){
+    var keep=[correct];
+    for(var i=0;i<opts.length && keep.length<4;i++) if(i!==correct) keep.push(i);
+    keep.sort(function(a,b){return a-b;});
+    var newOpts=keep.map(function(i){return opts[i];});
+    var newWrongs=keep.map(function(i){return wrongs[i]||"";});
+    return [q[0], newOpts, keep.indexOf(correct), q[3], newWrongs, q[5]];
+  }
+  return [q[0], opts, correct, q[3], wrongs, q[5]];
+}
+function adaptLessonForBanca(lesson, plan){
+  if(!lesson || lesson.noQuiz || !lesson.quiz || !lesson.quiz.length) return lesson;
+  var profile=bancaProfile(plan);
+  var clone={ title:lesson.title, pages:lesson.pages, noQuiz:false,
+    official:lesson.official, generic:lesson.generic, simulado:lesson.simulado,
+    quiz:lesson.quiz.map(function(q,i){
+      return adaptQuestion(q, profile, (plan?plan.id:"")+"|"+lesson.title+"|"+i);
+    })};
+  return clone;
+}
+
 var AGENTE_DISCIPLINES = [
   { key:"esp",  name:"Conhecimentos Específicos", short:"Específicos", color:"#e2543d", questions:25, weight:2 },
   { key:"port", name:"Língua Portuguesa", short:"Português", color:"#4a90d9", questions:10, weight:4 },
@@ -1885,7 +2421,8 @@ function agenteMeta(){
   return { id:"agente-educativo", builtin:true, name:"Agente Educativo",
     org:"Prefeitura de Aparecida de Goiânia/GO", examDate:"2027-01-31",
     subtitle:"Cronograma de 06/12/2026 a 30/01/2027 · 2h por dia (1h de teoria + 1h de questões) · sábado é dia de simulado.",
-    hoursPerDay:2, archived:false, disciplines:JSON.parse(JSON.stringify(AGENTE_DISCIPLINES)) };
+    hoursPerDay:2, archived:false, banca:"verbena", bancaName:"Instituto Verbena/UFG",
+    disciplines:JSON.parse(JSON.stringify(AGENTE_DISCIPLINES)) };
 }
 function freshAgentePlan(){
   var plan=agenteMeta();
@@ -1893,7 +2430,7 @@ function freshAgentePlan(){
   return plan;
 }
 function freshGame(){
-  return { xp:0, days:{}, awarded:{}, installDismissed:false };
+  return { xp:0, days:{}, awarded:{}, installDismissed:false, voiceWelcome:true, voiceQuiz:false };
 }
 function freshRoot(){
   var plan=freshAgentePlan();
@@ -1904,6 +2441,8 @@ function sanitizeGame(g){
   if(!g || typeof g!=="object") return game;
   game.xp=Math.max(0,Math.min(1000000,parseInt(g.xp,10)||0));
   game.installDismissed=!!g.installDismissed;
+  game.voiceWelcome=g.voiceWelcome!==false;
+  game.voiceQuiz=!!g.voiceQuiz;
   if(g.days && typeof g.days==="object")
     Object.keys(g.days).slice(-400).forEach(function(k){
       if(/^\d{4}-\d{2}-\d{2}$/.test(k) && g.days[k]) game.days[k]=true;
@@ -1959,6 +2498,8 @@ function sanitizePlan(data, seen){
     subtitle: typeof data.subtitle==="string" ? data.subtitle.slice(0,300) : (meta.subtitle||""),
     hoursPerDay: Math.max(0.5,Math.min(12,parseFloat(data.hoursPerDay)||2)),
     archived: !!data.archived,
+    banca: BANCA_PROFILES[data.banca] ? data.banca : (isAgente ? "verbena" : "naosei"),
+    bancaName: typeof data.bancaName==="string" ? data.bancaName.slice(0,80) : (isAgente ? "Instituto Verbena/UFG" : ""),
     disciplines: sanitizeDisciplines(data.disciplines, seen)
   };
   if(!plan.disciplines.length)
@@ -2203,16 +2744,21 @@ function floatXP(amount, anchorEl){
 }
 function greetingByHour(){
   var h=new Date().getHours();
-  return h<12?"Bom dia":h<18?"Boa tarde":"Boa noite";
+  if(h<5) return "Boa madrugada";
+  if(h<12) return "Bom dia";
+  if(h<18) return "Boa tarde";
+  return "Boa noite";
 }
 function studiedToday(){ return !!root.game.days[todayISO()]; }
 
 function renderGame(){
   var xp=root.game.xp, info=levelInfo(xp), streak=streakDays();
   setMascot(document.getElementById("game-mascot"), studiedToday()?"happy":"idle");
+  var navMascot=document.getElementById("nav-mascot");
+  if(navMascot) setMascot(navMascot, studiedToday()?"happy":"idle");
   document.getElementById("game-greet").textContent=greetingByHour()+", Rose!";
   document.getElementById("game-sub").textContent=
-    "Nível "+info.level+" · "+info.title+" — faltam "+(info.need-info.into)+" XP para o nível "+(info.level+1);
+    "Nível "+info.level+" · "+info.title+" · faltam "+(info.need-info.into)+" XP";
   document.getElementById("game-xp-fill").style.width=info.pct+"%";
   document.getElementById("game-xp-chip").innerHTML=ico("star")+xp+" XP";
   document.getElementById("game-streak-chip").innerHTML=ico("flame")+
@@ -2243,46 +2789,147 @@ function updateStudyChip(bump){
   }
 }
 
+
+/* ----- Voz da Lila (síntese de voz do aparelho) -----
+   Sem arquivo de áudio: usa speechSynthesis com a melhor voz
+   feminina em português disponível. Sem voz em português, ou
+   com a voz desligada, a plataforma segue só no visual. */
+var voiceSpokenWelcome=false, welcomeSpeechText="";
+function pickPtVoice(){
+  if(!("speechSynthesis" in window)) return null;
+  var voices=[];
+  try{ voices=window.speechSynthesis.getVoices()||[]; }catch(e){ return null; }
+  var pt=voices.filter(function(v){ return /^pt([-_]|$)/i.test(v.lang||""); });
+  if(!pt.length) return null;
+  var female=["luciana","maria","francisca","camila","fernanda","vitória","vitoria",
+    "letícia","leticia","joana","inês","ines","catarina","female","feminina","google português"];
+  function score(v){
+    var n=(v.name||"").toLowerCase(), sc=0;
+    if(/^pt[-_]br/i.test(v.lang||"")) sc+=10;
+    female.forEach(function(f,i){ if(n.indexOf(f)!==-1) sc+=30-i; });
+    if(v.localService) sc+=2;
+    return sc;
+  }
+  pt.sort(function(a,b){ return score(b)-score(a); });
+  return pt[0];
+}
+function speakLila(text, onStart){
+  if(!text || !("speechSynthesis" in window)) return false;
+  var voice=pickPtVoice();
+  if(!voice) return false;
+  try{
+    window.speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(text);
+    u.voice=voice; u.lang=voice.lang||"pt-BR";
+    u.rate=0.98; u.pitch=1.08; u.volume=1;
+    if(onStart) u.onstart=onStart;
+    window.speechSynthesis.speak(u);
+    return true;
+  }catch(e){ return false; }
+}
+function stopLilaVoice(){
+  try{ if("speechSynthesis" in window) window.speechSynthesis.cancel(); }catch(e){}
+}
+function renderVoiceSettings(){
+  var w=document.getElementById("voice-welcome-toggle");
+  var q=document.getElementById("voice-quiz-toggle");
+  if(w){ w.setAttribute("aria-checked",root.game.voiceWelcome?"true":"false");
+         w.classList.toggle("on",!!root.game.voiceWelcome); }
+  if(q){ q.setAttribute("aria-checked",root.game.voiceQuiz?"true":"false");
+         q.classList.toggle("on",!!root.game.voiceQuiz); }
+  var btn=document.getElementById("welcome-sound");
+  if(btn){
+    btn.innerHTML=ico(root.game.voiceWelcome?"speaker":"speakerOff");
+    btn.setAttribute("aria-pressed",root.game.voiceWelcome?"true":"false");
+    btn.setAttribute("aria-label",root.game.voiceWelcome
+      ? "Voz da Lila nas boas-vindas: ligada. Toque para desligar"
+      : "Voz da Lila nas boas-vindas: desligada. Toque para ligar e ouvir");
+  }
+}
+document.getElementById("voice-welcome-toggle").addEventListener("click",function(){
+  root.game.voiceWelcome=!root.game.voiceWelcome;
+  save(); renderVoiceSettings();
+  if(root.game.voiceWelcome){
+    toast("Voz das boas-vindas ligada.");
+    speakLila(greetingByHour()+", Rose! Eu sou a Lila, sua corujinha de estudos.");
+  }else{ stopLilaVoice(); toast("Voz das boas-vindas desligada."); }
+});
+document.getElementById("voice-quiz-toggle").addEventListener("click",function(){
+  root.game.voiceQuiz=!root.game.voiceQuiz;
+  save(); renderVoiceSettings();
+  if(root.game.voiceQuiz){
+    toast("Voz nas perguntas ligada.");
+    speakLila("Isso aí, Rose! Vou comemorar com você.");
+  }else{ stopLilaVoice(); toast("Voz nas perguntas desligada."); }
+});
+document.getElementById("welcome-sound").addEventListener("click",function(e){
+  e.stopPropagation();
+  root.game.voiceWelcome=!root.game.voiceWelcome;
+  save(); renderVoiceSettings();
+  if(root.game.voiceWelcome){
+    voiceSpokenWelcome=false;
+    if(speakLila(welcomeSpeechText||(greetingByHour()+", Rose!"),
+        function(){ voiceSpokenWelcome=true; }))
+      voiceSpokenWelcome=true;
+  }else stopLilaVoice();
+});
+if("speechSynthesis" in window && window.speechSynthesis.addEventListener){
+  window.speechSynthesis.addEventListener("voiceschanged",function(){
+    var box=document.getElementById("welcome");
+    if(box && box.classList.contains("open") && root.game.voiceWelcome &&
+       !voiceSpokenWelcome && welcomeSpeechText)
+      speakLila(welcomeSpeechText,function(){ voiceSpokenWelcome=true; });
+  });
+}
+var quizVoicePhrases={
+  right:["Isso aí, Rose! Você acertou!","Muito bem, Rose!","Acertou! Parabéns!"],
+  wrong:["Quase, Rose! Leia a explicação com calma.","Não foi dessa vez. Você consegue!"]
+};
+var quizVoiceIdx=0;
+function speakQuizFeedback(wasRight, combo){
+  if(!root.game.voiceQuiz) return;
+  if(wasRight && combo>=3){ speakLila("Uau, Rose! Três acertos seguidos!"); return; }
+  var list=wasRight?quizVoicePhrases.right:quizVoicePhrases.wrong;
+  speakLila(list[quizVoiceIdx++ % list.length]);
+}
+
 /* ----- Boas-vindas ----- */
 var welcomeTimer=null, welcomeClosed=false;
+var WELCOME_PHRASES=[
+  "Um pouquinho por dia e você chega lá.",
+  "Você é capaz de muito mais do que imagina.",
+  "Hoje é um ótimo dia para aprender algo novo.",
+  "Respire fundo: você está no caminho certo.",
+  "Cada página estudada é um passo rumo à aprovação.",
+  "Acredite em você, Rose. Eu acredito!",
+  "Com calma e constância, você conquista.",
+  "Seu esforço de hoje é o seu orgulho de amanhã."
+];
 function showWelcome(){
   var box=document.getElementById("welcome");
   if(!box || welcomeClosed) return;
-  var info=levelInfo(root.game.xp), streak=streakDays();
   setMascot(document.getElementById("welcome-mascot"),"wave");
-  document.getElementById("welcome-title").textContent=greetingByHour()+", Rose!";
-  var daysLeft=daysBetween(todayISO(),state.examDate);
-  var t=todayISO();
-  var todayItems=state.items.filter(function(i){return i.date===t && i.type!=="descanso";});
-  var pending=todayItems.filter(function(i){return !i.done;});
-  var line;
-  if(studiedToday() && todayItems.length && !pending.length)
-    line="Você <strong>já estudou hoje</strong> e cumpriu a missão. Que orgulho, Rose! Quer revisar mais um tema?";
-  else if(studiedToday())
-    line="Você <strong>já estudou hoje</strong> — continue assim, Rose! Falta só um pouquinho da missão.";
-  else if(pending.length)
-    line="Eu sou a <strong>Lila</strong>, sua corujinha de estudos. Hoje a missão é <strong>"+
-      esc(pending[0].title)+"</strong>. Vamos juntas?";
-  else if(daysLeft>0)
-    line="Eu sou a <strong>Lila</strong>, sua corujinha de estudos. Faltam <strong>"+daysLeft+
-      (daysLeft===1?" dia":" dias")+"</strong> para a prova — um pouquinho por dia e você chega lá.";
-  else
-    line="Eu sou a <strong>Lila</strong>, sua corujinha de estudos. Vamos estudar juntas hoje?";
-  document.getElementById("welcome-line").innerHTML=line;
-  var chips="";
-  if(root.game.xp>0)
-    chips+='<span class="game-chip xp">'+ico("star")+"Nível "+info.level+" · "+root.game.xp+" XP</span>";
-  if(streak>0)
-    chips+='<span class="game-chip streak">'+ico("flame")+
-      (streak===1?"1 dia seguido":streak+" dias seguidos")+"</span>";
-  if(daysLeft>0)
-    chips+='<span class="game-chip streak">'+ico("calendar")+daysLeft+(daysLeft===1?" dia para a prova":" dias para a prova")+"</span>";
-  document.getElementById("welcome-chips").innerHTML=chips;
+  var greeting=greetingByHour()+", Rose!";
+  var phrase=WELCOME_PHRASES[Math.floor(Math.random()*WELCOME_PHRASES.length)];
+  document.getElementById("welcome-title").textContent=greeting;
+  document.getElementById("welcome-line").textContent=phrase;
   document.getElementById("welcome-btn").innerHTML=ico("book")+"Vamos estudar";
+  welcomeSpeechText=greeting+" "+phrase;
+  voiceSpokenWelcome=false;
+  renderVoiceSettings();
   box.classList.add("open");
   document.body.style.overflow="hidden";
   document.getElementById("welcome-btn").focus();
-  welcomeTimer=setTimeout(closeWelcome,6500);
+  var wait=root.game.voiceWelcome?8000:6000;
+  var timerBar=document.getElementById("welcome-timer");
+  if(timerBar) timerBar.style.animationDuration=wait+"ms";
+  welcomeTimer=setTimeout(closeWelcome,wait);
+  if(root.game.voiceWelcome){
+    setTimeout(function(){
+      if(!welcomeClosed)
+        speakLila(welcomeSpeechText,function(){ voiceSpokenWelcome=true; });
+    },350);
+  }
 }
 function closeWelcome(){
   if(welcomeClosed) return;
@@ -2294,7 +2941,13 @@ function closeWelcome(){
   document.body.style.overflow="";
   setTimeout(function(){ box.classList.remove("open","leaving"); },400);
 }
-document.getElementById("welcome").addEventListener("click",closeWelcome);
+document.getElementById("welcome").addEventListener("click",function(){
+  if(root.game.voiceWelcome && !voiceSpokenWelcome){
+    voiceSpokenWelcome=true;
+    speakLila(welcomeSpeechText);
+  }
+  closeWelcome();
+});
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape") closeWelcome();
 });
@@ -2310,7 +2963,7 @@ function setupInstallCard(){
   document.getElementById("install-close").addEventListener("click",function(){
     root.game.installDismissed=true; save();
     card.classList.add("hidden");
-    toast("Tudo bem! As instruções ficam no Guia, em “Fixar na tela inicial”.");
+    toast("Tudo bem! As instruções ficam em Mais › Fixar na tela inicial.");
   });
 }
 
@@ -2387,6 +3040,10 @@ var ICO={
   filter:'<path d="M4.4 5h15.2l-5.8 6.6v5.2L10.2 19v-7.4Z"/>',
   flame:'<path d="M12 3c2.1 3.3 5.6 5.7 5.6 9.6a5.6 5.6 0 0 1-11.2 0C6.4 9.9 8 7.8 9.3 6.1c.3 1.3 1 2.3 2.1 2.9C10.9 6.7 11.2 4.8 12 3Z"/><path d="M12 20.6a3 3 0 0 1-3-3c0-1.6 1.4-2.7 3-4.4 1.6 1.7 3 2.8 3 4.4a3 3 0 0 1-3 3Z" fill="currentColor" stroke="none" opacity=".85"/>',
   share:'<path d="M12 14.6V4m0 0L8.4 7.6M12 4l3.6 3.6"/><path d="M5 12.4v6.1A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5v-6.1"/>',
+  home:'<path d="M4.2 11.2 12 4l7.8 7.2"/><path d="M6.2 9.4V19a1.8 1.8 0 0 0 1.8 1.8h8a1.8 1.8 0 0 0 1.8-1.8V9.4"/><path d="M12 17.6c-2-1.6-2.9-2.4-2.9-3.5 0-.8.6-1.4 1.3-1.4.6 0 1.2.4 1.6.9.4-.5 1-.9 1.6-.9.7 0 1.3.6 1.3 1.4 0 1.1-.9 1.9-2.9 3.5Z" fill="currentColor" stroke="none"/>',
+  more:'<rect x="4" y="4" width="7" height="7" rx="2.2"/><rect x="13" y="4" width="7" height="7" rx="2.2"/><rect x="4" y="13" width="7" height="7" rx="2.2"/><path d="M16.5 18.9c-1.7-1.3-2.5-2-2.5-3 0-.7.5-1.2 1.1-1.2.5 0 1 .3 1.4.8.4-.5.9-.8 1.4-.8.6 0 1.1.5 1.1 1.2 0 1-.8 1.7-2.5 3Z" fill="currentColor" stroke="none"/>',
+  speaker:'<path d="M4.6 9.4v5.2h3.6l5 4.2V5.2l-5 4.2Z"/><path d="M16.4 9.2a4 4 0 0 1 0 5.6M18.8 6.8a7.4 7.4 0 0 1 0 10.4"/><path d="M19.6 3.4l.55 1.35 1.35.55-1.35.55-.55 1.35-.55-1.35-1.35-.55 1.35-.55Z" fill="currentColor" stroke="none"/>',
+  speakerOff:'<path d="M4.6 9.4v5.2h3.6l5 4.2V5.2l-5 4.2Z"/><path d="m16.6 9.6 4.4 4.8M21 9.6l-4.4 4.8"/>',
   phone:'<rect x="7" y="2.8" width="10" height="18.4" rx="2.6"/><path d="M10.6 5.4h2.8"/><path d="M12 17.6c-1.5-1.2-2.2-1.8-2.2-2.6 0-.6.5-1.1 1-1.1.5 0 .9.3 1.2.7.3-.4.7-.7 1.2-.7.5 0 1 .5 1 1.1 0 .8-.7 1.4-2.2 2.6Z" fill="currentColor" stroke="none"/>'
 };
 function ico(name, cls){
@@ -2506,7 +3163,9 @@ function renderPlanChrome(){
   document.getElementById("hero-title").textContent = state.name;
   document.getElementById("hero-sub").textContent = state.subtitle ||
     ("Prova em "+fmtFull(state.examDate)+" · "+fmtDur(Math.round((state.hoursPerDay||2)*60))+" de estudo por dia.");
-  document.getElementById("cd-date").textContent = fmtFull(state.examDate);
+  document.getElementById("cd-date").textContent = fmtShort(state.examDate)+"/"+parseISO(state.examDate).getFullYear();
+  var bancaTxt=document.getElementById("hero-banca-txt");
+  if(bancaTxt) bancaTxt.textContent=bancaSelo(state);
   document.title = "Plataforma de Estudos — "+state.name;
   var sel=document.getElementById("plan-select");
   sel.innerHTML=root.plans.map(function(p){
@@ -2598,9 +3257,9 @@ function renderTop(){
   document.getElementById("stats").innerHTML=
     '<button type="button" class="stat" data-stat="concluidas" aria-label="Ver estudos concluídos"><span class="stat-ico gold">'+ico("trophy")+'</span><span class="v" data-count="pct" data-suffix="%">'+pct+'%</span><span class="l">do cronograma concluído ('+done+' de '+all.length+')</span>'+
       '<span class="bar"><i style="width:'+pct+'%"></i></span><span class="go">Toque para ver os concluídos '+ico("arrowRight")+'</span></button>'+
-    '<button type="button" class="stat" data-stat="hoje" aria-label="Ver estudos de hoje"><span class="stat-ico">'+ico("target")+'</span><span class="v"><span data-count="today">'+todayDone+'</span>/'+todayItems.length+'</span><span class="l">estudos de hoje feitos</span><span class="go">Toque para ver os de hoje '+ico("arrowRight")+'</span></button>'+
-    '<button type="button" class="stat'+(late?' warn':'')+'" data-stat="atrasadas" aria-label="Ver estudos atrasados"><span class="stat-ico">'+ico(late?"alert":"checkCircle")+'</span><span class="v" data-count="late">'+late+'</span><span class="l">'+(late===1?"estudo atrasado":"estudos atrasados")+' (dias que já passaram)</span><span class="go">Toque para ver os atrasados '+ico("arrowRight")+'</span></button>'+
-    '<button type="button" class="stat" data-stat="pendentes" aria-label="Ver estudos pendentes"><span class="stat-ico mint">'+ico("flag")+'</span><span class="v" data-count="left">'+(all.length-done)+'</span><span class="l">estudos restantes até a prova</span><span class="go">Toque para ver os pendentes '+ico("arrowRight")+'</span></button>';
+    '<button type="button" class="stat" data-stat="hoje" aria-label="Ver estudos de hoje"><span class="stat-ico">'+ico("target")+'</span><span class="v"><span data-count="today">'+todayDone+'</span>/'+todayItems.length+'</span><span class="l">de hoje feitos</span><span class="go">Toque para ver os de hoje '+ico("arrowRight")+'</span></button>'+
+    '<button type="button" class="stat'+(late?' warn':'')+'" data-stat="atrasadas" aria-label="Ver estudos atrasados"><span class="stat-ico">'+ico(late?"alert":"checkCircle")+'</span><span class="v" data-count="late">'+late+'</span><span class="l">'+(late===1?"estudo atrasado":"estudos atrasados")+'</span><span class="go">Toque para ver os atrasados '+ico("arrowRight")+'</span></button>'+
+    '<button type="button" class="stat" data-stat="pendentes" aria-label="Ver estudos pendentes"><span class="stat-ico mint">'+ico("flag")+'</span><span class="v" data-count="left">'+(all.length-done)+'</span><span class="l">restantes até a prova</span><span class="go">Toque para ver os pendentes '+ico("arrowRight")+'</span></button>';
   var nowStats={ pct:pct, today:todayDone, late:late, left:all.length-done };
   document.querySelectorAll("#stats [data-count]").forEach(function(el){
     var key=el.getAttribute("data-count");
@@ -2763,7 +3422,7 @@ function renderAll(){
   renderPlanChrome();
   renderTop(); renderMission(); renderProgress();
   renderWeeks(); renderList(); renderEdital(); renderResultHead();
-  renderErrors(); renderSims(); renderGame();
+  renderErrors(); renderSims(); renderGame(); renderGuiaBanca();
 }
 /* ---------- Caderno de erros ---------- */
 var errFilter="";
@@ -2808,6 +3467,40 @@ function simScore(x,key){
 function simPoints(x){
   return state.disciplines.reduce(function(a,d){return a+simScore(x,d.key)*(d.weight||1);},0);
 }
+
+/* ---------- Guia da banca + cartão do simulado ---------- */
+function renderGuiaBanca(){
+  var box=document.getElementById("guia-banca");
+  if(!box) return;
+  var prof=bancaProfile(state), nome=bancaName(state);
+  var totalQ=state.disciplines.reduce(function(a,d){return a+(d.questions||0);},0);
+  var dist=state.disciplines.map(function(d){
+    return (d.questions||0)+" de "+(d.short||d.name)+(d.weight?" (peso "+d.weight+")":"");
+  }).join(" · ");
+  var titulo = bancaKeyOf(state)==="verbena"
+    ? "Como é a prova do Instituto Verbena/UFG"
+    : "Como é a prova da banca "+nome;
+  var extra = state.builtin
+    ? "<p><strong>Sua prova, Rose:</strong> domingo, 31/01/2027, de manhã, <strong>4 horas</strong> para <strong>40 questões</strong> — 25 de Específicos (peso 2), 10 de Português (peso 4), 3 de RLM (peso 2) e 2 de Realidade (peso 2), somando 100 pontos. Português vale 40 pontos: é a disciplina que mais decide. Sem desconto por erro: responda todas.</p>"
+    : (totalQ ? "<p><strong>Neste plano:</strong> "+totalQ+" questões — "+esc(dist)+". Confira tempo de prova e desconto por erro no edital oficial.</p>" : "");
+  box.innerHTML='<details class="acc" open>'+
+    '<summary><span class="h-ico gold">'+ico("target")+'</span><span class="sum-txt">'+esc(titulo)+'</span></summary>'+
+    '<div class="acc-body">'+
+    '<p class="banca-badge">'+ico("target")+esc(bancaSelo(state))+'</p>'+
+    "<p><strong>Formato:</strong> "+esc(prof.tagline)+".</p>"+
+    "<p>"+esc(prof.desc)+"</p>"+extra+
+    "<p><strong>Estratégia para essa banca:</strong></p><ul>"+
+    prof.tips.map(function(t){return "<li>"+esc(t)+"</li>";}).join("")+"</ul>"+
+    "<p>Os exercícios do quiz e os simulados desta plataforma já seguem esse formato automaticamente. São questões inéditas de treino, criadas para você praticar o estilo — não são questões oficiais da banca.</p>"+
+    "</div></details>";
+  var h=document.getElementById("sim-banca-h");
+  if(h) h.textContent="Simulado da banca — "+nome;
+  var desc=document.getElementById("sim-banca-desc");
+  if(desc) desc.textContent = state.builtin
+    ? "Prova completa igual à sua: 40 questões (25 Específicos, 10 Português, 3 RLM, 2 Realidade), cronômetro de 4 horas com pausa, navegação entre questões e gabarito comentado no fim, com os pontos ponderados (máximo 100). Dois simulados diferentes, no estilo Instituto Verbena/UFG."
+    : "Prova completa de treino no estilo "+nome+" ("+prof.tagline+"), com cronômetro, navegação entre questões, gabarito comentado e pontos com os pesos deste plano. Dois simulados diferentes, montados dos assuntos do seu edital.";
+}
+
 function renderSims(){
   var box=document.getElementById("sim-list");
   var sims=(state.sims||[]).slice().sort(function(a,b){ return a.date<b.date?-1:a.date>b.date?1:0; });
@@ -2875,7 +3568,7 @@ function renderResultHead(){
     var dates=sortedItems().map(function(i){return i.date;});
     title="Todos os estudos do cronograma";
     desc=total+" estudos"+(dates.length?" de "+fmtShort(dates[0])+" a "+fmtShort(dates[dates.length-1]):"")+
-      " · prova em "+fmtFull(state.examDate)+". Use os botões acima para ver só os de hoje, os pendentes ou os atrasados.";
+      " · prova em "+fmtFull(state.examDate)+".";
   }
   head.classList.toggle("warn",warn);
   head.innerHTML='<div><h3>'+ico(headIco)+esc(title)+'</h3><p>'+esc(desc)+'</p></div>'+
@@ -2916,6 +3609,7 @@ function clearFilters(){
   renderWeeks(); renderList(); renderResultHead();
 }
 function showFiltered(f){
+  showScreen("cronograma");
   setView("lista"); /* lista é a visão mais clara para resultados filtrados */
   setFilter(f);
   scrollToResults();
@@ -2927,7 +3621,8 @@ function ensureItemVisible(item){
   document.querySelectorAll("#filter-status button").forEach(function(b){
     b.classList.toggle("on",b.getAttribute("data-f")==="tudo");
   });
-  if(view==="edital" || view==="guia") setView("lista");
+  if(currentScreen!=="cronograma") setView("lista");
+  showScreen("cronograma");
   renderAll();
   highlightItem(item.id);
 }
@@ -3027,11 +3722,12 @@ document.addEventListener("click",function(e){
   var nav=e.target.closest("[data-nav]");
   if(nav){
     var dest=nav.getAttribute("data-nav");
-    if(dest==="hoje") scrollToEl(document.getElementById("missao"));
-    if(dest==="cronograma") scrollToEl(document.getElementById("cronograma"));
-    if(dest==="edital"){ setView("edital"); scrollToEl(document.getElementById("edital-head")); }
-    if(dest==="guia"){ setView("guia"); scrollToEl(document.getElementById("guia-head")); }
-    if(dest==="dados") scrollToEl(document.getElementById("dados"));
+    if(dest==="hoje"){ showScreen("inicio"); scrollToEl(document.getElementById("missao")); }
+    if(dest==="cronograma") showScreen("cronograma");
+    if(dest==="edital") showScreen("edital");
+    if(dest==="guia") showScreen("guia");
+    if(dest==="simulado"){ showScreen("simulados"); scrollToEl(document.getElementById("simulado-banca")); }
+    if(dest==="dados") showScreen("dados");
     return;
   }
   var ef=e.target.closest("[data-err-filter]");
@@ -3263,8 +3959,9 @@ document.getElementById("form-sim").addEventListener("submit",function(e){
 });
 
 /* ---------- Visões e filtros ---------- */
-var TAB_ORDER=["semanas","lista","edital","guia"];
+var TAB_ORDER=["semanas","lista"];
 function setView(v){
+  if(v==="edital" || v==="guia"){ showScreen(v); return; }
   view=v;
   document.getElementById("tabs").style.setProperty("--tab-i", Math.max(0,TAB_ORDER.indexOf(v)));
   document.querySelectorAll(".tabs button").forEach(function(b){
@@ -3279,21 +3976,11 @@ function setView(v){
   }
   document.getElementById("view-semanas").classList.toggle("hidden", v!=="semanas");
   document.getElementById("view-lista").classList.toggle("hidden", v!=="lista");
-  document.getElementById("view-edital").classList.toggle("hidden", v!=="edital");
-  document.getElementById("view-guia").classList.toggle("hidden", v!=="guia");
-  var showTools = (v==="semanas" || v==="lista");
-  document.getElementById("tools").classList.toggle("hidden", !showTools);
-  document.getElementById("filter-status").classList.toggle("hidden", !showTools);
-  document.getElementById("legend").classList.toggle("hidden", !showTools);
   renderResultHead();
 }
 document.querySelectorAll(".tabs button").forEach(function(b){
   b.addEventListener("click",function(){
-    var v=b.getAttribute("data-view");
-    setView(v);
-    if(v==="edital") scrollToEl(document.getElementById("edital-head"));
-    else if(v==="guia") scrollToEl(document.getElementById("guia-head"));
-    else scrollToResults();
+    setView(b.getAttribute("data-view"));
   });
 });
 document.getElementById("btn-goto-today").addEventListener("click",function(){
@@ -3315,7 +4002,6 @@ document.querySelectorAll("#filter-status button").forEach(function(b){
   b.addEventListener("click",function(){ setFilter(b.getAttribute("data-f")); scrollToResults(); });
 });
 document.getElementById("search").addEventListener("input",function(){
-  if(view==="edital" || view==="guia") setView("lista");
   renderWeeks(); renderList(); renderResultHead();
 });
 document.getElementById("search-clear").addEventListener("click",function(){
@@ -3325,7 +4011,6 @@ document.getElementById("search-clear").addEventListener("click",function(){
   toast("Busca limpa.");
 });
 document.getElementById("filter-disc").addEventListener("change",function(){
-  if(view==="edital" || view==="guia") setView("lista");
   renderWeeks(); renderList(); renderResultHead(); scrollToResults();
 });
 document.getElementById("btn-add").addEventListener("click",function(){ openForm(null); });
@@ -3401,7 +4086,7 @@ document.getElementById("timer-toggle").addEventListener("click",function(){
 /* ---------- Imprimir / backup / restaurar ---------- */
 document.getElementById("btn-print").addEventListener("click",function(){
   clearFilters(); setView("semanas"); renderAll();
-  scrollToEl(document.getElementById("cronograma"));
+  showScreen("cronograma",{top:true});
   toast("Cronograma completo na tela, pronto para imprimir: no celular, toque em Compartilhar e depois em Imprimir; no computador, aperte Ctrl+P.");
 });
 document.getElementById("btn-backup").addEventListener("click",function(){
@@ -3437,7 +4122,7 @@ document.getElementById("file-restore").addEventListener("change",function(e){
           root.activePlanId=state.id;
           rebuildDisc(); simFormPlanId=null;
           save(); clearFilters(); setView("semanas"); renderAll();
-          window.scrollTo({top:0,behavior:"smooth"});
+          showScreen("inicio",{top:true});
           toast("Backup restaurado. Seus planos voltaram.");
         });
     }catch(err){
@@ -3448,8 +4133,8 @@ document.getElementById("file-restore").addEventListener("change",function(e){
 });
 document.getElementById("btn-original").addEventListener("click",function(){
   if(!state.builtin){
-    toast("Esse botão só restaura o plano Agente Educativo. Troque para ele no seletor de planos, no topo.");
-    scrollToEl(document.getElementById("plan-bar"));
+    toast("Esse botão só restaura o plano Agente Educativo. Troque para ele em Mais › Planos de estudo.");
+    showScreen("planos");
     return;
   }
   askConfirm("Restaurar cronograma original?",
@@ -3461,7 +4146,7 @@ document.getElementById("btn-original").addEventListener("click",function(){
       state=fresh; root.activePlanId=fresh.id;
       rebuildDisc(); simFormPlanId=null;
       save(); clearFilters(); setView("semanas"); renderAll();
-      window.scrollTo({top:0,behavior:"smooth"});
+      showScreen("inicio",{top:true});
       toast("Cronograma original do Agente Educativo restaurado.");
     });
 });
@@ -3484,8 +4169,8 @@ function switchPlan(id, silent){
   clearFilters();
   setView("semanas");
   renderAll();
+  showScreen("inicio",{top:true});
   animateIn();
-  window.scrollTo({top:0,behavior:"smooth"});
   if(!silent) toast("Plano ativo: "+plan.name+".");
 }
 document.getElementById("plan-select").addEventListener("change",function(){
@@ -3499,7 +4184,7 @@ function renderManage(){
       '<div class="p-name">'+ico("layers")+esc(p.name)+
         (p.id===state.id?'<span class="badge-active">ativo agora</span>':"")+
         (p.archived?'<span class="badge-arch">arquivado</span>':"")+'</div>'+
-      '<div class="p-meta">'+esc(p.org||"")+(p.org?" · ":"")+"prova em "+fmtFull(p.examDate)+
+      '<div class="p-meta">'+esc(p.org||"")+(p.org?" · ":"")+"banca: "+esc(bancaName(p))+" · prova em "+fmtFull(p.examDate)+
         " · "+done+"/"+total+" estudos feitos</div>"+
       '<div class="p-btns">'+
         (p.id!==state.id?'<button type="button" class="btn primary" data-plan-act="open" data-id="'+esc(p.id)+'">'+ico("book")+'Abrir este plano</button>':"")+
@@ -3752,6 +4437,8 @@ function buildPlan(meta, discs){
     subtitle:"Cronograma montado automaticamente até a prova de "+fmtFull(exam)+
       " · "+fmtDur(dailyMin)+" por dia de estudo.",
     hoursPerDay:meta.hoursPerDay, archived:false,
+    banca: BANCA_PROFILES[meta.banca] ? meta.banca : "naosei",
+    bancaName: meta.bancaName || "",
     disciplines:discs.map(function(d){
       return { key:d.key, name:d.name, short:d.short||d.name, color:d.color,
                questions:d.questions||0, weight:d.weight||1 };
@@ -3768,8 +4455,25 @@ function showPlanStep(n){
   });
   document.querySelector("#overlay-plan .modal").scrollTop=0;
 }
+function fillBancaSelect(){
+  var sel=document.getElementById("p-banca");
+  if(!sel || sel.options.length) return;
+  sel.innerHTML=BANCA_ORDER.map(function(k){
+    var label=BANCA_PROFILES[k].name+(k==="outra"?" (digitar o nome)":k==="naosei"?" / ainda não sei":"");
+    return '<option value="'+k+'">'+esc(label)+"</option>";
+  }).join("");
+  sel.value="naosei";
+}
+function syncBancaOther(){
+  var sel=document.getElementById("p-banca");
+  document.getElementById("p-banca-other-wrap").classList.toggle("hidden", !sel || sel.value!=="outra");
+}
 function openWizard(){
   proposal=null;
+  fillBancaSelect();
+  document.getElementById("p-banca").value="naosei";
+  document.getElementById("p-banca-other").value="";
+  syncBancaOther();
   document.getElementById("p-name").value="";
   document.getElementById("p-org").value="";
   document.getElementById("p-exam").value="";
@@ -3780,6 +4484,7 @@ function openWizard(){
 }
 function closeWizard(){ document.getElementById("overlay-plan").classList.remove("open"); }
 document.getElementById("btn-new-plan").addEventListener("click",openWizard);
+document.getElementById("p-banca").addEventListener("change",syncBancaOther);
 document.getElementById("plans-new").addEventListener("click",function(){
   document.getElementById("overlay-plans").classList.remove("open");
   openWizard();
@@ -3802,8 +4507,12 @@ document.getElementById("p-to-proposal").addEventListener("click",function(){
   if(!exam){ exam=addDays(todayISO(),90); estimated=true; }
   if(exam<=todayISO()){ toast("A data da prova precisa ser no futuro. Confira a data."); return; }
   var template=detectTemplate(name);
+  var bancaSel=document.getElementById("p-banca").value;
+  var bancaOther=document.getElementById("p-banca-other").value.trim();
   proposal={
     name:name,
+    banca:BANCA_PROFILES[bancaSel]?bancaSel:"naosei",
+    bancaName:(bancaSel==="outra" && bancaOther) ? bancaOther : "",
     org:document.getElementById("p-org").value.trim(),
     examDate:exam, examEstimated:estimated,
     templateLabel:template.label,
@@ -3821,7 +4530,8 @@ function renderProposal(){
   var totalQ=proposal.disciplines.reduce(function(a,d){return a+(d.questions||0);},0);
   var totalPts=proposal.disciplines.reduce(function(a,d){return a+discPoints(d);},0);
   document.getElementById("proposal-summary").textContent=
-    proposal.name+(proposal.org?" · "+proposal.org:"")+" — modelo "+proposal.templateLabel+
+    proposal.name+(proposal.org?" · "+proposal.org:"")+" — banca "+bancaName(proposal)+
+    " ("+bancaProfile(proposal).tagline+"). Exercícios e simulados já nascem nesse estilo. Modelo "+proposal.templateLabel+
     ": "+proposal.disciplines.length+" disciplinas, "+totalQ+" questões, ≈ "+totalPts+" pontos. "+
     "Prova em "+fmtFull(proposal.examDate)+(proposal.examEstimated?" (data estimada — ajuste em Personalizar)":"")+
     ". Rotina sugerida: "+fmtDur(Math.round(proposal.hoursPerDay*60))+" por dia, "+
@@ -3910,7 +4620,7 @@ function finishNewPlan(){
   closeWizard();
   switchPlan(plan.id,true);
   var studyCount=plan.items.filter(function(i){return i.type!=="descanso";}).length;
-  toast("Plano criado: "+studyCount+" estudos montados até a prova de "+fmtShort(plan.examDate)+". Bom estudo!");
+  toast("Plano criado: "+studyCount+" estudos montados até a prova de "+fmtShort(plan.examDate)+", com exercícios no estilo "+bancaName(plan)+". Bom estudo!");
   scrollToEl(document.getElementById("missao"));
 }
 document.getElementById("p-confirm").addEventListener("click",function(){
@@ -7148,6 +7858,120 @@ LESSONS["descanso"]=L("Descanso: parte do estudo",[
 ],[],{noQuiz:true});
 
 
+/* Questões novas, inéditas, no estilo Instituto Verbena/UFG:
+   situações do cotidiano escolar, lei seca aplicada e texto
+   de apoio em Português. Entram no Simulado da banca. */
+var VERBENA_EXTRA = {
+esp:[
+["No primeiro dia de aula, uma criança de 3 anos chora agarrada à mochila e não quer entrar na sala. A conduta mais adequada do agente educativo é:",
+["Levar a criança para dentro rapidamente, para ela “se acostumar” logo","Acolher a criança na altura dos olhos dela, com calma, oferecer um brinquedo ou atividade e combinar a despedida com a família sem prolongar o choro","Pedir à família que fique na sala durante toda a manhã, todos os dias","Ignorar o choro, pois ele passa sozinho e atenção reforça a manha"],1,
+"o acolhimento é parte da rotina da educação infantil: segurança afetiva, despedida combinada e uma atividade atrativa ajudam a criança a se vincular ao novo ambiente.",
+["forçar a entrada aumenta a insegurança e quebra a confiança da criança.","","a família não permanece na sala como rotina; a despedida deve ser breve e combinada.","ignorar o choro desconsidera a necessidade emocional da criança e pode agravar a adaptação."],
+"Acolhimento: calma, altura dos olhos, despedida combinada e atividade atrativa."],
+["Uma mãe pede ao agente educativo que envie, pelo celular pessoal dele, uma foto da turma em que aparece também o filho de outra família, “só para guardar de lembrança”. O agente deve:",
+["Enviar, pois é um pedido simples de uma mãe da turma","Enviar apenas se a foto estiver bonita e sem crianças chorando","Não enviar: imagens e informações das crianças são sigilosas e só circulam pelos canais oficiais da escola, com autorização","Cobrar uma autorização por escrito da mãe que pediu e enviar"],2,
+"o sigilo escolar protege imagem e dados de todas as crianças; foto de turma envolve terceiros e só pode ser divulgada pela escola, com autorização das famílias.",
+["a simplicidade do pedido não autoriza expor a imagem de outras crianças.","a qualidade da foto não é o critério; o critério é autorização e canal oficial.","","a autorização teria de ser de todas as famílias das crianças que aparecem, e o canal deve ser o oficial."],
+"Foto de criança: só canal oficial da escola e com autorização das famílias."],
+["Durante o lanche, uma criança de 4 anos engasga, fica roxa e não consegue falar nem tossir. A conduta imediata correta é:",
+["Oferecer água para “empurrar” o alimento","Colocar o dedo na boca da criança para retirar o alimento às cegas","Dar tapas fortes nas costas com a criança deitada de barriga para cima","Realizar compressões abdominais (manobra de Heimlich) e acionar ajuda/socorro"],3,
+"em engasgo com obstrução total em criança maior de 1 ano, a manobra indicada é a compressão abdominal, acionando o socorro ao mesmo tempo.",
+["água pode piorar a obstrução e ir para a via aérea.","a retirada às cegas pode empurrar o objeto ainda mais.","tapas nas costas são técnica para bebês menores de 1 ano, em posição específica — não para criança de 4 anos deitada.",""],
+"Engasgo total em criança >1 ano: compressões abdominais + socorro."],
+["Segundo a LDB (Lei nº 9.394/1996), a educação infantil atende crianças de até 5 anos e é obrigatória a partir de qual idade?",
+["A partir dos 2 anos, na creche","A partir dos 4 anos, na pré-escola","A partir dos 5 anos, no último ano da pré-escola","A partir dos 6 anos, no ensino fundamental"],1,
+"a educação infantil vai de 0 a 5 anos (creche e pré-escola) e a matrícula é obrigatória dos 4 aos 17 anos; na educação infantil, a obrigatoriedade é a pré-escola (4 e 5 anos).",
+["creche (0 a 3 anos) é direito da criança e dever do Estado ofertar, mas a matrícula não é obrigatória nessa faixa.","","aos 5 anos a criança já deveria estar matriculada desde os 4.","aos 6 anos começa o ensino fundamental, etapa seguinte."],
+"LDB: educação infantil 0–5 anos; obrigatória na pré-escola, a partir dos 4."],
+["O agente educativo percebe, por vários dias, hematomas em uma criança e relatos confusos sobre a origem deles. Diante da suspeita de maus-tratos, a conduta prevista no ECA é:",
+["Esperar ter certeza absoluta antes de comunicar qualquer órgão","Comunicar a suspeita ao Conselho Tutelar (e à direção da escola), pois a comunicação de suspeita é obrigatória","Conversar apenas com a família e encerrar o assunto se ela negar","Fotografar a criança e divulgar no grupo de mensagens da turma"],1,
+"o ECA determina a comunicação obrigatória ao Conselho Tutelar dos casos de suspeita ou confirmação de maus-tratos contra criança; não é preciso ter certeza.",
+["esperar certeza pode deixar a criança em risco; a lei fala em suspeita.","","a escola não substitui o Conselho Tutelar na apuração.","divulgar imagem expõe a criança e viola o sigilo; o caminho é o órgão competente."],
+"Suspeita de maus-tratos: comunicar ao Conselho Tutelar — suspeita já obriga."],
+["Para uma criança com Transtorno do Espectro Autista (TEA) que se desorganiza nas trocas de atividade, uma estratégia de inclusão adequada é:",
+["Retirar a criança da sala em todas as trocas de atividade","Antecipar as mudanças com rotina visual (quadro de imagens da sequência do dia) e avisos prévios","Mudar a rotina todos os dias para ela “se acostumar” com imprevistos","Exigir que ela acompanhe o ritmo da turma sem nenhum apoio"],1,
+"previsibilidade ajuda a criança com TEA: rotina visual e antecipação das transições reduzem a ansiedade e favorecem a participação.",
+["segregar nas transições não é inclusão e priva a criança das atividades.","","imprevisibilidade diária tende a aumentar a desorganização.","inclusão exige apoios; cobrar sem apoio ignora a necessidade específica."],
+"TEA e transições: rotina visual + antecipação = previsibilidade."],
+["Na troca de fraldas de um bebê na creche, a sequência segura inclui:",
+["Trocar rapidamente, sem lavar as mãos, para não deixar o bebê esperando","Higienizar as mãos, usar luvas, limpar da frente para trás, descartar a fralda em local apropriado e higienizar as mãos ao final","Usar a mesma luva para trocar todos os bebês da turma","Deixar o bebê sozinho no trocador enquanto busca a fralda limpa"],1,
+"higiene das mãos antes e depois, luvas descartáveis, limpeza no sentido correto e descarte adequado evitam contaminação; o bebê nunca fica sozinho no trocador.",
+["pular a higiene das mãos contamina bebê, agente e ambiente.","","luva é de uso único por criança; reutilizar espalha microrganismos.","bebê sozinho no trocador corre risco de queda grave."],
+"Troca de fraldas: mãos higienizadas, luva única, nunca deixar o bebê só."],
+["Uma criança com alergia alimentar registrada na ficha escolar recebe, por engano, o lanche comum da turma. O agente percebe antes de ela comer. A conduta correta é:",
+["Deixar comer um pouco, para ver se a alergia “já passou”","Retirar o alimento, oferecer a refeição adequada prevista para ela e registrar/comunicar o ocorrido à coordenação e à família","Trocar o lanche com o de outra criança sem conferir os ingredientes","Pedir à criança que ela mesma verifique se pode comer"],1,
+"alergia alimentar é questão de saúde: o alimento inadequado deve ser retirado, servida a opção segura e o episódio registrado e comunicado para evitar repetição.",
+["testar a alergia na criança pode desencadear reação grave.","" ,"trocar sem conferir ingredientes mantém o risco de exposição ao alérgeno.","a responsabilidade pela segurança alimentar é dos adultos, não da criança."],
+"Alergia alimentar: retirar, servir o seguro, registrar e comunicar."],
+["No horário do repouso, algumas crianças não dormem. A organização mais adequada desse momento é:",
+["Obrigar todas a ficarem deitadas de olhos fechados até o fim do horário","Ambiente tranquilo e com pouca luz para quem dorme, com atividade silenciosa (livro, desenho) para quem não dorme, respeitando o ritmo de cada criança","Ligar a televisão em volume alto para entreter quem está acordado","Suprimir o repouso da rotina, pois ele atrapalha as atividades"],1,
+"o repouso faz parte da rotina e deve respeitar ritmos diferentes: descanso para quem precisa e atividade calma para quem não dorme.",
+["forçar o sono gera conflito e não respeita o ritmo da criança.","","TV alta impede o descanso de quem dorme.","o repouso é necessidade do desenvolvimento e parte da rotina da educação infantil."],
+"Repouso: ambiente calmo e respeito ao ritmo de cada criança."],
+["Um agente educativo é convidado a divulgar, em seu perfil pessoal nas redes sociais, fotos das crianças da turma durante uma festa da escola, sem autorização das famílias. Essa conduta:",
+["É permitida, pois a festa é um evento público da escola","É permitida se as fotos forem apenas das crianças sorrindo","Não é permitida: a imagem das crianças é protegida e sua divulgação exige autorização e canal oficial","É permitida se o perfil for fechado, só para amigos"],2,
+"a imagem da criança é direito protegido pelo ECA e pelo sigilo escolar; divulgação em perfil pessoal, mesmo fechado, sem autorização das famílias é indevida.",
+["evento da escola não torna pública a imagem das crianças.","o conteúdo “bonito” da foto não substitui a autorização.","","perfil fechado continua sendo divulgação sem autorização."],
+"Imagem de criança: autorização das famílias + canal oficial. Sem exceção para perfil pessoal."],
+["Durante uma atividade, uma criança cai, fica rígida e começa a ter movimentos involuntários (convulsão). A conduta correta é:",
+["Colocar um objeto na boca para ela não morder a língua","Segurar a criança com força para parar os movimentos","Proteger a cabeça, afastar objetos, lateralizar a criança se possível, cronometrar a crise, não colocar nada na boca e acionar socorro","Jogar água no rosto para ela “acordar”"],2,
+"na convulsão, protege-se a criança de lesões, mantém-se a via aérea livre com a posição lateral, cronometra-se a duração e aciona-se o socorro; nada deve ser colocado na boca.",
+["objeto na boca pode quebrar dentes e obstruir a via aérea.","conter à força pode causar lesões.","","água no rosto não interrompe a crise e pode causar aspiração."],
+"Convulsão: proteger, lateralizar, cronometrar, nada na boca, socorro."],
+["Na hora de se vestir após o banho, uma criança de 4 anos tenta calçar o tênis sozinha e demora. A atitude que favorece a autonomia é:",
+["Calçar o tênis por ela, para não atrasar a turma","Dar tempo, incentivar a tentativa e ajudar apenas na parte que ela ainda não consegue (por exemplo, o cadarço)","Dizer que ela é lenta e chamar outra criança para fazer por ela","Retirar o tênis da rotina e pedir à família que mande só chinelo"],1,
+"autonomia se constrói tentando: o adulto apoia sem substituir a criança, ajudando só no que ela ainda não domina.",
+["fazer pela criança sempre impede que ela aprenda.","","comparar e expor a criança prejudica sua autoestima.","evitar a tarefa não desenvolve a habilidade."],
+"Autonomia: deixar tentar, ajudar só no que falta."]
+],
+port:[
+["Leia o texto: “A feira livre de Aparecida de Goiânia amanheceu cheia. Dona Maria, que vende temperos há vinte anos, garante que o segredo é conhecer cada cliente pelo nome. ‘Quem compra aqui não leva só produto: leva conversa’, ela diz, enquanto separa o cheiro-verde.” De acordo com o texto, o “segredo” de Dona Maria é:",
+["Vender os temperos mais baratos da feira","Conhecer os clientes e tratá-los de forma pessoal","Chegar mais cedo que os outros feirantes","Vender apenas cheiro-verde"],1,
+"o texto afirma que o segredo é conhecer cada cliente pelo nome e que quem compra “leva conversa” — ou seja, atendimento pessoal e próximo.",
+["o texto não menciona preço.","","o texto não fala do horário de chegada dela.","ela vende temperos variados; o cheiro-verde é só um exemplo da cena."],
+"Interpretação: a resposta está no texto — volte e confira a frase."],
+["Ainda sobre o texto da feira, a palavra “ela”, em “‘Quem compra aqui não leva só produto: leva conversa’, ela diz”, refere-se a:",
+["A feira livre","Aparecida de Goiânia","Dona Maria","A conversa"],2,
+"o pronome “ela” retoma Dona Maria, a vendedora de temperos que está falando — é um mecanismo de coesão por retomada.",
+["feira é o lugar, não quem fala.","a cidade é o cenário, não a falante.","","conversa é o que o cliente “leva”, não quem diz a frase."],
+"Coesão: pronome retoma um termo já citado — pergunte “ela quem?”."],
+["Assinale a alternativa em que a concordância verbal está correta:",
+["Fazem dois anos que a escola foi reformada","Haviam muitas crianças no pátio","Existe vagas na creche do bairro","Chegaram os materiais da turma"],3,
+"“chegaram os materiais”: verbo concorda com o sujeito plural “os materiais”.",
+["com tempo decorrido, o verbo fazer é impessoal: “faz dois anos”.","o verbo haver, no sentido de existir, é impessoal: “havia muitas crianças”.","“existem vagas”: existir concorda com o sujeito plural.",""],
+"Impersonalidade: faz (tempo) e havia (existir) ficam no singular."],
+["Na frase “A professora entregou o recado aos pais ontem”, a palavra “ontem” indica:",
+["Lugar","Tempo","Modo","Negação"],1,
+"“ontem” é advérbio de tempo: situa quando a ação aconteceu.",
+["lugar seria “aqui”, “na escola”.","","modo seria “rapidamente”, “com calma”.","negação seria “não”, “nunca”."],
+"Advérbio: pergunte “quando? onde? como?” para classificar."]
+],
+rlm:[
+["Uma turma tinha 20 crianças e 25% faltaram em um dia de chuva. Quantas crianças foram à escola nesse dia?",
+["5","10","15","18"],2,
+"25% de 20 é 5 faltas; 20 − 5 = 15 crianças presentes.",
+["5 é o número de faltas, não o de presentes.","10 seria metade da turma (50%).","","18 corresponderia a apenas 2 faltas."],
+"Porcentagem: calcule a parte e confira o que a pergunta pede."],
+["Observe a sequência: 3, 6, 12, 24, … O próximo número é:",
+["30","36","48","26"],2,
+"cada termo é o dobro do anterior: 24 × 2 = 48.",
+["30 somaria 6, quebrando o padrão de dobrar.","36 somaria 12, sem manter a razão constante.","","26 somaria 2, sem relação com o padrão."],
+"Sequência: descubra a regra (somar? multiplicar?) antes de responder."]
+],
+real:[
+["Aparecida de Goiânia nasceu como arraial em 1922, em torno de uma capela, e tornou-se município (emancipação política) em:",
+["1933","1942","1963","1988"],2,
+"a emancipação de Aparecida de Goiânia ocorreu em 14 de novembro de 1963, pela Lei estadual nº 4.927; 1922 é a fundação do arraial.",
+["1933 é a pedra fundamental de Goiânia.","1942 é o Batismo Cultural (inauguração simbólica) de Goiânia.","","1988 é a criação do Tocantins, desmembrado de Goiás."],
+"Aparecida: fundação 1922 ≠ emancipação 1963."],
+["A vegetação típica predominante no território goiano, com árvores de troncos retorcidos e casca grossa adaptadas ao clima com estação seca, é:",
+["A mata atlântica","O cerrado","A caatinga","Os pampas"],1,
+"Goiás está no domínio do cerrado, bioma de clima tropical com estação seca bem marcada.",
+["mata atlântica predomina no litoral brasileiro.","","caatinga é típica do sertão nordestino.","pampas são os campos do sul do país."],
+"Goiás = cerrado, com seca marcada e árvores retorcidas."]
+]
+};
+
 /* Liga o título do estudo/tópico à lição do banco.
    Regras em ordem: a primeira que casar vence. */
 var LESSON_RULES = [
@@ -7231,18 +8055,20 @@ function lessonFor(title, discName, type){
   return null;
 }
 function genericLesson(title, discName){
-  var q=encodeURIComponent(title+" "+(discName||"")+" concurso resumo questões");
+  var prof=bancaProfile(state);
+  var q=encodeURIComponent(title+" "+(discName||"")+" "+bancaName(state)+" questões concurso");
   return L(title, [
     ["Objetivo deste estudo",
      "Este tema ainda não tem material pronto nesta plataforma — e tudo bem: dá para estudar bem com um roteiro claro, sem depender de resumo inventado.\n"+
      "- Ao final, você deve conseguir explicar **"+title+"** com suas palavras, sem olhar.\n"+
-     "- Também deve saber dizer onde esse tema aparece na prática do cargo e que tipo de pergunta a banca pode fazer sobre ele.",
+     "- Também deve saber dizer onde esse tema aparece na prática do cargo e que tipo de pergunta a "+bancaName(state)+" pode fazer sobre ele ("+prof.tagline+").",
      "Se tiver o edital ou uma apostila por perto, abra no trecho deste tema. É a fonte mais segura."],
     ["Roteiro de leitura em 4 passos",
      "- **1. Leia uma vez, sem grifar**, só para entender a ideia geral.\n"+
      "- **2. Leia de novo grifando** palavras-chave: prazos, números, nomes e termos como “obrigatório”, “vedado” e “preferencialmente”.\n"+
      "- **3. Feche o material e explique em voz alta**, como se ensinasse alguém. Onde travar, volte e releia só aquele trecho.\n"+
-     "- **4. Faça questões do tema** e anote cada erro no Caderno de erros da plataforma (aba Guia).",
+     "- **4. Faça questões do tema no estilo da "+bancaName(state)+"** ("+prof.tagline+") e anote cada erro no Caderno de erros da plataforma (aba Guia).\n"+
+     "- **Dica desta banca:** "+prof.tips[0],
      "Não achou material? Toque em “Buscar este tema no Google” na próxima página — prefira sites oficiais (.gov.br), o edital e materiais de cursinhos conhecidos."],
     ["Autoavaliação: confira se aprendeu",
      "Responda em voz alta, sem consultar:\n"+
@@ -7267,8 +8093,9 @@ function openStudy(kind, id){
   var target=list.filter(function(x){ return x.id===id; })[0];
   if(!target) return;
   var disc=DISC[target.disc]||DISC.out;
-  var lesson=lessonFor(target.title, disc.name, target.type) ||
-             genericLesson(target.title, disc.name);
+  var lesson=adaptLessonForBanca(
+    lessonFor(target.title, disc.name, target.type) ||
+    genericLesson(target.title, disc.name), state);
   study={ kind:kind, id:id, lesson:lesson, phase:"material", page:0,
           qIndex:0, answers:[], startedQuiz:false, errorsAdded:false,
           resultSaved:false, dir:null, celebrated:false,
@@ -7336,7 +8163,7 @@ function richText(text){
    escolhida está errada (q[4][escolhida]), qual é a certa e por
    quê (q[3]) e fecha com a regra para guardar (q[5]). */
 function studyFeedbackHTML(q, chosen){
-  var letters=["A","B","C","D","E"];
+  var letters=q[1].length===2?["Certo","Errado"]:["A","B","C","D","E"];
   var wrongs=q[4]||[];
   var guard=q[5]||q[3];
   if(chosen===q[2]){
@@ -7345,7 +8172,7 @@ function studyFeedbackHTML(q, chosen){
       return "<li><strong>Letra "+letters[oi]+"</strong> (“"+esc(opt)+"”): "+esc(wrongs[oi])+"</li>";
     }).join("");
     return '<div class="study-feedback ok"><strong>'+ico("checkCircle")+"Você acertou!</strong>"+
-      "<p>A resposta certa é a <strong>letra "+letters[q[2]]+"</strong>, porque "+esc(q[3])+"</p>"+
+      "<p>A resposta certa é <strong>"+(q[1].length===2?letters[q[2]]:"a letra "+letters[q[2]])+"</strong>, porque "+esc(q[3])+"</p>"+
       '<div class="study-tip" style="margin-top:12px"><strong>'+ico("bulb")+"Para guardar</strong><p>"+esc(guard)+"</p></div>"+
       (others
         ? '<details style="margin-top:14px"><summary>'+ico("quiz")+'Ver por que as outras estão erradas</summary><ul style="margin:8px 0 0;padding-left:20px">'+others+"</ul></details>"
@@ -7353,9 +8180,9 @@ function studyFeedbackHTML(q, chosen){
       "</div>";
   }
   return '<div class="study-feedback no"><strong>'+ico("heart")+"Não foi dessa vez — e tudo bem, é assim que se aprende.</strong>"+
-    "<p>Você marcou a <strong>letra "+letters[chosen]+"</strong> (“"+esc(q[1][chosen])+"”) — ela está errada porque "+
+    "<p>Você marcou <strong>"+(q[1].length===2?letters[chosen]:"a letra "+letters[chosen])+"</strong> (“"+esc(q[1][chosen])+"”) — ela está errada porque "+
       esc(wrongs[chosen]||"não corresponde ao que o tema pede; compare com a resposta certa abaixo.")+"</p>"+
-    "<p>A resposta certa é a <strong>letra "+letters[q[2]]+"</strong> (“"+esc(q[1][q[2]])+"”), porque "+esc(q[3])+"</p>"+
+    "<p>A resposta certa é <strong>"+(q[1].length===2?letters[q[2]]:"a letra "+letters[q[2]])+"</strong> (“"+esc(q[1][q[2]])+"”), porque "+esc(q[3])+"</p>"+
     '<div class="study-tip" style="margin-top:12px"><strong>'+ico("bulb")+"Para guardar</strong><p>"+esc(guard)+"</p></div>"+
     "</div>";
 }
@@ -7407,6 +8234,9 @@ function renderStudy(){
       (study.page===0 && lesson.official
         ? '<p class="study-note">Material resumido, em linguagem simples, para você revisar. Para conferir o texto completo e oficial, use os links da aba Guia.</p>'
         : "")+
+      (study.page===0 && !lesson.noQuiz
+        ? '<p class="study-note"><strong>'+esc(bancaSelo(state))+'.</strong> '+esc(bancaProfile(state).tagline)+'.</p>'
+        : "")+
       "</div>";
     var nextLabel = study.page<totalPages-1 ? "Continuar"
       : lesson.noQuiz ? "Concluir"
@@ -7426,8 +8256,9 @@ function renderStudy(){
     phaseEl.innerHTML="<strong>"+ico("quiz")+"Parte 2 de 2 · Perguntas</strong><span>Pergunta "+
       (qi+1)+" de "+quiz.length+"</span><span>Você pode voltar ao material sem perder as respostas</span>";
     bar.style.width=Math.round(50+(qi+(answered?1:0))/quiz.length*50)+"%";
-    var letters=["A","B","C","D","E"];
+    var letters=quiz[qi][1].length===2?["C","E"]:["A","B","C","D","E"];
     content.innerHTML='<div class="study-card">'+
+      '<p class="banca-badge">'+ico("target")+esc(bancaSelo(state))+"</p>"+
       '<p class="study-qnum">'+ico("quiz")+"Pergunta "+(qi+1)+" de "+quiz.length+"</p>"+
       '<p class="study-question">'+esc(q[0])+"</p>"+
       '<div class="study-options">'+q[1].map(function(opt,oi){
@@ -7621,6 +8452,7 @@ document.getElementById("study-content").addEventListener("click",function(e){
       floatXP(gained, document.getElementById("study-mascot"));
       updateStudyChip(true);
     }
+    speakQuizFeedback(wasRight, study.combo);
     if(wasRight){
       burst(optRect.left+optRect.width-42, optRect.top+optRect.height/2,
         ["#3fae5f","#e39a2d","#c94f7c"]);
@@ -7663,7 +8495,7 @@ document.getElementById("study-content").addEventListener("click",function(e){
   }
   if(act==="register-sim"){
     closeStudy();
-    setView("guia");
+    showScreen("simulados");
     scrollToEl(document.getElementById("meus-simulados"));
     toast("Registre os acertos do simulado aqui embaixo ↓");
     return;
@@ -7690,9 +8522,452 @@ document.getElementById("study-content").addEventListener("click",function(e){
     study.errorsAdded=true;
     save(); renderStudy();
     toast(added
-      ? added+(added===1?" erro adicionado":" erros adicionados")+" ao caderno de erros (aba Guia)."
+      ? added+(added===1?" erro adicionado":" erros adicionados")+" ao caderno de erros (em Mais › Caderno de erros)."
       : "Esses erros já estavam no caderno — nada foi duplicado.");
   }
+});
+
+/* ============================================================
+   Simulado da banca: prova completa no formato da banca do
+   plano, cronômetro com pausa, navegação, gabarito comentado,
+   pontos ponderados, registro em Meus simulados e XP.
+   Questões inéditas do banco da plataforma (estilo da banca).
+   ============================================================ */
+var LESSONS_BY_DISC = {
+  esp:["etica-admin","ldb-principios","ldb-infantil","eca-escola","desenvolvimento-infantil",
+       "rotinas-infancia","primeiros-socorros","prevencao-acidentes","estatuto-pcd","inclusao",
+       "organica-servidores","organica-educacao","rev-leis-educacao","rev-desenv-socorros","rev-pcd-organica"],
+  port:["generos","interpretacao","variacao","sentidos","coesao","sequencias-argumentos",
+        "classes-gramaticais","gramatica-normativa","formacao-palavras","fenomenos-gramaticais",
+        "coordenacao-subordinacao","concordancia-regencia","pontuacao-acentuacao","ortografia"],
+  rlm:["raciocinio-logico","logica-proposicional","sequencias-pa","proporcionalidade",
+       "porcentagem","juros","dados-media","rev-rlm"],
+  real:["formacao-goias","aparecida","politica-goias","modernizacao-goias","fisico-goias",
+        "turismo-goias","cultura-centro-oeste","direitos-humanos","emergencias-saude",
+        "meio-ambiente","rev-realidade"],
+  info:["informatica","internet-seguranca"],
+  mat:["matematica-basica","porcentagem","proporcionalidade"],
+  adm:["etica-admin","atendimento-publico","redacao-arquivos","licitacao"],
+  saude:["sus","primeiros-socorros"],
+  seg:["guarda","etica-admin","primeiros-socorros"],
+  serv:["servicos-gerais","primeiros-socorros"]
+};
+function poolKeyForDisc(disc){
+  var n=normalizeTxt((disc.name||"")+" "+(disc.short||""));
+  if(/portugues|lingua/.test(n)) return "port";
+  if(/raciocinio|logico|matematica financeira/.test(n)) return "rlm";
+  if(/realidade|goias|aparecida|conhecimentos gerais/.test(n)) return "real";
+  if(/informatica/.test(n)) return "info";
+  if(/matematica/.test(n)) return "mat";
+  if(/administra|atendimento|arquivo|licitacao/.test(n)) return "adm";
+  if(/saude|enfermagem|sus/.test(n)) return "saude";
+  if(/seguranca|guarda|transito|fiscal/.test(n)) return "seg";
+  if(/servicos|operacional|limpeza/.test(n)) return "serv";
+  if(/especific|educacao|escola|pedagog/.test(n)) return "esp";
+  return null;
+}
+function questionPoolForDisc(disc){
+  var pool=[], seen={};
+  function addQ(q, tema){
+    if(seen[q[0]]) return;
+    seen[q[0]]=true;
+    pool.push({ q:q, tema:tema||disc.name });
+  }
+  /* 1) temas colados do edital / cronograma deste plano */
+  var titles=[];
+  (state.topics||[]).forEach(function(t){ if(t.disc===disc.key) titles.push(t.title); });
+  (state.items||[]).forEach(function(i){ if(i.disc===disc.key && i.type!=="descanso" && i.type!=="simulado") titles.push(i.title); });
+  titles.forEach(function(title){
+    var lesson=lessonFor(title, disc.name, "teoria-questoes");
+    if(lesson && lesson.quiz) lesson.quiz.forEach(function(q){ addQ(q, title); });
+  });
+  /* 2) banco da disciplina (e questões novas estilo Verbena) */
+  var key = LESSONS_BY_DISC[disc.key] ? disc.key : poolKeyForDisc(disc);
+  if(key && VERBENA_EXTRA[key] && bancaKeyOf(state)==="verbena")
+    VERBENA_EXTRA[key].forEach(function(q){ addQ(q, disc.name); });
+  if(key && LESSONS_BY_DISC[key])
+    LESSONS_BY_DISC[key].forEach(function(lk){
+      var lesson=LESSONS[lk];
+      if(lesson && lesson.quiz) lesson.quiz.forEach(function(q){ addQ(q, lesson.title); });
+    });
+  return pool;
+}
+var simRun=null, simTimerId=null;
+function buildSimulado(num){
+  var prof=bancaProfile(state);
+  var totalNeed=state.disciplines.reduce(function(a,d){return a+(d.questions||0);},0);
+  var qs=[];
+  state.disciplines.forEach(function(disc){
+    var need = totalNeed ? (disc.questions||0)
+      : Math.max(3, Math.round(20/state.disciplines.length));
+    if(!need) return;
+    var pool=questionPoolForDisc(disc);
+    if(!pool.length) return;
+    /* mesma ordem embaralhada nos dois: o simulado 2 continua
+       de onde o 1 parou (sem repetir, enquanto o banco aguentar) */
+    var shuffled=seededShuffle(pool, state.id+"|sim|"+disc.key);
+    var start = num===2 ? Math.min(need, Math.max(0, shuffled.length-need)) : 0;
+    var picked=shuffled.slice(start, start+need);
+    if(picked.length<need) picked=picked.concat(shuffled.slice(0, need-picked.length));
+    picked.forEach(function(entry,i){
+      qs.push({ disc:disc.key, tema:entry.tema,
+        q:adaptQuestion(entry.q, prof, state.id+"|sim"+num+"|"+disc.key+"|"+i+"|"+entry.q[0]) });
+    });
+  });
+  return qs;
+}
+function fmtClock(sec){
+  sec=Math.max(0,sec);
+  var h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), s=sec%60;
+  function two(n){ return (n<10?"0":"")+n; }
+  return h+":"+two(m)+":"+two(s);
+}
+function startSimulado(num){
+  var qs=buildSimulado(num);
+  if(qs.length<5){
+    toast("Ainda não há questões suficientes no banco para montar o simulado deste plano. Cole os assuntos do edital no plano para gerar exercícios dos temas.");
+    return;
+  }
+  simRun={ num:num, qs:qs, answers:qs.map(function(){return null;}),
+    idx:0, remaining:qs.length*360, paused:false, finished:false,
+    errorsAdded:false, xpEarned:0 };
+  document.getElementById("sim-disc-ov").textContent=bancaSelo(state);
+  document.getElementById("sim-title-ov").textContent=
+    "Simulado "+num+" da banca — "+bancaName(state);
+  document.getElementById("sim-overlay").classList.add("open");
+  document.body.classList.add("study-open");
+  clearInterval(simTimerId);
+  simTimerId=setInterval(function(){
+    if(!simRun || simRun.paused || simRun.finished) return;
+    simRun.remaining--;
+    if(simRun.remaining<=0){ simRun.remaining=0; finishSimulado(true); return; }
+    renderSimPhase();
+  },1000);
+  renderSimulado();
+  document.getElementById("sim-close").focus();
+}
+function closeSimulado(){
+  clearInterval(simTimerId); simTimerId=null;
+  document.getElementById("sim-overlay").classList.remove("open");
+  document.body.classList.remove("study-open");
+  simRun=null;
+  renderAll();
+}
+function simAnsweredCount(){
+  return simRun.answers.filter(function(a){return a!=null;}).length;
+}
+function renderSimPhase(){
+  if(!simRun) return;
+  var phase=document.getElementById("sim-phase");
+  var bar=document.getElementById("sim-progress-bar");
+  if(simRun.finished){
+    phase.innerHTML="<strong>"+ico("trophy")+"Gabarito comentado</strong><span>Leia a explicação de cada erro com calma</span>";
+    bar.style.width="100%";
+    return;
+  }
+  var low=simRun.remaining<600;
+  phase.innerHTML="<strong>"+ico("quiz")+"Questão "+(simRun.idx+1)+" de "+simRun.qs.length+"</strong>"+
+    "<span>"+simAnsweredCount()+" respondidas</span>"+
+    '<span class="sim-timer'+(low?" low":"")+'">'+ico("clock")+fmtClock(simRun.remaining)+"</span>"+
+    '<button type="button" class="sim-pause" id="sim-pause">'+
+      (simRun.paused?ico("play")+"Continuar":ico("pause")+"Pausar")+"</button>";
+  bar.style.width=Math.round(simAnsweredCount()/simRun.qs.length*100)+"%";
+  var pauseBtn=document.getElementById("sim-pause");
+  if(pauseBtn) pauseBtn.addEventListener("click",function(){
+    simRun.paused=!simRun.paused;
+    renderSimulado();
+  });
+}
+function setSimLila(mood, text){
+  setMascot(document.getElementById("sim-mascot"), mood);
+  var speech=document.getElementById("sim-speech");
+  if(speech) speech.textContent=text;
+  var chip=document.getElementById("sim-xp-chip");
+  if(chip) chip.innerHTML=ico("star")+"+"+(simRun?simRun.xpEarned:0)+" XP";
+}
+function renderSimulado(){
+  if(!simRun) return;
+  renderSimPhase();
+  var content=document.getElementById("sim-content");
+  var back=document.getElementById("sim-back"), next=document.getElementById("sim-next");
+  document.getElementById("sim-body").scrollTop=0;
+  if(simRun.finished){ renderSimResult(); return; }
+  var entry=simRun.qs[simRun.idx], q=entry.q;
+  var disc=DISC[entry.disc]||DISC.out;
+  var letters=["A","B","C","D","E"];
+  var chosen=simRun.answers[simRun.idx];
+  content.innerHTML='<div class="study-card">'+
+    '<p class="banca-badge">'+ico("target")+esc(bancaSelo(state))+"</p>"+
+    '<p class="sim-disc-tag"><span class="dot" style="background:'+disc.color+'"></span>'+
+      esc(disc.name)+" · questão "+(simRun.idx+1)+" de "+simRun.qs.length+"</p>"+
+    '<p class="study-question">'+esc(q[0]).replace(/\n/g,"<br>")+"</p>"+
+    '<div class="study-options">'+q[1].map(function(opt,oi){
+      return '<button type="button" class="study-opt'+(chosen===oi?" selected":"")+
+        '" data-sim-opt="'+oi+'"><span class="letter">'+
+        (q[1].length===2?(oi===0?"C":"E"):letters[oi])+
+        '</span><span class="opt-txt">'+esc(opt)+"</span></button>";
+    }).join("")+"</div>"+
+    '<p class="study-note">Sem correção por enquanto, igual à prova: você pode mudar a resposta e navegar pelas questões. O gabarito comentado aparece no fim.</p>'+
+    '<div class="sim-nav-grid" aria-label="Navegar entre as questões">'+
+      simRun.qs.map(function(_,i){
+        return '<button type="button" data-sim-goto="'+i+'" class="'+
+          (simRun.answers[i]!=null?"answered ":"")+(i===simRun.idx?"current":"")+
+          '" aria-label="Ir para a questão '+(i+1)+'">'+(i+1)+"</button>";
+      }).join("")+"</div>"+
+    "</div>";
+  back.innerHTML=ico("arrowLeft")+(simRun.idx===0?"Sair":"Anterior");
+  next.innerHTML=(simRun.idx<simRun.qs.length-1?"Próxima questão":"Finalizar e ver gabarito")+ico("arrowRight");
+  next.disabled=false;
+  setSimLila(simRun.paused?"idle":"think", simRun.paused
+    ? "Pausado, Rose. Respira, toma uma água e volta quando quiser."
+    : "Valendo, Rose! Lê com calma e confia no que você estudou.");
+}
+function simResults(){
+  var prof=bancaProfile(state);
+  var perDisc={}, hits=0, wrongs=0, points=0, maxPoints=0;
+  state.disciplines.forEach(function(d){ perDisc[d.key]={hits:0,wrongs:0,total:0}; });
+  simRun.qs.forEach(function(entry,i){
+    var d=perDisc[entry.disc] || (perDisc[entry.disc]={hits:0,wrongs:0,total:0});
+    d.total++;
+    if(simRun.answers[i]===entry.q[2]){ d.hits++; hits++; }
+    else if(simRun.answers[i]!=null){ d.wrongs++; wrongs++; }
+  });
+  state.disciplines.forEach(function(d){
+    var r=perDisc[d.key];
+    maxPoints += r.total*(d.weight||1);
+    points += (prof.format==="certoerrado" ? (r.hits-r.wrongs) : r.hits)*(d.weight||1);
+  });
+  return { perDisc:perDisc, hits:hits, wrongs:wrongs,
+    blank:simRun.qs.length-hits-wrongs, points:points, maxPoints:maxPoints };
+}
+function finishSimulado(timeUp){
+  if(!simRun || simRun.finished) return;
+  var blank=simRun.qs.length-simAnsweredCount();
+  if(!timeUp && blank>0){
+    askConfirm("Finalizar o simulado?",
+      "Você ainda tem "+blank+(blank===1?" questão":" questões")+" em branco. "+
+      (bancaProfile(state).format==="certoerrado"
+        ? "No Cebraspe, deixar em branco pode ser estratégia, pois erro anula acerto."
+        : "Nesta banca não há desconto por erro: vale responder todas antes de finalizar."),
+      "Finalizar mesmo assim", function(){ doFinishSimulado(); });
+    return;
+  }
+  doFinishSimulado();
+}
+function doFinishSimulado(){
+  simRun.finished=true;
+  clearInterval(simTimerId); simTimerId=null;
+  var res=simResults();
+  var scores={};
+  state.disciplines.forEach(function(d){
+    var r=res.perDisc[d.key];
+    scores[d.key]= bancaProfile(state).format==="certoerrado"
+      ? Math.max(0, r.hits-r.wrongs) : r.hits;
+  });
+  state.sims=state.sims||[];
+  state.sims.push({ id:uid(), date:todayISO(), scores:scores });
+  var xp=awardXP(40+res.hits*2, "simulado:"+state.id+":"+simRun.num+":"+todayISO());
+  simRun.xpEarned+=xp;
+  save();
+  renderSimulado();
+  if(xp>0) setTimeout(function(){
+    floatXP(xp, document.getElementById("sim-mascot"));
+  },450);
+}
+function renderSimResult(){
+  renderSimPhase();
+  var res=simResults();
+  var prof=bancaProfile(state);
+  var pct=res.maxPoints?Math.round(res.points/res.maxPoints*100):0;
+  var msg = pct>=70 ? "Que orgulho, Rose! Você está no caminho da aprovação."
+    : pct>=50 ? "Muito bem, Rose! Acima da metade — agora é lapidar os erros."
+    : "Cada simulado ensina onde focar, Rose. Leia o gabarito e o próximo sobe.";
+  var letters=["A","B","C","D","E"];
+  var gabarito=simRun.qs.map(function(entry,i){
+    var q=entry.q, chosen=simRun.answers[i];
+    var disc=DISC[entry.disc]||DISC.out;
+    var fb = chosen==null
+      ? '<div class="study-feedback no"><strong>'+ico("alert")+"Questão em branco</strong>"+
+        "<p>A resposta certa é a <strong>letra "+letters[q[2]]+"</strong> (“"+esc(q[1][q[2]])+"”), porque "+esc(q[3])+"</p>"+
+        '<div class="study-tip" style="margin-top:12px"><strong>'+ico("bulb")+"Para guardar</strong><p>"+esc(q[5]||q[3])+"</p></div></div>"
+      : studyFeedbackHTML(q, chosen);
+    return '<div class="gabarito-item"><div class="study-card">'+
+      '<p class="sim-disc-tag"><span class="dot" style="background:'+disc.color+'"></span>'+
+        esc(disc.name)+" · questão "+(i+1)+" de "+simRun.qs.length+"</p>"+
+      '<p class="study-question">'+esc(q[0]).replace(/\n/g,"<br>")+"</p>"+
+      '<div class="study-options">'+q[1].map(function(opt,oi){
+        var cls="study-opt";
+        if(oi===q[2]) cls+=" right";
+        if(chosen===oi && oi!==q[2]) cls+=" wrong";
+        return '<button type="button" class="'+cls+'" disabled><span class="letter">'+
+          (q[1].length===2?(oi===0?"C":"E"):letters[oi])+
+          '</span><span class="opt-txt">'+esc(opt)+"</span></button>";
+      }).join("")+"</div>"+fb+"</div></div>";
+  }).join("");
+  document.getElementById("sim-content").innerHTML=
+    '<div class="study-card"><div class="study-score">'+
+    '<div class="result-mascot" id="sim-result-mascot"></div>'+
+    '<p class="banca-badge">'+ico("target")+esc(bancaSelo(state))+"</p>"+
+    '<div class="big">'+res.points+"<span style=\"font-size:26px;color:var(--muted)\"> / "+res.maxPoints+"</span></div>"+
+    '<p class="of">pontos com os pesos da prova · '+res.hits+" acertos, "+res.wrongs+" erros"+
+      (res.blank?", "+res.blank+" em branco":"")+
+      (prof.format==="certoerrado"?" (erro anulando acerto, como no Cebraspe)":"")+"</p>"+
+    '<p class="msg">'+esc(msg)+"</p>"+
+    '<p class="study-note">'+state.disciplines.map(function(d){
+        var r=res.perDisc[d.key];
+        return esc(d.short||d.name)+": "+r.hits+"/"+r.total;
+      }).join(" · ")+"</p>"+
+    '<p class="study-note">Resultado registrado em <strong>Meus simulados</strong> (aba Guia)'+
+      (simRun.xpEarned>0?" e você ganhou <strong>+"+simRun.xpEarned+" XP</strong>":"")+".</p>"+
+    '<div class="study-actions">'+
+      (res.wrongs>0 && !simRun.errorsAdded
+        ? '<button type="button" class="btn gold" id="sim-add-errors">'+ico("notebook")+"Adicionar meus erros ao caderno de erros</button>" : "")+
+      '<button type="button" class="btn" id="sim-again">'+ico("review")+"Fazer o outro simulado da banca</button>"+
+    "</div></div></div>"+
+    '<h3 style="margin:22px 4px 4px;font-size:20px">Gabarito comentado</h3>'+gabarito;
+  setMascot(document.getElementById("sim-result-mascot"), pct>=50?"celebrate":"happy");
+  var back=document.getElementById("sim-back"), next=document.getElementById("sim-next");
+  back.innerHTML=ico("arrowLeft")+"Voltar à plataforma";
+  next.innerHTML="Concluir"+ico("check");
+  setSimLila(pct>=50?"celebrate":"happy", msg);
+  var addBtn=document.getElementById("sim-add-errors");
+  if(addBtn) addBtn.addEventListener("click",function(){
+    var added=0;
+    simRun.qs.forEach(function(entry,i){
+      var q=entry.q, chosen=simRun.answers[i];
+      if(chosen==null || chosen===q[2]) return;
+      var whyWrong=(q[4]&&q[4][chosen]) ? " Ela está errada porque "+q[4][chosen] : "";
+      var wrong="No simulado da banca, na pergunta “"+q[0].split("\n")[0]+"” marquei a letra "+
+        letters[chosen]+" (“"+q[1][chosen]+"”)."+whyWrong+
+        " O certo é a letra "+letters[q[2]]+" (“"+q[1][q[2]]+"”), porque "+q[3];
+      var exists=(state.errors||[]).some(function(x){
+        return x.subject===entry.tema && x.wrong===wrong; });
+      if(exists) return;
+      state.errors=state.errors||[];
+      state.errors.push({ id:uid(), date:todayISO(), disc:entry.disc,
+        subject:entry.tema, wrong:wrong, right:(q[5]||q[3]) });
+      added++;
+    });
+    simRun.errorsAdded=true;
+    save(); renderSimulado();
+    toast(added ? added+(added===1?" erro adicionado":" erros adicionados")+" ao caderno de erros (aba Guia)."
+                : "Esses erros já estavam no caderno — nada foi duplicado.");
+  });
+  var again=document.getElementById("sim-again");
+  if(again) again.addEventListener("click",function(){
+    startSimulado(simRun.num===1?2:1);
+  });
+}
+document.addEventListener("click",function(e){
+  var start=e.target.closest("[data-sim-start]");
+  if(start){ startSimulado(parseInt(start.getAttribute("data-sim-start"),10)||1); return; }
+  if(!simRun) return;
+  var opt=e.target.closest("[data-sim-opt]");
+  if(opt && !simRun.finished){
+    simRun.answers[simRun.idx]=parseInt(opt.getAttribute("data-sim-opt"),10);
+    renderSimulado();
+    return;
+  }
+  var gotoBtn=e.target.closest("[data-sim-goto]");
+  if(gotoBtn && !simRun.finished){
+    simRun.idx=parseInt(gotoBtn.getAttribute("data-sim-goto"),10)||0;
+    renderSimulado();
+  }
+});
+document.getElementById("sim-next").addEventListener("click",function(){
+  if(!simRun) return;
+  if(simRun.finished){ closeSimulado(); return; }
+  if(simRun.idx<simRun.qs.length-1){ simRun.idx++; renderSimulado(); }
+  else finishSimulado(false);
+});
+document.getElementById("sim-back").addEventListener("click",function(){
+  if(!simRun) return;
+  if(simRun.finished){ closeSimulado(); return; }
+  if(simRun.idx>0){ simRun.idx--; renderSimulado(); return; }
+  askConfirm("Sair do simulado?",
+    "Você respondeu "+simAnsweredCount()+" de "+simRun.qs.length+
+    " questões. Se sair agora, este simulado não será registrado.",
+    "Sair sem registrar", function(){ closeSimulado(); });
+});
+document.getElementById("sim-close").addEventListener("click",function(){
+  if(!simRun){ closeSimulado(); return; }
+  if(simRun.finished){ closeSimulado(); return; }
+  askConfirm("Sair do simulado?",
+    "Você respondeu "+simAnsweredCount()+" de "+simRun.qs.length+
+    " questões. Se sair agora, este simulado não será registrado.",
+    "Sair sem registrar", function(){ closeSimulado(); });
+});
+
+
+/* ============================================================
+   Navegação do aplicativo: telas próprias com barra inferior
+   (lateral no desktop), rolagem preservada por tela e botão
+   central "Estudar" com a Lila abrindo a missão de hoje.
+   ============================================================ */
+var currentScreen="inicio";
+var screenScroll={};
+var panelReturn="mais";
+var PRIMARY_SCREENS=["inicio","cronograma","simulados","mais"];
+function screenEl(name){ return document.getElementById("screen-"+name); }
+function showScreen(name, opts){
+  opts=opts||{};
+  var target=screenEl(name);
+  if(!target) return;
+  if(name===currentScreen && !opts.top && !opts.scrollTo) return;
+  screenScroll[currentScreen]=window.scrollY||window.pageYOffset||0;
+  if(PRIMARY_SCREENS.indexOf(name)===-1 && PRIMARY_SCREENS.indexOf(currentScreen)!==-1)
+    panelReturn=currentScreen;
+  currentScreen=name;
+  document.querySelectorAll(".screen").forEach(function(el){
+    el.classList.toggle("active", el===target);
+  });
+  if(!reducedMotion()){
+    target.classList.remove("enter"); void target.offsetWidth;
+    target.classList.add("enter");
+  }
+  var activeBtn = PRIMARY_SCREENS.indexOf(name)!==-1 ? name : "mais";
+  document.querySelectorAll("[data-screen-btn]").forEach(function(b){
+    var on=b.getAttribute("data-screen-btn")===activeBtn;
+    b.classList.toggle("on",on);
+    if(on) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current");
+  });
+  if(opts.scrollTo){
+    var dest=document.getElementById(opts.scrollTo);
+    if(dest && !dest.classList.contains("hidden")){ scrollToEl(dest,true); flash(dest); return; }
+  }
+  var y = opts.top ? 0 : (screenScroll[name]||0);
+  window.scrollTo({top:y,left:0,behavior:"instant"});
+}
+function openTodayStudy(){
+  var t=todayISO();
+  var pending=sortedItems().filter(function(i){
+    return i.date===t && i.type!=="descanso" && !i.done;
+  })[0];
+  var target=pending || sortedItems().filter(function(i){
+    return i.date>t && i.type!=="descanso" && !i.done;
+  })[0] || sortedItems().filter(function(i){
+    return i.date<t && i.type!=="descanso" && !i.done;
+  })[0];
+  if(target){ openStudy("item", target.id); return; }
+  showScreen("inicio");
+  scrollToEl(document.getElementById("missao"));
+  toast("Missão cumprida, Rose! Descanse sem culpa.");
+}
+document.querySelectorAll("[data-screen-btn]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var name=b.getAttribute("data-screen-btn");
+    if(name===currentScreen){ window.scrollTo({top:0,behavior:reducedMotion()?"auto":"smooth"}); return; }
+    showScreen(name);
+  });
+});
+document.getElementById("nav-study").addEventListener("click",openTodayStudy);
+document.addEventListener("click",function(e){
+  var go=e.target.closest("[data-goto]");
+  if(go){
+    showScreen(go.getAttribute("data-goto"),{scrollTo:go.getAttribute("data-goto-scroll")||null});
+    return;
+  }
+  if(e.target.closest("[data-back]")) showScreen(panelReturn);
 });
 
 /* ---------- Início ---------- */
@@ -7703,12 +8978,14 @@ document.getElementById("study-content").addEventListener("click",function(e){
   save();
   setView("semanas");
   renderAll();
+  showScreen("inicio",{top:true});
+  renderVoiceSettings();
   drawTimer();
   animateIn();
   setupInstallCard();
   showWelcome();
-  // Abre sempre no topo (Missão de hoje). Para ir ao dia de hoje no
-  // cronograma, use o botão "Ir para hoje".
+  // Abre na tela Início (missão de hoje). As outras telas ficam
+  // na barra inferior: Cronograma, Estudar, Simulados e Mais.
 })();
 </script>
 </body>
