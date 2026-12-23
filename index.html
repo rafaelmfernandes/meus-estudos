@@ -4446,6 +4446,7 @@ function askConfirm(title,text,okLabel,cb){
   document.getElementById("confirm-ok").innerHTML=
     ico(/excluir/i.test(okLabel)?"trash":"check")+esc(okLabel);
   document.getElementById("confirm-cancel").innerHTML=ico("x")+"Cancelar";
+  document.getElementById("overlay-confirm").classList.remove("sair");
   confirmCb=cb;
   document.getElementById("overlay-confirm").classList.add("open");
   setTimeout(function(){ document.getElementById("confirm-cancel").focus(); },60);
@@ -8940,8 +8941,14 @@ function studyIntro(title, discName, lesson){
 }
 function pedirSair(){
   if(!study || study.phase==="result"){ closeStudy(); return; }
-  askConfirm("Quer sair do estudo?","Se sair agora, na próxima vez este estudo começa do início.","Sair",closeStudy);
-  document.getElementById("confirm-cancel").innerHTML=ico("book")+"Continuar estudando";
+  askConfirm("Quer sair do estudo?","Na próxima vez, ele começa do início.","Sair",closeStudy);
+  var ov=document.getElementById("overlay-confirm"), modal=ov.querySelector(".modal");
+  ov.classList.add("sair");
+  var lila=modal.querySelector(".sair-lila");
+  if(!lila){ lila=document.createElement("div"); lila.className="sair-lila"; modal.insertBefore(lila,modal.firstChild); }
+  lila.innerHTML=mascotSVG("sad");
+  document.getElementById("confirm-ok").textContent="Sair";
+  document.getElementById("confirm-cancel").textContent="Continuar estudando";
 }
 function closeStudy(){
   var intro=document.querySelector(".study-intro");
@@ -9991,6 +9998,18 @@ document.addEventListener("click",function(e){
 #study-content.vira-back{animation:viraBack .28s ease-out}
 @keyframes viraNext{from{opacity:0;transform:translateX(45%)}to{opacity:1;transform:none}}
 @keyframes viraBack{from{opacity:0;transform:translateX(-45%)}to{opacity:1;transform:none}}
+.sair-lila{display:none}
+#overlay-confirm.sair{align-items:center;padding:24px}
+#overlay-confirm.sair .modal{width:100%;max-width:320px;border-radius:24px;padding:20px;text-align:center;background:var(--card)}
+#overlay-confirm.sair .sair-lila{display:block;width:76px;margin:0 auto 8px}
+#overlay-confirm.sair .sair-lila .mascot{width:76px}
+#overlay-confirm.sair h2{display:block;margin:0 0 4px;font-size:19px}
+#overlay-confirm.sair .h-ico{display:none}
+#overlay-confirm.sair .confirm-text{margin:0 0 16px;font-size:14.5px;color:var(--muted)}
+#overlay-confirm.sair .modal-btns{display:flex;flex-direction:column;gap:4px;margin:0}
+#overlay-confirm.sair .modal-btns .btn{width:100%;flex:none;min-height:46px;font-size:15px;white-space:nowrap;box-shadow:none;border-radius:13px}
+#overlay-confirm.sair #confirm-cancel{background:var(--brand);border-color:var(--brand);color:#fff}
+#overlay-confirm.sair #confirm-ok{background:transparent;border-color:transparent;color:var(--muted)}
 </style>
 <script>
 document.addEventListener("DOMContentLoaded",function(){
