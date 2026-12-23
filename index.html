@@ -1,0 +1,1174 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Plataforma de Estudos — Agente Educativo</title>
+<style>
+  :root{
+    --bg:#f6f4ef; --card:#ffffff; --ink:#26231e; --muted:#6f6a5f; --faint:#9a958a;
+    --line:#e8e3d8; --line2:#efe9dd;
+    --navy:#1d3557; --navy2:#16293f; --gold:#f2b705;
+    --esp:#e2543d; --esp-bg:#fdeae6; --esp-tx:#a83a26;
+    --port:#4a90d9; --port-bg:#e9f2fc; --port-tx:#2f6bb0;
+    --rlm:#4fae5a; --rlm-bg:#eaf7ec; --rlm-tx:#2f7a3c;
+    --real:#d9930d; --real-bg:#fdf3e0; --real-tx:#8f6206;
+    --sim:#d84f8c; --sim-bg:#fce9f1; --sim-tx:#ac3d70;
+    --out:#8b8b8b; --out-bg:#f1f0ec; --out-tx:#5f5c55;
+    --ok:#2f7a3c; --danger:#c0392b;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(38,35,30,.05),0 4px 14px rgba(38,35,30,.05);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:16px;line-height:1.45;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,select,textarea{font:inherit}
+  button{cursor:pointer}
+  button,[role="button"],select,summary{min-height:2.5rem}
+  .wrap{max-width:1180px;margin:0 auto;padding:18px 16px 56px}
+  @media(min-width:760px){.wrap{padding:26px 24px 64px}}
+
+  /* ---------- Hero ---------- */
+  .hero{background:var(--navy);color:#fff;border-radius:20px;padding:24px 22px;box-shadow:var(--shadow)}
+  @media(min-width:760px){.hero{padding:32px 34px}}
+  .hero-top{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:flex-start}
+  .hero-kicker{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin:0 0 6px}
+  .hero h1{font-size:clamp(24px,4.5vw,36px);line-height:1.15;margin:0 0 8px;font-weight:800;letter-spacing:-.01em}
+  .hero-sub{margin:0;color:#c9d6e8;font-size:15px;max-width:560px}
+  .countdown{text-align:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:14px 22px;min-width:150px}
+  .countdown .num{font-size:44px;font-weight:800;line-height:1;color:#fff}
+  .countdown .lbl{font-size:13px;color:#c9d6e8;margin-top:4px}
+  .countdown .date{font-size:13px;font-weight:700;color:var(--gold);margin-top:2px}
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:20px}
+  @media(min-width:760px){.stats{grid-template-columns:repeat(4,1fr)}}
+  .stat{background:#fff;border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+  .stat .v{font-size:26px;font-weight:800;line-height:1.1}
+  .stat .l{font-size:13px;color:var(--muted);margin-top:2px}
+  .stat.warn .v{color:var(--danger)}
+  .stat .bar{height:8px;background:var(--line2);border-radius:99px;margin-top:8px;overflow:hidden}
+  .stat .bar i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .4s}
+
+  /* ---------- Cards / layout ---------- */
+  .grid-main{display:grid;gap:14px;margin-top:14px}
+  @media(min-width:900px){.grid-main{grid-template-columns:1.65fr 1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+  .card h2{font-size:19px;margin:0 0 4px;font-weight:800}
+  .card .sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+  section.block{margin-top:22px}
+  .block-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .block-head h2{font-size:21px;margin:0;font-weight:800}
+  .block-head p{margin:2px 0 0;color:var(--muted);font-size:14px}
+
+  /* ---------- Buttons ---------- */
+  .btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;color:var(--ink);
+    border-radius:10px;padding:9px 14px;font-size:14.5px;font-weight:600;min-height:42px;text-decoration:none}
+  .btn:hover{border-color:#d8d1c0;background:#fbf9f4}
+  .btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+  .btn.primary:hover{background:var(--navy2)}
+  .btn.gold{background:var(--gold);border-color:var(--gold);color:#3a2c00}
+  .btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+  .btn svg{width:17px;height:17px;flex:none}
+  .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:9px;
+    border:1px solid transparent;background:transparent;color:var(--muted);padding:0}
+  .icon-btn:hover{background:#fff;border-color:var(--line);color:var(--ink)}
+  .icon-btn svg{width:17px;height:17px}
+  .icon-btn.del:hover{color:var(--danger)}
+
+  /* ---------- Study items ---------- */
+  .item{display:flex;gap:10px;align-items:flex-start;border-radius:10px;padding:10px 11px;border:1px solid transparent}
+  .item .body{flex:1;min-width:0}
+  .item .title{font-size:14.5px;font-weight:600;line-height:1.35;overflow-wrap:break-word}
+  .item .meta{font-size:12.5px;margin-top:3px;opacity:.85;display:flex;flex-wrap:wrap;gap:4px 10px}
+  .item .note{font-size:13px;margin-top:4px;opacity:.85;overflow-wrap:break-word}
+  .item.done .title{text-decoration:line-through;opacity:.55}
+  .item.done{opacity:.75}
+  .item .actions{display:flex;flex-direction:row;gap:2px}
+  .d-esp{background:var(--esp-bg);color:var(--esp-tx);border-color:#f3c4b8}
+  .d-port{background:var(--port-bg);color:var(--port-tx);border-color:#c3ddf5}
+  .d-rlm{background:var(--rlm-bg);color:var(--rlm-tx);border-color:#c1e7c6}
+  .d-real{background:var(--real-bg);color:var(--real-tx);border-color:#f0dcae}
+  .d-sim{background:var(--sim-bg);color:var(--sim-tx);border-color:#f3c1da}
+  .d-out{background:var(--out-bg);color:var(--out-tx);border-color:#dedbd2}
+  .item .title{color:inherit}
+  .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;border:1px solid}
+  .dot{width:9px;height:9px;border-radius:50%;flex:none}
+
+  label.check{display:inline-flex;padding:4px;margin:-4px;cursor:pointer;flex:none}
+  label.check input{appearance:none;-webkit-appearance:none;width:26px;height:26px;border-radius:8px;
+    border:2px solid currentColor;background:#fff;margin:0;cursor:pointer;position:relative;flex:none}
+  label.check input:checked{background:var(--ok);border-color:var(--ok)}
+  label.check input:checked::after{content:"";position:absolute;left:7px;top:3px;width:7px;height:13px;
+    border:solid #fff;border-width:0 3px 3px 0;transform:rotate(42deg)}
+  .rest-ico{width:26px;height:26px;display:flex;align-items:center;justify-content:center;flex:none}
+  .rest-ico svg{width:20px;height:20px}
+
+  .mission-list{display:flex;flex-direction:column;gap:9px}
+  .mission-list .item{padding:13px 14px}
+  .mission-list .item .title{font-size:16.5px}
+  .alert{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+    background:#fdf0ec;border:1px solid #f3c4b8;color:#8c3524;border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:14.5px}
+  .empty{color:var(--muted);font-size:15px;padding:10px 2px}
+  .done-msg{background:var(--rlm-bg);border:1px solid #c1e7c6;color:var(--rlm-tx);border-radius:12px;padding:13px 15px;font-weight:600}
+
+  /* ---------- Progress ---------- */
+  .prog-grid{display:grid;gap:14px 28px}
+  @media(min-width:760px){.prog-grid{grid-template-columns:1fr 1fr}}
+  .prog .row{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;margin-bottom:6px}
+  .prog .name{font-weight:700;display:flex;align-items:center;gap:8px}
+  .prog .nums{color:var(--muted);white-space:nowrap}
+  .prog .bar{height:11px;background:var(--line2);border-radius:99px;overflow:hidden}
+  .prog .bar i{display:block;height:100%;border-radius:99px;transition:width .4s}
+
+  /* ---------- Timer ---------- */
+  .timer{text-align:center}
+  .timer .time{font-size:56px;font-weight:800;letter-spacing:.02em;line-height:1.05;font-variant-numeric:tabular-nums}
+  .timer .bar{height:9px;background:var(--line2);border-radius:99px;overflow:hidden;margin:14px 0}
+  .timer .bar i{display:block;height:100%;background:var(--navy);border-radius:99px;transition:width .5s linear}
+  .timer .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .seg{display:inline-flex;background:var(--line2);border-radius:11px;padding:3px;gap:3px}
+  .seg button{border:0;background:transparent;border-radius:8px;padding:8px 16px;font-weight:700;font-size:14.5px;color:var(--muted);min-height:40px}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+
+  /* ---------- Toolbar / tabs ---------- */
+  .toolbar{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+  .tabs{display:flex;gap:6px;background:#ece7db;border-radius:13px;padding:4px}
+  .tabs button{flex:1;border:0;background:transparent;border-radius:10px;padding:11px 8px;font-weight:700;font-size:15px;color:var(--muted);min-height:46px}
+  .tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+  .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .search{flex:1 1 200px;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:44px}
+  .search svg{width:18px;height:18px;color:var(--faint);flex:none}
+  .search input{border:0;outline:0;flex:1;font-size:15px;background:transparent;min-height:42px;min-width:0}
+  select.input,input.input,textarea.input{border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px 12px;font-size:15px;min-height:44px;color:var(--ink)}
+  .pills{display:flex;flex-wrap:wrap;gap:7px}
+  .pills button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 15px;font-weight:600;font-size:14px;color:var(--muted);min-height:40px}
+  .pills button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+
+  /* ---------- Weeks ---------- */
+  .week{margin-top:26px}
+  .week-title{font-size:16px;font-weight:800;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+  .week-title .range{color:var(--muted);font-weight:600;font-size:14px}
+  .week-title .wpct{margin-left:auto;color:var(--muted);font-size:13.5px;font-weight:600}
+  .days{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+  @media(min-width:700px) and (max-width:1079px){.days{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(min-width:1080px){.days{grid-template-columns:repeat(7,minmax(0,1fr))}}
+  .day{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+  .day.today{border:2px solid var(--gold);padding:11px}
+  .day.past{opacity:.92}
+  .day-head{display:flex;align-items:baseline;gap:8px}
+  .day-head .dow{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+  .day-head .dnum{font-size:19px;font-weight:800}
+  .day-head .dmon{font-size:13px;color:var(--muted)}
+  .today-badge{margin-left:auto;background:var(--gold);color:#3a2c00;font-size:11.5px;font-weight:800;border-radius:99px;padding:3px 9px}
+  .day .items{display:flex;flex-direction:column;gap:7px;flex:1}
+  .day .item{padding:9px 10px;flex-wrap:wrap;align-items:center;row-gap:6px}
+  .day .item .body{order:3;flex:1 1 100%}
+  .day .item .actions{margin-left:auto}
+  .day .item .title{font-size:13.5px}
+  .day .icon-btn{width:34px;height:34px}
+  .day .no-items{color:var(--faint);font-size:13.5px;padding:4px 2px}
+  .add-day{border:1.5px dashed #d8d1c0;background:transparent;border-radius:10px;color:var(--muted);
+    font-weight:600;font-size:13.5px;padding:9px;min-height:40px;width:100%}
+  .add-day:hover{color:var(--navy);border-color:var(--navy)}
+
+  /* ---------- Lista ---------- */
+  .list-group{margin-top:18px}
+  .list-group h3{font-size:15px;margin:0 0 9px;color:var(--muted)}
+  .list-items{display:flex;flex-direction:column;gap:8px}
+  .list-items .item{background:#fff}
+  .list-items .item.d-esp{background:var(--esp-bg)} .list-items .item.d-port{background:var(--port-bg)}
+  .list-items .item.d-rlm{background:var(--rlm-bg)} .list-items .item.d-real{background:var(--real-bg)}
+  .list-items .item.d-sim{background:var(--sim-bg)} .list-items .item.d-out{background:var(--out-bg)}
+
+  /* ---------- Edital ---------- */
+  .edital-grid{display:grid;gap:14px;margin-top:16px}
+  @media(min-width:900px){.edital-grid{grid-template-columns:1fr 1fr}}
+  .edital-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+  .edital-card h3{margin:0;font-size:17px;display:flex;align-items:center;gap:9px}
+  .edital-card .weight{color:var(--muted);font-size:13.5px;margin:5px 0 12px}
+  .topics{display:flex;flex-direction:column}
+  .topic{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-top:1px solid var(--line2)}
+  .topic .t{flex:1;font-size:15px;overflow-wrap:break-word;min-width:0}
+  .topic.done .t{text-decoration:line-through;color:var(--faint)}
+  .topic .icon-btn{width:34px;height:34px}
+  .add-topic{display:flex;gap:8px;margin-top:12px}
+  .add-topic input{flex:1;min-width:0}
+
+  /* ---------- Dados / footer ---------- */
+  .data-card{margin-top:30px}
+  .data-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .note-box{background:#fdf6e0;border:1px solid #f0dcae;color:#6d5205;border-radius:12px;padding:13px 15px;font-size:14.5px;margin-top:14px}
+  footer{margin-top:26px;color:var(--muted);font-size:13.5px;text-align:center;line-height:1.6}
+
+  /* ---------- Modal / toast ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(22,20,16,.55);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:0}
+  .overlay.open{display:flex}
+  @media(min-width:700px){.overlay{align-items:center;padding:20px}}
+  .modal{background:#fff;width:100%;max-width:540px;border-radius:20px 20px 0 0;padding:22px;max-height:92vh;overflow:auto;
+    padding-bottom:max(22px,env(safe-area-inset-bottom,0px))}
+  @media(min-width:700px){.modal{border-radius:20px}}
+  .modal h2{margin:0 0 16px;font-size:20px}
+  .field{margin-bottom:13px}
+  .field label{display:block;font-size:13.5px;font-weight:700;margin-bottom:5px;color:var(--muted)}
+  .field input,.field select,.field textarea{width:100%}
+  .field textarea{min-height:70px;resize:vertical}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .modal-btns{display:flex;gap:9px;margin-top:18px}
+  .modal-btns .btn{flex:1;justify-content:center;min-height:48px;font-size:15.5px}
+  .confirm-text{font-size:15.5px;color:var(--ink);margin:0 0 6px;overflow-wrap:break-word}
+  .toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--navy);color:#fff;border-radius:12px;padding:13px 18px;font-size:15px;font-weight:600;z-index:60;
+    opacity:0;pointer-events:none;transition:.25s;max-width:calc(100vw - 32px);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .hidden{display:none!important}
+
+  @media print{
+    body{background:#fff}
+    .toolbar,.data-card,.timer-card,.add-day,.icon-btn,.alert .btn,.add-topic,footer .no-print{display:none!important}
+    .wrap{max-width:none;padding:0}
+    .hero{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .day,.card,.edital-card{box-shadow:none;break-inside:avoid}
+    .days{grid-template-columns:repeat(7,minmax(0,1fr))}
+    .week{break-inside:avoid}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== Topo ===== -->
+  <header class="hero">
+    <div class="hero-top">
+      <div>
+        <p class="hero-kicker">Prefeitura de Aparecida de Goiânia/GO</p>
+        <h1>Agente Educativo</h1>
+        <p class="hero-sub">Cronograma de 06/12/2026 a 30/01/2027 · 2h por dia (1h de teoria + 1h de questões) · sábado é dia de simulado.</p>
+      </div>
+      <div class="countdown" aria-label="Contagem regressiva para a prova">
+        <div class="num" id="cd-num">–</div>
+        <div class="lbl" id="cd-lbl">dias para a prova</div>
+        <div class="date">domingo, 31/01/2027</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="stats" id="stats"></div>
+
+  <!-- ===== Missão de hoje + foco ===== -->
+  <div class="grid-main">
+    <section class="card" aria-labelledby="mission-title">
+      <h2 id="mission-title">Missão de hoje</h2>
+      <p class="sub" id="mission-sub"></p>
+      <div id="mission-alert"></div>
+      <div class="mission-list" id="mission-list"></div>
+    </section>
+
+    <section class="card timer-card" aria-labelledby="timer-title">
+      <h2 id="timer-title">Cronômetro de foco</h2>
+      <p class="sub">Estude sem olhar o celular. Quando apitar, faça uma pausa.</p>
+      <div class="timer">
+        <div class="seg" role="group" aria-label="Duração do foco">
+          <button type="button" id="t-25" class="on">25 min</button>
+          <button type="button" id="t-50">50 min</button>
+        </div>
+        <div class="time" id="timer-time">25:00</div>
+        <div class="bar"><i id="timer-bar" style="width:100%"></i></div>
+        <div class="row">
+          <button type="button" class="btn primary" id="timer-toggle">Começar</button>
+          <button type="button" class="btn" id="timer-reset">Zerar</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== Progresso por disciplina ===== -->
+  <section class="card block" aria-labelledby="prog-title" style="margin-top:14px">
+    <h2 id="prog-title">Progresso por disciplina</h2>
+    <p class="sub">Específicos e Português valem mais pontos — são a prioridade do cronograma.</p>
+    <div class="prog-grid" id="progress"></div>
+  </section>
+
+  <!-- ===== Abas e filtros ===== -->
+  <div class="toolbar">
+    <nav class="tabs" aria-label="Visões">
+      <button type="button" data-view="semanas" class="on">Semanas</button>
+      <button type="button" data-view="lista">Lista</button>
+      <button type="button" data-view="edital">Edital</button>
+    </nav>
+    <div class="tools" id="tools">
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="search" placeholder="Buscar assunto…" aria-label="Buscar assunto" />
+      </label>
+      <select class="input" id="filter-disc" aria-label="Filtrar por disciplina">
+        <option value="">Todas as disciplinas</option>
+      </select>
+      <button type="button" class="btn gold" id="btn-add">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Adicionar estudo
+      </button>
+    </div>
+    <div class="pills" id="filter-status" role="group" aria-label="Filtrar por situação">
+      <button type="button" data-f="tudo" class="on">Tudo</button>
+      <button type="button" data-f="hoje">Hoje</button>
+      <button type="button" data-f="pendentes">Pendentes</button>
+      <button type="button" data-f="atrasadas">Atrasadas</button>
+      <button type="button" data-f="concluidas">Concluídas</button>
+    </div>
+    <div class="legend" id="legend"></div>
+  </div>
+
+  <!-- ===== Visões ===== -->
+  <main>
+    <section id="view-semanas" aria-label="Cronograma por semanas"></section>
+    <section id="view-lista" class="hidden" aria-label="Cronograma em lista"></section>
+    <section id="view-edital" class="hidden" aria-label="Edital verticalizado">
+      <div class="block-head" style="margin-top:20px">
+        <div>
+          <h2>Edital verticalizado</h2>
+          <p>Marque cada tópico quando terminar de estudá-lo. Você também pode adicionar e remover tópicos.</p>
+        </div>
+      </div>
+      <div class="edital-grid" id="edital"></div>
+    </section>
+  </main>
+
+  <!-- ===== Seus dados ===== -->
+  <section class="card data-card" aria-labelledby="data-title">
+    <h2 id="data-title">Seus dados</h2>
+    <p class="sub">Imprima o cronograma, baixe um backup ou volte ao cronograma original.</p>
+    <div class="data-btns">
+      <button type="button" class="btn" id="btn-print">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Imprimir
+      </button>
+      <button type="button" class="btn" id="btn-backup">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        Baixar backup
+      </button>
+      <button type="button" class="btn" id="btn-restore">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0 4 4m-4-4L8 7"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        Restaurar backup
+      </button>
+      <button type="button" class="btn" id="btn-original">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+        Restaurar cronograma original
+      </button>
+      <input type="file" id="file-restore" accept="application/json,.json" class="hidden" aria-label="Arquivo de backup" />
+    </div>
+    <div class="note-box">
+      <strong>Atenção:</strong> seu progresso fica salvo <strong>neste navegador, neste aparelho</strong>.
+      Se trocar de celular ou limpar o navegador, ele some — por isso baixe o backup de vez em quando
+      e guarde o arquivo. Para recuperar, use “Restaurar backup”.
+    </div>
+  </section>
+
+  <footer>
+    <p>Domingo: Realidade de Goiás e Aparecida · Segunda e quarta: Específicos · Terça e quinta: Português ·<br class="no-print" />
+    Sexta: Raciocínio Lógico-Matemático · Sábado: simulado de 40 questões (25 Específicos, 10 Português, 3 RLM, 2 Realidade).</p>
+    <p>Se algum tópico for mal nos simulados, troque a sessão do dia por ele. Boa prova!</p>
+  </footer>
+</div>
+
+<!-- ===== Modal adicionar/editar ===== -->
+<div class="overlay" id="overlay-form" role="dialog" aria-modal="true" aria-labelledby="form-title">
+  <form class="modal" id="form-study">
+    <h2 id="form-title">Adicionar estudo</h2>
+    <input type="hidden" id="f-id" />
+    <div class="field">
+      <label for="f-title">Assunto</label>
+      <input class="input" id="f-title" required placeholder="Ex.: LDB — Educação Infantil" />
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="f-date">Data</label>
+        <input class="input" type="date" id="f-date" required />
+      </div>
+      <div class="field">
+        <label for="f-min">Duração (minutos)</label>
+        <input class="input" type="number" id="f-min" min="0" max="600" step="5" value="120" />
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="f-disc">Disciplina</label>
+        <select class="input" id="f-disc"></select>
+      </div>
+      <div class="field">
+        <label for="f-type">Tipo</label>
+        <select class="input" id="f-type">
+          <option value="teoria-questoes">Teoria + questões</option>
+          <option value="teoria">Só teoria</option>
+          <option value="questoes">Só questões</option>
+          <option value="revisao">Revisão</option>
+          <option value="simulado">Simulado</option>
+          <option value="descanso">Descanso</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="f-note">Anotação (opcional)</label>
+      <textarea class="input" id="f-note" placeholder="Ex.: fazer questões da banca, reler o resumo…"></textarea>
+    </div>
+    <div class="modal-btns">
+      <button type="button" class="btn" id="form-cancel">Cancelar</button>
+      <button type="submit" class="btn primary" id="form-save">Salvar</button>
+    </div>
+  </form>
+</div>
+
+<!-- ===== Modal confirmação ===== -->
+<div class="overlay" id="overlay-confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div class="modal">
+    <h2 id="confirm-title">Tem certeza?</h2>
+    <p class="confirm-text" id="confirm-text"></p>
+    <div class="modal-btns">
+      <button type="button" class="btn" id="confirm-cancel">Cancelar</button>
+      <button type="button" class="btn danger" id="confirm-ok">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   Plataforma de Estudos — Agente Educativo (Aparecida de Goiânia)
+   Arquivo único, sem dependências. Progresso salvo no navegador
+   (localStorage). Funciona abrindo o arquivo ou no GitHub Pages.
+   ============================================================ */
+
+var STORE_KEY = "plataforma-estudos-agente-educativo-v1";
+var EXAM_DATE = "2027-01-31";
+var START_DATE = "2026-12-06"; // domingo
+
+var DISC = {
+  esp:  { name: "Conhecimentos Específicos", short: "Específicos", cls: "d-esp",  color: "#e2543d", weight: "25 questões · peso 2 · ≈ 50 pontos (maior peso)" },
+  port: { name: "Língua Portuguesa",          short: "Português",   cls: "d-port", color: "#4a90d9", weight: "10 questões · peso 4 · ≈ 40 pontos" },
+  rlm:  { name: "Raciocínio Lógico-Matemático", short: "RLM",       cls: "d-rlm",  color: "#4fae5a", weight: "3 questões · peso 2 · ≈ 6 pontos" },
+  real: { name: "Realidade de Goiás e Aparecida", short: "Realidade GO", cls: "d-real", color: "#d9930d", weight: "2 questões · peso 2 · ≈ 4 pontos" },
+  sim:  { name: "Simulado",                   short: "Simulado",    cls: "d-sim",  color: "#d84f8c", weight: "40 questões: 25 Específicos, 10 Português, 3 RLM, 2 Realidade" },
+  out:  { name: "Descanso / outro",           short: "Descanso",    cls: "d-out",  color: "#8b8b8b", weight: "" }
+};
+var TYPE_LABEL = {
+  "teoria-questoes": "Teoria + questões",
+  "teoria": "Só teoria",
+  "questoes": "Só questões",
+  "revisao": "Revisão",
+  "simulado": "Simulado",
+  "descanso": "Descanso"
+};
+var DOW = ["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
+var DOW_SHORT = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+var MONTHS = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+var MONTHS_FULL = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+
+/* Cronograma original: 8 semanas, domingo a sábado.
+   Disciplina pelo dia: dom=Realidade, seg/qua=Específicos,
+   ter/qui=Português, sex=RLM, sáb=Simulado. */
+var WEEK_DISC = ["real","esp","port","esp","port","rlm","sim"];
+var WEEKS = [
+  ["Simulado diagnóstico (1h) + formação histórico-territorial de Goiás e Aparecida",
+   "Ética no serviço público e princípios da Administração (sigilo escolar)",
+   "Gêneros textuais",
+   "LDB: Título II (Princípios e Fins) e Título III (Direito à Educação)",
+   "Compreensão e interpretação de textos",
+   "Raciocínio lógico, dedução e diagramas lógicos",
+   "Simulado 1"],
+  ["Política, economia e sociedade em Goiás; modernização da agricultura e urbanização",
+   "LDB: Título V, Cap. II, Seção II (Educação Infantil)",
+   "Variação linguística",
+   "ECA aplicado ao contexto escolar",
+   "Produção de sentidos: polissemia, ironia, inferência, pressuposto",
+   "Lógica proposicional, tabelas-verdade, negação",
+   "Simulado 2"],
+  ["Aspectos físicos do território goiano; natureza, cultura e turismo",
+   "Fases do desenvolvimento infantil (físico, cognitivo, psicossocial)",
+   "Coesão e coerência",
+   "Rotinas na educação infantil: acolhimento, alimentação, higiene, repouso, lúdico; autonomia e socialização",
+   "Sequências textuais e tipos de argumento",
+   "Sequências, padrões e PA simples",
+   "Simulado 3"],
+  ["Arte, cultura e patrimônio do Centro-Oeste; conflitos sociais, pobreza, fome e direitos humanos",
+   "Primeiros socorros: engasgo, quedas, cortes, sangramentos, convulsões",
+   "Classificação gramatical",
+   "Prevenção de acidentes e organização segura dos espaços",
+   "Gramática normativa e formação de palavras",
+   "Proporcionalidade e regra de três",
+   "Simulado 4"],
+  ["Emergências de saúde, surtos e epidemias; meio ambiente e mudanças climáticas",
+   "Estatuto da Pessoa com Deficiência: Livro I, Título II, Cap. IV (Educação)",
+   "Fenômenos gramaticais básicos",
+   "Inclusão de alunos com deficiência, TEA e TDAH",
+   "Coordenação e subordinação (orações e termos)",
+   "Porcentagem: aumentos, descontos, variações",
+   "Simulado 5"],
+  ["Revisão geral de Realidade (história, geografia, cultura) com questões",
+   "Lei Orgânica de Aparecida: servidores públicos (Título VIII)",
+   "Concordância e regência verbal e nominal",
+   "Lei Orgânica de Aparecida: Educação (Título VII, Cap. I, Seção III)",
+   "Pontuação e acentuação",
+   "Juros simples: capital, taxa, tempo, montante",
+   "Simulado 6"],
+  ["Revisão dos temas atuais (saúde, meio ambiente, direitos humanos) + questões",
+   "Revisão: Ética + LDB + ECA (questões)",
+   "Ortografia oficial + revisão de gramática",
+   "Revisão: desenvolvimento infantil + primeiros socorros (questões)",
+   "Interpretação: textos longos + questões da banca",
+   "Análise de dados: tabelas, gráficos, média",
+   "Simulado 7 (último completo)"],
+  ["Só os erros dos simulados (1h) + descanso",
+   "Revisão: Estatuto PcD + Lei Orgânica (questões)",
+   "Revisão de Português: caderno de erros",
+   "Específicos: só os erros dos simulados",
+   "Português: leitura leve e questões rápidas",
+   "Revisão leve de RLM",
+   "Descanso — amanhã é a prova!"]
+];
+
+var EDITAL_SEED = {
+  port: [
+    "Características e funcionalidades de gêneros textuais variados",
+    "Compreensão e interpretação de textos",
+    "Variação linguística: estilística, sociocultural, geográfica, histórica",
+    "Produção de sentidos: polissemia, ironia, comparação, ambiguidade, citação, inferência, pressuposto",
+    "Mecanismos de coesão e coerência",
+    "Sequências textuais: descritiva, narrativa, argumentativa, injuntiva e expositiva",
+    "Tipos de argumento",
+    "Classificação gramatical",
+    "Gramática normativa",
+    "Processo de formação de palavras",
+    "Fenômenos gramaticais básicos",
+    "Coordenação e subordinação entre orações e entre termos da oração",
+    "Concordância e regência verbal e nominal",
+    "Pontuação e acentuação",
+    "Ortografia oficial"
+  ],
+  rlm: [
+    "Raciocínio lógico, dedução, estruturas lógicas, argumentação, proposições verdadeiras e falsas e diagramas lógicos",
+    "Sequências e padrões: sequências lógicas e numéricas, progressões aritméticas simples",
+    "Proporcionalidade: grandezas diretamente e inversamente proporcionais",
+    "Regra de três simples e composta",
+    "Porcentagem: aumentos, descontos e variações percentuais",
+    "Matemática financeira básica: juros simples (capital, taxa, tempo e montante)",
+    "Análise de dados: tabelas, gráficos (barras, colunas e setores) e média aritmética simples",
+    "Lógica proposicional: proposições, conectivos, tabelas-verdade, equivalências e negação"
+  ],
+  real: [
+    "Conflitos sociais, pobreza, fome e direitos humanos",
+    "Emergências de saúde, surtos e epidemias",
+    "Meio ambiente, desastres ambientais, mudanças climáticas e políticas ambientais",
+    "Arte, cultura e patrimônio na região Centro-Oeste",
+    "Formação histórico-territorial de Goiás e Aparecida de Goiânia",
+    "Política, economia e sociedade em Goiás: da Colônia à República",
+    "Modernização da agricultura e urbanização do território de Goiás",
+    "Aspectos físicos do território goiano: vegetação, hidrografia, clima e relevo",
+    "Natureza, cultura e turismo em Goiás",
+    "Aspectos histórico-geográficos de Aparecida de Goiânia"
+  ],
+  esp: [
+    "Ética no serviço público, sigilo das informações escolares e princípios da Administração Pública na gestão escolar",
+    "LDB (Lei 9.394/1996): Título II, Título III e Título V, Cap. II, Seção II (Educação Infantil); ECA (Lei 8.069/1990) no contexto escolar",
+    "Desenvolvimento infantil (físico, cognitivo e psicossocial) e rotinas na educação infantil e anos iniciais: acolhimento, alimentação, higiene, repouso e lúdico; autonomia e socialização",
+    "Primeiros socorros (engasgos, quedas, cortes, sangramentos e convulsões); prevenção de acidentes e organização segura dos espaços",
+    "Estatuto da Pessoa com Deficiência (Lei 13.146/2015), Livro I, Título II, Cap. IV; inclusão de alunos com deficiência, TEA e TDAH",
+    "Lei Orgânica de Aparecida de Goiânia: Título VIII (servidores públicos) e Título VII, Cap. I, Seção III (educação)"
+  ]
+};
+
+/* ---------- Datas (sem fuso: trabalha com yyyy-mm-dd) ---------- */
+function parseISO(s){ var p=s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+function toISO(d){
+  var m=d.getMonth()+1, day=d.getDate();
+  return d.getFullYear()+"-"+(m<10?"0":"")+m+"-"+(day<10?"0":"")+day;
+}
+function addDays(iso,n){ var d=parseISO(iso); d.setDate(d.getDate()+n); return toISO(d); }
+function todayISO(){ return toISO(new Date()); }
+function fmtShort(iso){ var d=parseISO(iso); return d.getDate()+"/"+(d.getMonth()+1<10?"0":"")+(d.getMonth()+1); }
+function fmtLong(iso){ var d=parseISO(iso); return DOW[d.getDay()]+", "+d.getDate()+" de "+MONTHS_FULL[d.getMonth()]; }
+function daysBetween(a,b){ return Math.round((parseISO(b)-parseISO(a))/86400000); }
+function uid(){ return "i"+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function fmtDur(min){
+  min=+min||0; if(!min) return "";
+  if(min<60) return min+" min";
+  var h=Math.floor(min/60), m=min%60;
+  return m ? h+"h"+(m<10?"0":"")+m : h+"h";
+}
+
+/* ---------- Estado ---------- */
+function seedItems(){
+  var items=[], n=0;
+  WEEKS.forEach(function(week,wi){
+    week.forEach(function(title,di){
+      var date=addDays(START_DATE, wi*7+di);
+      var disc=WEEK_DISC[di], type="teoria-questoes", min=120, note="";
+      if(disc==="sim"){ type="simulado"; min=180; note="40 questões cronometrado + correção e caderno de erros."; }
+      if(wi===0 && di===0){ type="teoria-questoes"; note="Diagnóstico primeiro, depois a Realidade."; }
+      if(wi===7 && di===0){ min=60; type="revisao"; }
+      if(wi===7 && di===6){ disc="out"; type="descanso"; min=0; note="Prova no domingo, 31/01/2027. Durma bem!"; }
+      if(/^Revisão/.test(title) && type==="teoria-questoes") type="revisao";
+      items.push({ id:"seed-"+(++n), date:date, disc:disc, title:title, type:type, min:min, note:note, done:false });
+    });
+  });
+  return items;
+}
+function seedEdital(){
+  var topics=[];
+  Object.keys(EDITAL_SEED).forEach(function(disc){
+    EDITAL_SEED[disc].forEach(function(t,i){
+      topics.push({ id:"ed-"+disc+"-"+(i+1), disc:disc, title:t, done:false });
+    });
+  });
+  return topics;
+}
+function freshState(){ return { items:seedItems(), topics:seedEdital() }; }
+
+var state;
+try{
+  var raw=localStorage.getItem(STORE_KEY);
+  state = raw ? JSON.parse(raw) : freshState();
+  if(!state || !Array.isArray(state.items) || !Array.isArray(state.topics)) state=freshState();
+}catch(e){ state=freshState(); }
+
+function save(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }catch(e){}
+}
+
+/* ---------- Filtros / visão ---------- */
+var view="semanas", filterStatus="tudo";
+function matches(item){
+  var q=document.getElementById("search").value.trim().toLowerCase();
+  var disc=document.getElementById("filter-disc").value;
+  if(disc && item.disc!==disc) return false;
+  if(q && (item.title+" "+(item.note||"")).toLowerCase().indexOf(q)===-1) return false;
+  var t=todayISO();
+  if(filterStatus==="hoje" && item.date!==t) return false;
+  if(filterStatus==="pendentes" && item.done) return false;
+  if(filterStatus==="concluidas" && !item.done) return false;
+  if(filterStatus==="atrasadas" && !(item.date<t && !item.done && item.type!=="descanso")) return false;
+  return true;
+}
+function isFiltering(){
+  return filterStatus!=="tudo" || !!document.getElementById("search").value.trim() ||
+         !!document.getElementById("filter-disc").value;
+}
+
+/* ---------- Ícones ---------- */
+var ICO={
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2m1 0-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>',
+  review:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>',
+  moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>'
+};
+
+/* ---------- Item ---------- */
+function itemHTML(item, showDate){
+  var d=DISC[item.disc]||DISC.out;
+  var check = item.type==="descanso"
+    ? '<span class="rest-ico" aria-hidden="true">'+ICO.moon+'</span>'
+    : '<label class="check"><input type="checkbox" data-act="toggle" data-id="'+item.id+'" '+(item.done?"checked":"")+
+      ' aria-label="Marcar como feito: '+esc(item.title)+'" /></label>';
+  var meta=[];
+  meta.push(esc(d.short));
+  meta.push(esc(TYPE_LABEL[item.type]||item.type));
+  if(item.min) meta.push(fmtDur(item.min));
+  if(showDate) meta.push(fmtShort(item.date));
+  return '<article class="item '+d.cls+(item.done?" done":"")+'">'+
+    check+
+    '<div class="body"><div class="title">'+esc(item.title)+'</div>'+
+    '<div class="meta"><span>'+meta.join(" · ")+'</span></div>'+
+    (item.note?'<div class="note">'+esc(item.note)+'</div>':"")+
+    '</div>'+
+    '<div class="actions">'+
+      (item.type!=="descanso"
+        ? '<button type="button" class="icon-btn" data-act="review" data-id="'+item.id+'" title="Agendar revisão em 7 dias" aria-label="Agendar revisão de '+esc(item.title)+' em 7 dias">'+ICO.review+'</button>'
+        : "")+
+      '<button type="button" class="icon-btn" data-act="edit" data-id="'+item.id+'" title="Editar" aria-label="Editar '+esc(item.title)+'">'+ICO.edit+'</button>'+
+      '<button type="button" class="icon-btn del" data-act="del" data-id="'+item.id+'" title="Remover" aria-label="Remover '+esc(item.title)+'">'+ICO.trash+'</button>'+
+    '</div></article>';
+}
+function sortedItems(){
+  return state.items.slice().sort(function(a,b){
+    return a.date<b.date?-1:a.date>b.date?1:(a.id<b.id?-1:1);
+  });
+}
+function countable(){ return state.items.filter(function(i){ return i.type!=="descanso"; }); }
+
+/* ---------- Render: topo / missão / progresso ---------- */
+function renderTop(){
+  var t=todayISO();
+  var left=daysBetween(t, EXAM_DATE);
+  document.getElementById("cd-num").textContent = left>0?left:(left===0?"Hoje!":"—");
+  document.getElementById("cd-lbl").textContent =
+    left>1?"dias para a prova":left===1?"dia para a prova":left===0?"é o dia da prova!":"prova realizada";
+
+  var all=countable(), done=all.filter(function(i){return i.done;}).length;
+  var pct=all.length?Math.round(done/all.length*100):0;
+  var todayItems=all.filter(function(i){return i.date===t;});
+  var todayDone=todayItems.filter(function(i){return i.done;}).length;
+  var late=all.filter(function(i){return i.date<t && !i.done;}).length;
+
+  document.getElementById("stats").innerHTML=
+    '<div class="stat"><div class="v">'+pct+'%</div><div class="l">do cronograma concluído ('+done+' de '+all.length+')</div>'+
+      '<div class="bar"><i style="width:'+pct+'%"></i></div></div>'+
+    '<div class="stat"><div class="v">'+todayDone+'/'+todayItems.length+'</div><div class="l">estudos de hoje feitos</div></div>'+
+    '<div class="stat'+(late?' warn':'')+'"><div class="v">'+late+'</div><div class="l">'+(late===1?"estudo atrasado":"estudos atrasados")+'</div></div>'+
+    '<div class="stat"><div class="v">'+(all.length-done)+'</div><div class="l">estudos restantes até a prova</div></div>';
+}
+function renderMission(){
+  var t=todayISO();
+  var todayItems=sortedItems().filter(function(i){return i.date===t;});
+  var studyToday=todayItems.filter(function(i){return i.type!=="descanso";});
+  var late=countable().filter(function(i){return i.date<t && !i.done;}).length;
+  var sub=document.getElementById("mission-sub");
+  var list=document.getElementById("mission-list");
+  var alertBox=document.getElementById("mission-alert");
+
+  alertBox.innerHTML = late
+    ? '<div class="alert"><span>Você tem <strong>'+late+(late===1?" estudo atrasado":" estudos atrasados")+
+      '</strong>. Sem culpa: pegue o mais importante e siga.</span>'+
+      '<button type="button" class="btn" id="btn-late">Ver atrasados</button></div>'
+    : "";
+  var bl=document.getElementById("btn-late");
+  if(bl) bl.addEventListener("click",function(){ setFilter("atrasadas"); setView("lista"); });
+
+  if(todayItems.length){
+    sub.textContent=fmtLong(t)+(studyToday.length?" · "+fmtDur(studyToday.reduce(function(s,i){return s+(+i.min||0);},0))+" de estudo":"");
+    var allDone=studyToday.length && studyToday.every(function(i){return i.done;});
+    list.innerHTML=todayItems.map(function(i){return itemHTML(i,false);}).join("")+
+      (allDone?'<div class="done-msg">Missão de hoje cumprida. Descanse — amanhã tem mais.</div>':"");
+    return;
+  }
+  var next=sortedItems().filter(function(i){return i.date>t && !i.done;})[0] ||
+           sortedItems().filter(function(i){return i.date>t;})[0];
+  if(next){
+    sub.textContent="Nada programado para hoje ("+fmtShort(t)+"). Seu próximo estudo é "+fmtLong(next.date)+":";
+    list.innerHTML=itemHTML(next,true);
+  }else{
+    sub.textContent=fmtLong(t);
+    list.innerHTML='<div class="done-msg">Cronograma concluído. Boa prova!</div>';
+  }
+}
+function renderProgress(){
+  var html=["esp","port","rlm","real","sim"].map(function(key){
+    var items=state.items.filter(function(i){return i.disc===key && i.type!=="descanso";});
+    var done=items.filter(function(i){return i.done;}).length;
+    var pct=items.length?Math.round(done/items.length*100):0;
+    return '<div class="prog"><div class="row"><span class="name">'+
+      '<span class="dot" style="background:'+DISC[key].color+'"></span>'+esc(DISC[key].name)+'</span>'+
+      '<span class="nums">'+done+'/'+items.length+' · '+pct+'%</span></div>'+
+      '<div class="bar"><i style="width:'+pct+'%;background:'+DISC[key].color+'"></i></div></div>';
+  }).join("");
+  document.getElementById("progress").innerHTML=html;
+}
+
+/* ---------- Render: semanas ---------- */
+function renderWeeks(){
+  var t=todayISO(), filtering=isFiltering();
+  var byDate={};
+  sortedItems().forEach(function(i){ (byDate[i.date]=byDate[i.date]||[]).push(i); });
+
+  // Semanas do cronograma + semanas extras se houver estudos fora do período
+  var weekStarts=[];
+  for(var w=0;w<8;w++) weekStarts.push(addDays(START_DATE,w*7));
+  Object.keys(byDate).forEach(function(date){
+    var dow=parseISO(date).getDay();
+    var sunday=addDays(date,-dow);
+    if(weekStarts.indexOf(sunday)===-1) weekStarts.push(sunday);
+  });
+  weekStarts.sort();
+
+  var html=weekStarts.map(function(start,wi){
+    var end=addDays(start,6);
+    var weekItems=[];
+    for(var d=0;d<7;d++) weekItems=weekItems.concat(byDate[addDays(start,d)]||[]);
+    var countableWeek=weekItems.filter(function(i){return i.type!=="descanso";});
+    var doneWeek=countableWeek.filter(function(i){return i.done;}).length;
+    var label = wi<8 && start===addDays(START_DATE,wi*7) ? "Semana "+(wi+1) : "Semana de "+fmtShort(start);
+
+    var days="";
+    for(var di=0;di<7;di++){
+      var date=addDays(start,di), dobj=parseISO(date);
+      var items=(byDate[date]||[]).filter(matches);
+      if(filtering && !items.length) continue;
+      days+='<div class="day'+(date===t?" today":"")+(date<t?" past":"")+'" data-date="'+date+'"'+(date===t?' id="today-card"':"")+'>'+
+        '<div class="day-head"><span class="dow">'+DOW_SHORT[di]+'</span>'+
+        '<span class="dnum">'+dobj.getDate()+'</span><span class="dmon">'+MONTHS[dobj.getMonth()]+'</span>'+
+        (date===t?'<span class="today-badge">HOJE</span>':"")+'</div>'+
+        '<div class="items">'+
+          (items.length?items.map(function(i){return itemHTML(i,false);}).join("")
+                       :'<div class="no-items">Sem estudos</div>')+
+        '</div>'+
+        '<button type="button" class="add-day" data-act="add-day" data-date="'+date+'">+ adicionar</button>'+
+      '</div>';
+    }
+    if(filtering && !days) return "";
+    return '<section class="week"><h3 class="week-title">'+label+
+      ' <span class="range">'+fmtShort(start)+' a '+fmtShort(end)+'</span>'+
+      (countableWeek.length?'<span class="wpct">'+doneWeek+'/'+countableWeek.length+' feitos</span>':"")+
+      '</h3><div class="days">'+days+'</div></section>';
+  }).join("");
+
+  document.getElementById("view-semanas").innerHTML =
+    html || '<div class="card" style="margin-top:18px"><p class="empty">Nenhum estudo encontrado com esses filtros.</p></div>';
+}
+
+/* ---------- Render: lista ---------- */
+function renderList(){
+  var items=sortedItems().filter(matches);
+  if(!items.length){
+    document.getElementById("view-lista").innerHTML=
+      '<div class="card" style="margin-top:18px"><p class="empty">Nenhum estudo encontrado com esses filtros.</p></div>';
+    return;
+  }
+  var groups={}, order=[];
+  items.forEach(function(i){
+    if(!groups[i.date]){ groups[i.date]=[]; order.push(i.date); }
+    groups[i.date].push(i);
+  });
+  var t=todayISO();
+  document.getElementById("view-lista").innerHTML=order.map(function(date){
+    return '<div class="list-group"><h3>'+fmtLong(date)+(date===t?" · hoje":"")+(date<t?" · já passou":"")+'</h3>'+
+      '<div class="list-items">'+groups[date].map(function(i){return itemHTML(i,false);}).join("")+'</div></div>';
+  }).join("");
+}
+
+/* ---------- Render: edital ---------- */
+function renderEdital(){
+  var order=["esp","port","real","rlm"];
+  document.getElementById("edital").innerHTML=order.map(function(key){
+    var topics=state.topics.filter(function(x){return x.disc===key;});
+    var done=topics.filter(function(x){return x.done;}).length;
+    var pct=topics.length?Math.round(done/topics.length*100):0;
+    return '<section class="edital-card">'+
+      '<h3><span class="dot" style="background:'+DISC[key].color+'"></span>'+esc(DISC[key].name)+'</h3>'+
+      '<p class="weight">'+esc(DISC[key].weight)+' · '+done+'/'+topics.length+' tópicos ('+pct+'%)</p>'+
+      '<div class="prog"><div class="bar"><i style="width:'+pct+'%;background:'+DISC[key].color+'"></i></div></div>'+
+      '<div class="topics" style="margin-top:8px">'+
+      topics.map(function(topic){
+        return '<div class="topic'+(topic.done?" done":"")+'">'+
+          '<label class="check" style="color:'+DISC[key].color+'"><input type="checkbox" data-act="topic-toggle" data-id="'+topic.id+'" '+
+            (topic.done?"checked":"")+' aria-label="Marcar tópico: '+esc(topic.title)+'" /></label>'+
+          '<span class="t">'+esc(topic.title)+'</span>'+
+          '<button type="button" class="icon-btn del" data-act="topic-del" data-id="'+topic.id+'" title="Remover tópico" aria-label="Remover tópico '+esc(topic.title)+'">'+ICO.trash+'</button>'+
+        '</div>';
+      }).join("")+
+      '</div>'+
+      '<form class="add-topic" data-disc="'+key+'">'+
+        '<input class="input" name="title" placeholder="Novo tópico…" aria-label="Novo tópico de '+esc(DISC[key].name)+'" />'+
+        '<button type="submit" class="btn">Adicionar</button>'+
+      '</form></section>';
+  }).join("");
+}
+
+function renderAll(){
+  renderTop(); renderMission(); renderProgress();
+  renderWeeks(); renderList(); renderEdital();
+}
+
+/* ---------- Toast ---------- */
+var toastTimer=null;
+function toast(msg){
+  var el=document.getElementById("toast");
+  el.textContent=msg; el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ el.classList.remove("show"); }, 3200);
+}
+
+/* ---------- Confirmação ---------- */
+var confirmCb=null;
+function askConfirm(title,text,okLabel,cb){
+  document.getElementById("confirm-title").textContent=title;
+  document.getElementById("confirm-text").textContent=text;
+  document.getElementById("confirm-ok").textContent=okLabel;
+  confirmCb=cb;
+  document.getElementById("overlay-confirm").classList.add("open");
+}
+document.getElementById("confirm-cancel").addEventListener("click",function(){
+  document.getElementById("overlay-confirm").classList.remove("open"); confirmCb=null;
+});
+document.getElementById("confirm-ok").addEventListener("click",function(){
+  document.getElementById("overlay-confirm").classList.remove("open");
+  if(confirmCb) confirmCb();
+  confirmCb=null;
+});
+
+/* ---------- Formulário adicionar/editar ---------- */
+function openForm(item, presetDate){
+  document.getElementById("form-title").textContent=item?"Editar estudo":"Adicionar estudo";
+  document.getElementById("f-id").value=item?item.id:"";
+  document.getElementById("f-title").value=item?item.title:"";
+  document.getElementById("f-date").value=item?item.date:(presetDate||todayISO());
+  document.getElementById("f-min").value=item?item.min:120;
+  document.getElementById("f-disc").value=item?item.disc:"esp";
+  document.getElementById("f-type").value=item?item.type:"teoria-questoes";
+  document.getElementById("f-note").value=item?(item.note||""):"";
+  document.getElementById("overlay-form").classList.add("open");
+  setTimeout(function(){ document.getElementById("f-title").focus(); },60);
+}
+function closeForm(){ document.getElementById("overlay-form").classList.remove("open"); }
+document.getElementById("form-cancel").addEventListener("click",closeForm);
+document.getElementById("overlay-form").addEventListener("click",function(e){ if(e.target===this) closeForm(); });
+document.getElementById("overlay-confirm").addEventListener("click",function(e){
+  if(e.target===this){ this.classList.remove("open"); confirmCb=null; }
+});
+document.getElementById("form-study").addEventListener("submit",function(e){
+  e.preventDefault();
+  var id=document.getElementById("f-id").value;
+  var data={
+    title:document.getElementById("f-title").value.trim(),
+    date:document.getElementById("f-date").value,
+    min:Math.max(0,parseInt(document.getElementById("f-min").value,10)||0),
+    disc:document.getElementById("f-disc").value,
+    type:document.getElementById("f-type").value,
+    note:document.getElementById("f-note").value.trim()
+  };
+  if(!data.title||!data.date) return;
+  if(id){
+    var item=state.items.filter(function(i){return i.id===id;})[0];
+    if(item) Object.assign(item,data);
+    toast("Estudo atualizado.");
+  }else{
+    data.id=uid(); data.done=false;
+    state.items.push(data);
+    toast("Estudo adicionado para "+fmtShort(data.date)+".");
+  }
+  save(); closeForm(); renderAll();
+});
+
+/* ---------- Ações nos itens (delegação) ---------- */
+document.addEventListener("click",function(e){
+  var btn=e.target.closest("[data-act]");
+  if(!btn || btn.tagName==="INPUT") return;
+  var act=btn.getAttribute("data-act"), id=btn.getAttribute("data-id");
+
+  if(act==="add-day"){ openForm(null, btn.getAttribute("data-date")); return; }
+
+  if(act==="edit"){
+    var item=state.items.filter(function(i){return i.id===id;})[0];
+    if(item) openForm(item);
+    return;
+  }
+  if(act==="del"){
+    var it=state.items.filter(function(i){return i.id===id;})[0];
+    if(!it) return;
+    askConfirm("Remover estudo?","“"+it.title+"” ("+fmtShort(it.date)+") será removido do cronograma.","Remover",function(){
+      state.items=state.items.filter(function(i){return i.id!==id;});
+      save(); renderAll(); toast("Estudo removido.");
+    });
+    return;
+  }
+  if(act==="review"){
+    var src=state.items.filter(function(i){return i.id===id;})[0];
+    if(!src) return;
+    var date=addDays(src.date,7);
+    var title=/^Revisão:/.test(src.title)?src.title:"Revisão: "+src.title;
+    var exists=state.items.some(function(i){return i.date===date && i.title===title;});
+    if(exists){ toast("Essa revisão já está agendada para "+fmtShort(date)+"."); return; }
+    state.items.push({
+      id:uid(), date:date, disc:src.disc, title:title, type:"revisao",
+      min:60, note:"Revisão do estudo de "+fmtShort(src.date)+".", done:false
+    });
+    save(); renderAll();
+    toast("Revisão agendada para "+fmtLong(date)+".");
+    return;
+  }
+  if(act==="topic-del"){
+    var topic=state.topics.filter(function(x){return x.id===id;})[0];
+    if(!topic) return;
+    askConfirm("Remover tópico?","“"+topic.title+"” sairá do edital.","Remover",function(){
+      state.topics=state.topics.filter(function(x){return x.id!==id;});
+      save(); renderAll(); toast("Tópico removido.");
+    });
+  }
+});
+document.addEventListener("change",function(e){
+  var el=e.target.closest("[data-act]");
+  if(!el) return;
+  var act=el.getAttribute("data-act"), id=el.getAttribute("data-id");
+  if(act==="toggle"){
+    var item=state.items.filter(function(i){return i.id===id;})[0];
+    if(item){ item.done=el.checked; save(); renderAll();
+      if(el.checked) toast("Feito! Mais um passo rumo à aprovação."); }
+  }
+  if(act==="topic-toggle"){
+    var topic=state.topics.filter(function(x){return x.id===id;})[0];
+    if(topic){ topic.done=el.checked; save(); renderAll(); }
+  }
+});
+document.addEventListener("submit",function(e){
+  var form=e.target.closest(".add-topic");
+  if(!form) return;
+  e.preventDefault();
+  var title=form.querySelector("input[name=title]").value.trim();
+  if(!title) return;
+  state.topics.push({ id:uid(), disc:form.getAttribute("data-disc"), title:title, done:false });
+  save(); renderAll(); toast("Tópico adicionado ao edital.");
+});
+
+/* ---------- Visões e filtros ---------- */
+function setView(v){
+  view=v;
+  document.querySelectorAll(".tabs button").forEach(function(b){
+    b.classList.toggle("on", b.getAttribute("data-view")===v);
+  });
+  document.getElementById("view-semanas").classList.toggle("hidden", v!=="semanas");
+  document.getElementById("view-lista").classList.toggle("hidden", v!=="lista");
+  document.getElementById("view-edital").classList.toggle("hidden", v!=="edital");
+  var showTools = v!=="edital";
+  document.getElementById("tools").classList.toggle("hidden", !showTools);
+  document.getElementById("filter-status").classList.toggle("hidden", !showTools);
+  document.getElementById("legend").classList.toggle("hidden", !showTools);
+}
+document.querySelectorAll(".tabs button").forEach(function(b){
+  b.addEventListener("click",function(){ setView(b.getAttribute("data-view")); });
+});
+function setFilter(f){
+  filterStatus=f;
+  document.querySelectorAll("#filter-status button").forEach(function(b){
+    b.classList.toggle("on", b.getAttribute("data-f")===f);
+  });
+  renderWeeks(); renderList();
+}
+document.querySelectorAll("#filter-status button").forEach(function(b){
+  b.addEventListener("click",function(){ setFilter(b.getAttribute("data-f")); });
+});
+document.getElementById("search").addEventListener("input",function(){ renderWeeks(); renderList(); });
+document.getElementById("filter-disc").addEventListener("change",function(){ renderWeeks(); renderList(); });
+document.getElementById("btn-add").addEventListener("click",function(){ openForm(null); });
+
+/* ---------- Cronômetro de foco ---------- */
+var timerTotal=25*60, timerLeft=timerTotal, timerInt=null, audioCtx=null;
+function drawTimer(){
+  var m=Math.floor(timerLeft/60), s=timerLeft%60;
+  document.getElementById("timer-time").textContent=(m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+  document.getElementById("timer-bar").style.width=(timerTotal?timerLeft/timerTotal*100:0)+"%";
+  document.getElementById("timer-toggle").textContent=timerInt?"Pausar":(timerLeft<timerTotal&&timerLeft>0?"Continuar":"Começar");
+}
+function setTimer(min){
+  stopTimer(); timerTotal=min*60; timerLeft=timerTotal;
+  document.getElementById("t-25").classList.toggle("on",min===25);
+  document.getElementById("t-50").classList.toggle("on",min===50);
+  drawTimer();
+}
+function stopTimer(){ if(timerInt){ clearInterval(timerInt); timerInt=null; } }
+function beep(){
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    [0,0.35,0.7].forEach(function(off){
+      var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.frequency.value=880; o.connect(g); g.connect(audioCtx.destination);
+      g.gain.setValueAtTime(0.0001,audioCtx.currentTime+off);
+      g.gain.exponentialRampToValueAtTime(0.25,audioCtx.currentTime+off+0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+off+0.3);
+      o.start(audioCtx.currentTime+off); o.stop(audioCtx.currentTime+off+0.32);
+    });
+  }catch(e){}
+}
+document.getElementById("t-25").addEventListener("click",function(){ setTimer(25); });
+document.getElementById("t-50").addEventListener("click",function(){ setTimer(50); });
+document.getElementById("timer-reset").addEventListener("click",function(){
+  stopTimer(); timerLeft=timerTotal; drawTimer();
+});
+document.getElementById("timer-toggle").addEventListener("click",function(){
+  if(timerInt){ stopTimer(); drawTimer(); return; }
+  if(timerLeft<=0) timerLeft=timerTotal;
+  // desbloqueia o áudio no toque (necessário no iPhone)
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+  }catch(e){}
+  timerInt=setInterval(function(){
+    timerLeft--;
+    if(timerLeft<=0){
+      timerLeft=0; stopTimer(); beep();
+      toast("Tempo de foco concluído. Faça uma pausa!");
+    }
+    drawTimer();
+  },1000);
+  drawTimer();
+});
+
+/* ---------- Imprimir / backup / restaurar ---------- */
+document.getElementById("btn-print").addEventListener("click",function(){ window.print(); });
+document.getElementById("btn-backup").addEventListener("click",function(){
+  var payload={
+    app:"plataforma-de-estudos-agente-educativo", version:1,
+    exportedAt:new Date().toISOString(), items:state.items, topics:state.topics
+  };
+  var blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="backup-estudos-"+todayISO()+".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
+  toast("Backup baixado. Guarde esse arquivo!");
+});
+document.getElementById("btn-restore").addEventListener("click",function(){
+  document.getElementById("file-restore").click();
+});
+document.getElementById("file-restore").addEventListener("change",function(e){
+  var file=e.target.files[0];
+  e.target.value="";
+  if(!file) return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var data=JSON.parse(reader.result);
+      if(!data || !Array.isArray(data.items) || !Array.isArray(data.topics)) throw new Error("formato");
+      askConfirm("Restaurar backup?",
+        "Isso substitui o cronograma e o progresso atuais pelos do arquivo “"+file.name+"”.",
+        "Restaurar",function(){
+          state={ items:data.items, topics:data.topics };
+          save(); renderAll(); toast("Backup restaurado.");
+        });
+    }catch(err){
+      toast("Esse arquivo não é um backup válido.");
+    }
+  };
+  reader.readAsText(file);
+});
+document.getElementById("btn-original").addEventListener("click",function(){
+  askConfirm("Restaurar cronograma original?",
+    "Todas as suas marcações, estudos adicionados e edições serão apagados e o cronograma volta ao original. Baixe um backup antes, se quiser guardar.",
+    "Restaurar original",function(){
+      state=freshState(); save(); renderAll();
+      toast("Cronograma original restaurado.");
+    });
+});
+
+/* ---------- Início ---------- */
+(function init(){
+  var discOptions=Object.keys(DISC).map(function(k){
+    return '<option value="'+k+'">'+esc(DISC[k].name)+'</option>';
+  }).join("");
+  document.getElementById("f-disc").innerHTML=discOptions;
+  document.getElementById("filter-disc").innerHTML=
+    '<option value="">Todas as disciplinas</option>'+discOptions;
+  document.getElementById("legend").innerHTML=["esp","port","rlm","real","sim","out"].map(function(k){
+    return '<span><span class="dot" style="background:'+DISC[k].color+'"></span>'+esc(DISC[k].name)+'</span>';
+  }).join("");
+  save();
+  renderAll();
+  drawTimer();
+  // Ao abrir, rola até o dia de hoje na visão de semanas
+  var todayCard=document.getElementById("today-card");
+  if(todayCard){
+    setTimeout(function(){ todayCard.scrollIntoView({block:"center",behavior:"instant"}); },60);
+  }
+})();
+</script>
+</body>
+</html>
