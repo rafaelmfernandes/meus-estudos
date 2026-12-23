@@ -390,24 +390,37 @@
   .list-items{display:flex;flex-direction:column;gap:9px}
 
   /* ---------- Edital ---------- */
-  .edital-grid{display:grid;gap:14px;margin-top:16px}
-  @media(min-width:900px){.edital-grid{grid-template-columns:1fr 1fr}}
-  .edital-card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:19px}
-  .edital-card h3{margin:0;font-size:17px;display:flex;align-items:center;gap:10px}
+  .edital-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
+  @media(min-width:900px){.edital-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .ed-summary{grid-column:1/-1;background:var(--grad-brand);color:#fff;border-radius:20px;padding:18px;box-shadow:var(--shadow-lg)}
+  .ed-total{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .ed-total strong{font-size:32px;font-weight:850;font-variant-numeric:tabular-nums}
+  .ed-total span{font-size:14px;color:#f3dfe8;text-align:right}
+  .ed-track{height:10px;background:rgba(255,255,255,.22);border-radius:99px;overflow:hidden;margin:8px 0 14px}
+  .ed-track i{display:block;height:100%;border-radius:99px;background:var(--grad-gold)}
+  .ed-filter{display:flex;gap:6px}
+  .ed-filter button{flex:1;min-height:44px;border-radius:12px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:inherit;font-size:14px;font-weight:750;cursor:pointer}
+  .ed-filter button[aria-pressed="true"]{background:#fff;border-color:#fff;color:var(--brand2)}
+  .edital-card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:16px 14px;min-width:0}
+  .edital-card h3{margin:0;font-size:17px;line-height:1.3;display:flex;align-items:center;gap:10px}
   .edital-card h3 .disc-ico{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;
     border-radius:11px;color:#fff;flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 5px 12px rgba(78,21,49,.18)}
   .edital-card h3 .disc-ico .ico{width:19px;height:19px}
-  .edital-card .weight{color:var(--muted);font-size:13.5px;margin:7px 0 12px}
-  .topics{display:flex;flex-direction:column}
-  .topic{display:flex;gap:10px;align-items:flex-start;padding:10px 4px;border-top:1px solid var(--line2);
-    border-radius:10px;transition:background .2s}
-  .topic:hover{background:#fff8fb}
-  .topic .t{flex:1;font-size:15px;overflow-wrap:break-word;min-width:0;padding-top:4px}
+  .edital-card .weight{color:var(--muted);font-size:13.5px;margin:8px 0 10px}
+  .ed-progress{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;color:var(--muted);white-space:nowrap}
+  .ed-progress .prog{flex:1}
+  .topics{display:flex;flex-direction:column;margin-top:10px}
+  .topic{display:grid;grid-template-columns:31px minmax(0,1fr);column-gap:12px;align-items:start;padding:13px 0;border-top:1px solid var(--line2)}
+  .topic .t{display:block;font-size:15px;line-height:1.5;overflow-wrap:break-word;padding-top:3px}
   .topic.done .t{text-decoration:line-through;color:var(--faint)}
-  .topic .action-btn{flex:none;color:var(--muted)}
-  .topic .action-btn.study-topic{color:var(--brand);border-color:#e0bccb;background:var(--rose-soft)}
+  .topic-actions{grid-column:2;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:9px}
+  .topic .topic-actions .action-btn{flex:none;min-height:44px}
+  .topic .action-btn.study-topic{color:var(--brand);border-color:#e0bccb;background:var(--rose-soft);padding:8px 18px}
   .topic .action-btn.study-topic:hover{background:#f8d7e5}
-  .add-topic{display:flex;gap:8px;margin-top:13px}
+  .topic .topic-actions .action-btn.del{width:44px;justify-content:center;padding:0;color:var(--faint);border-color:transparent;background:transparent}
+  .topic .topic-actions .action-btn.del:hover{color:var(--danger);border-color:var(--danger)}
+  .ed-empty{margin:0;padding:14px 0;border-top:1px solid var(--line2);color:var(--muted);font-size:14px}
+  .add-topic{display:flex;gap:8px;margin-top:8px}
   .add-topic input{flex:1;min-width:0}
 
   /* ---------- Guia ---------- */
@@ -1012,7 +1025,6 @@
     .field input,.field select,.field textarea{font-size:16px;min-height:50px}
     .add-topic{flex-direction:column}
     .add-topic .btn{justify-content:center;min-height:49px}
-    .topic{align-items:center;flex-wrap:wrap}
     .timer-ring{width:184px;height:184px}
     .timer .time{font-size:44px}
     .timer .row .btn{flex:1;justify-content:center;min-height:51px}
@@ -4007,29 +4019,42 @@ function renderList(){
 }
 
 /* ---------- Render: edital ---------- */
+var editalFilter="all";
 function renderEdital(){
   var order=state.disciplines.map(function(d){return d.key;});
-  document.getElementById("edital").innerHTML=order.map(function(key){
+  var all=state.topics.filter(function(x){return order.indexOf(x.disc)>=0;});
+  var allDone=all.filter(function(x){return x.done;}).length;
+  var allPct=all.length?Math.round(allDone/all.length*100):0;
+  var summary='<div class="ed-summary"><div class="ed-total"><strong>'+allPct+'%</strong><span>'+allDone+' de '+all.length+' tópicos estudados</span></div>'+
+    '<div class="ed-track"><i style="width:'+allPct+'%"></i></div>'+
+    '<div class="ed-filter" role="group" aria-label="Filtrar tópicos">'+
+    [["all","Todos"],["todo","Pendentes"],["done","Estudados"]].map(function(f){
+      return '<button type="button" data-edfilter="'+f[0]+'" aria-pressed="'+(editalFilter===f[0])+'">'+f[1]+'</button>';
+    }).join("")+'</div></div>';
+  document.getElementById("edital").innerHTML=summary+order.map(function(key){
     var topics=state.topics.filter(function(x){return x.disc===key;});
     var done=topics.filter(function(x){return x.done;}).length;
     var pct=topics.length?Math.round(done/topics.length*100):0;
+    var shown=topics.filter(function(x){return editalFilter==="all"||(editalFilter==="done")===!!x.done;});
+    var empty=!topics.length?"Nenhum tópico ainda. Adicione o primeiro abaixo.":
+      (editalFilter==="done"?"Nenhum tópico estudado ainda.":"Tudo estudado nesta disciplina.");
     return '<section class="edital-card">'+
       '<h3><span class="disc-ico" style="background:'+DISC[key].color+'">'+ico("checklist")+'</span>'+esc(DISC[key].name)+'</h3>'+
-      '<p class="weight">'+esc(DISC[key].weight)+' · '+done+'/'+topics.length+' tópicos ('+pct+'%)</p>'+
-      '<div class="prog"><div class="bar"><i style="width:'+pct+'%;background:'+DISC[key].color+'"></i></div></div>'+
-      '<div class="topics" style="margin-top:8px">'+
-      topics.map(function(topic){
+      '<p class="weight">'+esc(DISC[key].weight)+'</p>'+
+      '<div class="ed-progress"><div class="prog"><div class="bar"><i style="width:'+pct+'%;background:'+DISC[key].color+'"></i></div></div><span>'+done+' de '+topics.length+'</span></div>'+
+      '<div class="topics">'+
+      (shown.length?shown.map(function(topic){
         return '<div class="topic'+(topic.done?" done":"")+'" data-topic-id="'+esc(topic.id)+'">'+
           '<label class="check" style="color:'+DISC[key].color+'"><input type="checkbox" data-act="topic-toggle" data-id="'+esc(topic.id)+'" '+
             (topic.done?"checked":"")+' aria-label="Marcar tópico: '+esc(topic.title)+'" /></label>'+
-          '<span class="t">'+esc(topic.title)+
-            (topic.quizBest?' <span class="quiz-badge">'+ico("quiz")+"Quiz: "+topic.quizBest.score+"/"+topic.quizBest.total+"</span>":"")+
-          '</span>'+
+          '<div><span class="t">'+esc(topic.title)+'</span>'+
+            (topic.quizBest?'<span class="quiz-badge">'+ico("quiz")+"Quiz: "+topic.quizBest.score+"/"+topic.quizBest.total+"</span>":"")+
+          '</div><div class="topic-actions">'+
           '<button type="button" class="action-btn study-topic" data-act="topic-study" data-id="'+esc(topic.id)+
             '" aria-label="Estudar agora: '+esc(topic.title)+'">'+ico("book")+"Estudar</button>"+
-          '<button type="button" class="action-btn del" data-act="topic-del" data-id="'+esc(topic.id)+'" aria-label="Excluir tópico '+esc(topic.title)+'">'+ico("trash")+'Excluir</button>'+
-        '</div>';
-      }).join("")+
+          '<button type="button" class="action-btn del" data-act="topic-del" data-id="'+esc(topic.id)+'" title="Excluir" aria-label="Excluir tópico '+esc(topic.title)+'">'+ico("trash")+'</button>'+
+        '</div></div>';
+      }).join(""):'<p class="ed-empty">'+empty+'</p>')+
       '</div>'+
       '<form class="add-topic" data-disc="'+key+'">'+
         '<input class="input" name="title" placeholder="Novo tópico…" aria-label="Novo tópico de '+esc(DISC[key].name)+'" />'+
@@ -4037,6 +4062,13 @@ function renderEdital(){
       '</form></section>';
   }).join("");
 }
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-edfilter]");
+  if(!b) return;
+  editalFilter=b.getAttribute("data-edfilter");
+  renderEdital();
+  document.querySelector('[data-edfilter="'+editalFilter+'"]').focus({preventScroll:true});
+});
 
 function renderAll(){
   renderPlanChrome();
@@ -4506,6 +4538,7 @@ document.addEventListener("submit",function(e){
   if(!title) return;
   var topic={ id:uid(), disc:form.getAttribute("data-disc"), title:title, done:false };
   state.topics.push(topic);
+  if(editalFilter==="done") editalFilter="all";
   save(); renderAll(); toast("Tópico adicionado ao edital.");
   var el=document.querySelector('[data-topic-id="'+esc(topic.id)+'"]');
   if(el){ scrollToEl(el,true); flash(el); }
