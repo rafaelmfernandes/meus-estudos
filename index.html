@@ -4119,7 +4119,7 @@ function timeContext(){
     var list=study.kind==="item"?state.items:state.topics;
     var it=list.filter(function(x){return x.id===study.id;})[0];
     study.answers.used=study.answers.used||[];
-    return {box:"study-content", used:study.answers.used, i:study.qIndex, key:it&&it.disc, run:study.answers[study.qIndex]==null};
+    return {box:"study-content", used:study.answers.used, i:study.qIndex, key:it&&it.disc, run:study.answers[study.qIndex]==null && !document.getElementById("overlay-confirm").classList.contains("open")};
   }
   return null;
 }
@@ -4445,6 +4445,7 @@ function askConfirm(title,text,okLabel,cb){
   document.getElementById("confirm-text").textContent=text;
   document.getElementById("confirm-ok").innerHTML=
     ico(/excluir/i.test(okLabel)?"trash":"check")+esc(okLabel);
+  document.getElementById("confirm-cancel").innerHTML=ico("x")+"Cancelar";
   confirmCb=cb;
   document.getElementById("overlay-confirm").classList.add("open");
   setTimeout(function(){ document.getElementById("confirm-cancel").focus(); },60);
@@ -4476,7 +4477,11 @@ document.getElementById("form-cancel").addEventListener("click",closeForm);
 document.getElementById("overlay-form").addEventListener("click",function(e){ if(e.target===this) closeForm(); });
 document.addEventListener("keydown",function(e){
   if(e.key!=="Escape") return;
-  if(document.getElementById("study-overlay").classList.contains("open")){ closeStudy(); return; }
+  if(document.getElementById("study-overlay").classList.contains("open")){
+    if(document.getElementById("overlay-confirm").classList.contains("open")) document.getElementById("confirm-cancel").click();
+    else pedirSair();
+    return;
+  }
   closeForm();
   closeWizard();
   document.getElementById("overlay-plans").classList.remove("open");
@@ -8933,6 +8938,11 @@ function studyIntro(title, discName, lesson){
   document.getElementById("study-overlay").appendChild(el);
   el.focus();
 }
+function pedirSair(){
+  if(!study || study.phase==="result"){ closeStudy(); return; }
+  askConfirm("Quer sair do estudo?","Se sair agora, na próxima vez este estudo começa do início.","Sair",closeStudy);
+  document.getElementById("confirm-cancel").innerHTML=ico("book")+"Continuar estudando";
+}
 function closeStudy(){
   var intro=document.querySelector(".study-intro");
   if(intro) intro.remove();
@@ -9073,7 +9083,7 @@ function renderStudy(){
       "</div>";
     var nextLabel = study.page<totalPages-1 ? "Continuar"
       : lesson.noQuiz ? "Concluir" : "Perguntas";
-    studyNav("Voltar", nextLabel);
+    studyNav(study.page===0?"Sair":"Voltar", nextLabel);
     next.disabled=false;
     setStudyLila("idle", study.page===0
       ? "Oi, Rose! Vamos ler juntas?"
@@ -9221,12 +9231,13 @@ function renderStudy(){
     : score>0 ? "Bom começo, Rose! Releia e tente de novo."
     : "Não desanima, Rose. Releia com calma e tente outra vez — eu espero aqui.");
 }
-document.getElementById("study-close").addEventListener("click",closeStudy);
+document.getElementById("study-close").addEventListener("click",pedirSair);
 document.getElementById("study-back").addEventListener("click",function(){
   if(!study) return;
   if(study.phase==="material"){
     if(study.page>0){ study.page--; study.dir="back"; renderStudy(); }
-    else closeStudy();
+    else pedirSair();
+    return;
   }else{
     study.phase="material";
     study.page=study.lesson.pages.length-1;
