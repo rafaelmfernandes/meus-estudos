@@ -8924,7 +8924,10 @@ function studyIntro(title, discName, lesson){
     clearTimeout(t); el.remove();
     if(study) document.getElementById("study-close").focus();
   }
-  var t=setTimeout(sair,2400);
+  var palavras=el.textContent.replace(/([a-zà-ú0-9])([A-ZÀ-Ú])/g,"$1 $2").split(/\s+/).length+title.split(/\s+/).length;
+  var ms=Math.max(4500,Math.min(9000,2000+palavras*300));
+  el.querySelector(".si-load i").style.animationDuration=ms+"ms";
+  var t=setTimeout(sair,ms);
   el.addEventListener("click",sair);
   el.addEventListener("keydown",function(e){ if(e.key==="Escape") sair(); });
   document.getElementById("study-overlay").appendChild(el);
