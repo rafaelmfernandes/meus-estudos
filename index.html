@@ -1881,12 +1881,13 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
       <section class="card tool-card" id="meus-simulados" aria-labelledby="sim-title">
         <h2 id="sim-title"><span class="h-ico mint"><span class="ico-slot " data-ico="chart" aria-hidden="true"></span></span>Meus simulados</h2>
         <p class="sub">Registre os acertos de cada simulado de sábado. A plataforma calcula os pontos com os pesos da prova (máximo 100) e mostra sua evolução.</p>
+        <details class="nota-manual" id="nota-manual"><summary>+ Registrar nota manualmente</summary>
         <form class="tool-form" id="form-sim">
           <div class="field"><label for="s-date">Data do simulado</label><input class="input" type="date" id="s-date" required /></div>
           <div class="sim-inputs" id="sim-inputs"></div>
           <div class="sim-preview"><span>Pontuação com os pesos da prova</span><span class="pts" id="sim-preview">0 / 100</span></div>
           <button type="submit" class="btn primary" style="justify-content:center;min-height:52px"><span class="ico-slot " data-ico="chart" aria-hidden="true"></span>Registrar simulado</button>
-        </form>
+        </form></details>
         <div id="sim-list"></div>
       </section>
   </section>
@@ -3832,6 +3833,48 @@ function renderTop(){
   });
   prevStats=nowStats;
 }
+/* ----- Trocar a missão do dia ----- */
+var TROCA_KEY="missaoTrocada", trocaMem=null;
+function lerTroca(){
+  try{ trocaMem=JSON.parse(localStorage.getItem(TROCA_KEY))||trocaMem; }catch(e){}
+  return trocaMem && trocaMem.dia===todayISO() ? trocaMem.id : null;
+}
+function gravarTroca(id){
+  trocaMem={dia:todayISO(),id:id};
+  try{ localStorage.setItem(TROCA_KEY,JSON.stringify(trocaMem)); }catch(e){}
+  renderMission();
+}
+function itemTrocado(){
+  var id=lerTroca();
+  return id ? countable().filter(function(i){return i.id===id;})[0] : null;
+}
+function abrirTroca(){
+  var t=todayISO(), pend=sortedItems().filter(function(i){return i.type!=="descanso" && !i.done;});
+  function linhas(l){ return l.map(function(i){
+    return '<button type="button" class="tr-item" data-troca-id="'+esc(i.id)+'"><small>'+fmtShort(i.date)+'</small>'+esc(i.title)+'</button>'; }).join(""); }
+  var atr=pend.filter(function(i){return i.date<t;}), prox=pend.filter(function(i){return i.date>t;}).slice(0,7);
+  var d=document.getElementById("troca-dlg");
+  if(!d){
+    d=document.createElement("dialog"); d.id="troca-dlg"; document.body.appendChild(d);
+    d.addEventListener("click",function(e){
+      var b=e.target.closest("button");
+      function sair(){ d.classList.add("saindo"); setTimeout(function(){ d.classList.remove("saindo"); d.close(); },280); }
+      if(e.target===d || (b && b.hasAttribute("data-fechar"))){ sair(); return; }
+      if(b){ gravarTroca(b.getAttribute("data-troca-id")||null); sair(); }
+    });
+  }
+  d.innerHTML='<div class="tr-in"><div class="tr-top"><h3>Trocar missão</h3><button type="button" data-fechar aria-label="Fechar">×</button></div>'+
+    (lerTroca()?'<button type="button" class="tr-item" data-troca-id="">↩ Voltar para a missão de hoje</button>':"")+
+    (atr.length?'<h4>Atrasadas ('+atr.length+')</h4>'+linhas(atr):"")+
+    (prox.length?'<h4>Próximas</h4>'+linhas(prox):"")+'</div>';
+  d.showModal();
+}
+(function(){
+  var list=document.getElementById("mission-list"), b=document.createElement("button");
+  b.type="button"; b.id="btn-trocar"; b.textContent="⇄ Trocar missão";
+  b.addEventListener("click",abrirTroca); list.after(b);
+})();
+
 function renderMission(){
   var t=todayISO();
   var todayItems=sortedItems().filter(function(i){return i.date===t;});
@@ -3849,6 +3892,13 @@ function renderMission(){
   var bl=document.getElementById("btn-late");
   if(bl) bl.addEventListener("click",function(){ showFiltered("atrasadas"); });
 
+  var troca=itemTrocado();
+  if(troca){
+    sub.textContent=fmtLong(t);
+    list.innerHTML=itemHTML(troca,false);
+    list.firstChild.dataset.troca=(troca.date<t?"Atrasado":troca.date>t?"Adiantando":"Hoje")+" · "+fmtShort(troca.date);
+    return;
+  }
   if(todayItems.length){
     sub.textContent=fmtLong(t)+(studyToday.length?" · "+fmtDur(studyToday.reduce(function(s,i){return s+(+i.min||0);},0))+" de estudo":"");
     var allDone=studyToday.length && studyToday.every(function(i){return i.done;});
@@ -9085,6 +9135,7 @@ document.getElementById("study-content").addEventListener("click",function(e){
   if(act==="register-sim"){
     closeStudy();
     showScreen("simulados");
+    document.getElementById("nota-manual").open=true;
     scrollToEl(document.getElementById("meus-simulados"));
     toast("Registre os acertos do simulado aqui embaixo ↓");
     return;
@@ -9635,7 +9686,7 @@ document.addEventListener("click",function(e){
       var m=it.querySelector(".meta>span"); if(!m) return;
       var p=m.textContent.split(" · ");
       var dia=["domingo","segunda","terça","quarta","quinta","sexta","sábado"][parseISO(todayISO()).getDay()];
-      it.dataset.k="Missão de hoje · "+dia+(p[2]?", "+p[2]:"");
+      it.dataset.k=it.dataset.troca||"Missão de hoje · "+dia+(p[2]?", "+p[2]:"");
       var h=it.querySelector(".title"), k=h.textContent.indexOf(":");
       if(k>0){
         var temas=el("div","temas");
@@ -9647,7 +9698,7 @@ document.addEventListener("click",function(e){
         it.querySelector(".meta").after(temas);
       }
       if(!it.classList.contains("done") && it.querySelector(".check")){
-        var vale=el("div","vale"); vale.innerHTML=ico("star")+"Vale +25 XP ao concluir";
+        var vale=el("div","vale"); vale.innerHTML=ico("star")+"+25 XP ao concluir · perguntas dão mais";
         it.querySelector(".actions").before(vale);
       }
       m.textContent=(p[0]==="Específicos"?"Conhecimentos Específicos":p[0])+(p[1]?" · "+p[1].toLowerCase():"");
@@ -9749,6 +9800,71 @@ document.addEventListener("DOMContentLoaded",function(){
 #screen-inicio #mission-alert .relogio{width:30px;height:30px;flex:none}
 #screen-inicio #mission-alert b{color:#6d1f45}
 #screen-inicio #mission-alert #btn-late{background:#fff;color:#6d1f45;border:1.5px solid #d9aec3;border-radius:999px;box-shadow:none;text-transform:none}
+</style>
+<style>
+#screen-inicio #btn-trocar{align-self:center;margin-top:-6px;min-height:44px;padding:0 18px;border:0;background:none;color:#6d1f45;font:800 14px Nunito,var(--font-sans);cursor:pointer}
+#troca-dlg{width:min(440px,100%);max-width:100%;max-height:80vh;margin:auto auto 0;padding:0;border:0;border-radius:24px 24px 0 0;background:#fffdfb;color:#2b0c1c;font-family:Nunito,var(--font-sans)}
+#troca-dlg::backdrop{background:rgba(43,12,28,.45)}
+#troca-dlg .tr-in{padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+#troca-dlg .tr-top{display:flex;justify-content:space-between;align-items:center}
+#troca-dlg h3{margin:0;font-size:20px;color:#6d1f45}
+#troca-dlg h4{margin:18px 0 8px;font-size:13px;text-transform:uppercase;color:#9a6a00}
+#troca-dlg .tr-top button{width:44px;height:44px;border:0;border-radius:50%;background:#fbe9f0;color:#6d1f45;font-size:24px}
+#troca-dlg .tr-item{display:block;width:100%;text-align:left;margin:8px 0 0;padding:12px 14px;border:1px solid #eedde3;border-radius:16px;background:#fff;color:inherit;font:700 14.5px/1.35 Nunito,var(--font-sans);cursor:pointer}
+#troca-dlg .tr-item small{display:block;color:#75586a;font-size:12px}
+</style>
+<style>
+/* ===== Simulados e Mais no padrão do início ===== */
+@media screen{
+#screen-simulados,#screen-mais{font-family:Nunito,var(--font-sans)}
+#screen-simulados .screen-head h2,#screen-mais .screen-head h2{font-size:30px;font-weight:900;color:#2b0c1c}
+#screen-simulados .h-ico,#screen-mais .h-ico{background:#fbe9f0;color:#6d1f45;box-shadow:none;border-radius:50%}
+#screen-simulados .card,#screen-simulados details.acc,#screen-mais .card{background:#fffdfb;border:1px solid #eedde3;border-radius:24px;box-shadow:0 10px 26px rgba(109,31,69,.09)}
+#screen-simulados #simulado-banca{color:#fff;border:0;background:radial-gradient(220px 160px at 92% 0,rgba(224,160,100,.55),transparent 70%),linear-gradient(150deg,#6d1f45 55%,#8c3a66)}
+#screen-simulados #simulado-banca h2{color:#fff}
+#screen-simulados #simulado-banca .sub,#screen-simulados #simulado-banca .study-note{color:#f6dfea;font-size:13.5px}
+#screen-simulados .sim-start-btns{display:grid;gap:10px}
+#screen-simulados .sim-start-btns .btn{justify-content:center;min-height:54px;border:0;border-radius:999px;background:#fffdfb;color:#6d1f45;font-weight:800;box-shadow:0 8px 18px rgba(43,12,28,.25)}
+#screen-simulados .sim-start-btns .btn.gold{background:#f6c453;color:#4a1530}
+#screen-simulados .nota-manual summary{list-style:none;cursor:pointer;min-height:48px;display:grid;place-items:center;border-radius:999px;background:#fbe9f0;color:#6d1f45;font-weight:800}
+#screen-simulados .nota-manual summary::-webkit-details-marker{display:none}
+#screen-simulados .nota-manual[open] summary{margin-bottom:14px}
+#screen-simulados .input{border-radius:14px;background:#fff}
+#screen-simulados #form-sim .btn{border-radius:999px}
+#screen-mais .menu-list{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:none;border:0;box-shadow:none;padding:0;overflow:visible}
+#screen-mais .menu-row{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:10px;padding:16px 14px;background:#fffdfb;border:1px solid #eedde3;border-radius:22px;box-shadow:0 8px 20px rgba(109,31,69,.08);transition:transform .15s}
+#screen-mais .menu-row:active{transform:scale(.97)}
+#screen-mais .menu-row .sc-ico{background:#fbe9f0;color:#6d1f45;border-radius:50%;box-shadow:none}
+#screen-mais .menu-row>:not(.sc-ico):not(.sc-txt){display:none}
+#screen-mais .menu-row strong{font-size:15px;font-weight:800;line-height:1.25}
+#screen-mais footer{margin-top:14px;padding:14px 16px;border-radius:20px;background:#fbe9f0;font-size:13px;text-align:left}
+
+/* ===== Modais que sobem e descem ===== */
+.overlay{display:flex;visibility:hidden;opacity:0;transition:opacity .3s,visibility 0s .3s}
+.overlay.open{display:flex;visibility:visible;opacity:1;animation:none;transition:opacity .3s}
+.overlay .modal{transform:translateY(100%);transition:transform .32s cubic-bezier(.4,0,.2,1);border-radius:28px 28px 0 0}
+.overlay.open .modal{animation:none;transform:none;transition:transform .42s cubic-bezier(.22,1,.36,1)}
+#study-overlay,#sim-overlay{display:flex;visibility:hidden!important;transform:translateY(100%);transition:transform .32s cubic-bezier(.4,0,.2,1),visibility 0s .32s!important;animation:none!important}
+#study-overlay.open,#sim-overlay.open{visibility:visible!important;transform:none;transition:transform .42s cubic-bezier(.22,1,.36,1)!important}
+#troca-dlg[open]{animation:sobe .42s cubic-bezier(.22,1,.36,1)}
+#troca-dlg.saindo{animation:sobe .28s ease-in reverse forwards}
+@keyframes sobe{from{transform:translateY(100%)}to{transform:none}}
+}
+@media(prefers-reduced-motion:reduce){.overlay,.overlay .modal,#study-overlay,#sim-overlay,#troca-dlg{transition:none!important;animation:none!important}}
+</style>
+<script>
+/* explicação da banca começa fechada */
+(function(){ var box=document.getElementById("screen-simulados");
+  function f(){ box.querySelectorAll("details.acc").forEach(function(d){ if(!d.dataset.f){ d.dataset.f=1; d.open=false; } }); }
+  new MutationObserver(f).observe(box,{childList:true,subtree:true}); f(); })();
+</script>
+<style>
+#sim-overlay,#sim-overlay .study-body,#sim-overlay .study-head,#sim-overlay .study-foot{background:var(--bg)!important;font-family:Nunito,var(--font-sans);box-shadow:none}
+#sim-overlay .study-head{color:#2b0c1c;border:0}
+#sim-overlay .study-head::before,#sim-overlay .study-head::after{display:none}
+#sim-overlay .study-head :is(div,span,p,h2,h3,strong,b){color:#2b0c1c;text-shadow:none}
+#sim-overlay .study-head button{background:#fbe9f0;border:0;color:#6d1f45;box-shadow:none}
+#sim-overlay .study-foot .btn,.modal .btn{border-radius:999px}
 </style>
 </body>
 </html>
