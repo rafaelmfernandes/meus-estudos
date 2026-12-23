@@ -1679,7 +1679,7 @@
 
 /* Respeita a barra de status do celular (relógio, sinal, bateria) */
 @media screen{
-body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:45;pointer-events:none}
+.screen-head,.panel-head{position:relative!important;background:transparent!important;box-shadow:none!important;border-color:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 #screen-inicio .hero{padding-top:calc(14px + env(safe-area-inset-top,0px))}
 #screen-cronograma .cron-head{padding-top:calc(14px + env(safe-area-inset-top,0px))}
