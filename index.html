@@ -1766,7 +1766,7 @@ html,body,body *{touch-action:manipulation}
 .study-intro .si-load i{display:block;height:100%;background:var(--grad-gold);transform-origin:left;animation:barGrow 2.4s linear both}
 .study-intro small{font-size:13px;opacity:.85}
 </style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap">
 <script>try{var c=localStorage.getItem('tema-cor');if(c)document.documentElement.setAttribute('data-cor',c)}catch(e){}</script>
 </head>
 <body>
@@ -8967,7 +8967,8 @@ function saveStudyResult(){
     save();
   }
 }
-function richText(text){
+function richText(t){ return richTextBase(t).replace(/(<li[^>]*>)([^<:]{2,40}:)/g,"$1<strong>$2</strong>"); }
+function richTextBase(text){
   /* texto simples -> parágrafos e listas; **negrito**; links viram botão */
   var lines=String(text||"").split("\n"), html="", inList=false;
   function inline(s){
@@ -9945,6 +9946,10 @@ document.addEventListener("click",function(e){
 #study-overlay .study-foot .back{background:none;border:0;box-shadow:none;color:hsl(calc(var(--hr) + 331) 56% 27.5%)}
 #study-overlay .study-foot .next{background:hsl(calc(var(--hr) + 329) 49% 32.2%);border:0;box-shadow:none}
 #study-overlay .study-disc,#study-overlay .study-title,#study-overlay .study-phase{display:none!important}
+#study-overlay .study-card p,#study-overlay .study-card li,#study-overlay .study-note{font-family:Nunito,var(--font-sans);font-weight:500}
+#study-overlay .study-opt .opt-txt,#sim-overlay .study-opt .opt-txt,#sim-overlay .study-card p{font-family:Nunito,var(--font-sans);font-weight:500}
+#study-overlay .study-card .study-question,#sim-overlay .study-card .study-question{font-weight:600}
+#study-overlay .study-card strong{font-weight:800}
 </style>
 <script>
 document.addEventListener("DOMContentLoaded",function(){
