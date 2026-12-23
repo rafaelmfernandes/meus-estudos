@@ -1522,6 +1522,25 @@
     .study-opt{padding:12px;font-size:15.5px}
     .study-foot .btn{font-size:15px;padding-left:13px;padding-right:13px}
   }
+
+  /* ===== Correção: app instalado no celular ===== */
+  /* 1) Estudo, quiz, simulado e boas-vindas: presos às bordas reais.
+        100lvh passava da tela e cortava os botões do rodapé. */
+  .welcome,.study-overlay{top:0;right:0;bottom:0;left:0;height:auto;min-height:0}
+  /* 2) Com o estudo aberto, nada da tela inicial aparece por trás */
+  body.study-open .wrap,body.study-open .bottom-nav{visibility:hidden}
+  body.study-open .study-overlay.open{visibility:visible}
+  @media(max-width:899px){
+    /* 3) Topo na mesma cor da barra de status, sem emenda */
+    .hero,.study-head{background:
+      linear-gradient(180deg,#38122a 0,#38122a env(safe-area-inset-top,0px),rgba(56,18,42,0) calc(env(safe-area-inset-top,0px) + 72px)),
+      var(--grad-hero)}
+    /* 4) Menu inferior encostado embaixo, como em app nativo */
+    .bottom-nav{padding-bottom:max(6px,calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 16px))}
+  }
+  @media(max-width:899px){
+    .study-foot{padding-bottom:max(12px,calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) - 8px))}
+  }
 </style>
 </head>
 <body>
