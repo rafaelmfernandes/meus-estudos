@@ -1751,6 +1751,20 @@ html,body,body *{touch-action:manipulation}
 .tempo-card ul{list-style:none;margin:12px 0 0;padding:0}
 .tempo-card li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line2);font-size:14.5px}
 .tempo-card p{margin:10px 0 0;font-size:13.5px;color:var(--muted)}
+/* topo do estudo: só fechar, progresso e XP */
+#study-overlay .study-head-in{display:flex;align-items:center;gap:10px}
+#study-overlay .study-toprow,#study-overlay .study-meta{display:contents}
+#study-overlay .study-toprow>div,#study-overlay .study-phase{display:none}
+#study-overlay .study-close{order:1;flex:none;margin:0}
+#study-overlay .study-segments{order:2;flex:1;min-width:0;margin:0}
+#study-overlay .xp-chip{order:3;flex:none}
+.study-intro{position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px;border:0;background:var(--grad-brand);color:#fff;font:inherit;text-align:center;cursor:pointer}
+.study-intro .mascot{width:150px;animation:riseIn .6s var(--ease) both}
+.study-intro strong{font-size:26px;line-height:1.25;animation:riseIn .6s .15s var(--ease) both}
+.study-intro .si-disc,.study-intro .si-info{font-size:14.5px;animation:riseIn .6s .25s var(--ease) both}
+.study-intro .si-load{width:160px;height:8px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:10px}
+.study-intro .si-load i{display:block;height:100%;background:var(--grad-gold);transform-origin:left;animation:barGrow 2.4s linear both}
+.study-intro small{font-size:13px;opacity:.85}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap">
 <script>try{var c=localStorage.getItem('tema-cor');if(c)document.documentElement.setAttribute('data-cor',c)}catch(e){}</script>
@@ -8895,8 +8909,30 @@ function openStudy(kind, id){
   document.body.classList.add("study-open");
   renderStudy();
   document.getElementById("study-close").focus();
+  studyIntro(target.title, disc.name, lesson);
+}
+function studyIntro(title, discName, lesson){
+  if(reducedMotion()) return;
+  var el=document.createElement("button");
+  el.type="button"; el.className="study-intro";
+  var n=lesson.pages.length, q=lesson.noQuiz?0:lesson.quiz.length;
+  el.innerHTML=mascotSVG("happy")+'<span class="si-disc">'+esc(discName)+'</span><strong>'+esc(title)+'</strong>'+
+    '<span class="si-info">'+n+(n===1?" página":" páginas")+(q?" e "+q+(q===1?" pergunta":" perguntas"):"")+'</span>'+
+    '<span class="si-load" aria-hidden="true"><i></i></span><small>Toque para começar</small>';
+  function sair(){
+    if(!el.parentNode) return;
+    clearTimeout(t); el.remove();
+    if(study) document.getElementById("study-close").focus();
+  }
+  var t=setTimeout(sair,2400);
+  el.addEventListener("click",sair);
+  el.addEventListener("keydown",function(e){ if(e.key==="Escape") sair(); });
+  document.getElementById("study-overlay").appendChild(el);
+  el.focus();
 }
 function closeStudy(){
+  var intro=document.querySelector(".study-intro");
+  if(intro) intro.remove();
   document.getElementById("study-overlay").classList.remove("open");
   document.body.classList.remove("study-open");
   study=null;
@@ -9894,6 +9930,7 @@ document.addEventListener("click",function(e){
 #study-overlay .study-foot{background:var(--bg);box-shadow:none;border:0;backdrop-filter:none}
 #study-overlay .study-foot .back{background:none;border:0;box-shadow:none;color:hsl(calc(var(--hr) + 331) 56% 27.5%)}
 #study-overlay .study-foot .next{background:hsl(calc(var(--hr) + 329) 49% 32.2%);border:0;box-shadow:none}
+#study-overlay .study-disc,#study-overlay .study-title,#study-overlay .study-phase{display:none!important}
 </style>
 <script>
 document.addEventListener("DOMContentLoaded",function(){
