@@ -10885,7 +10885,34 @@ document.addEventListener("DOMContentLoaded",function(){
     var msg=el("p","","",tela); msg.setAttribute("role","status");
     var ok=el("button","cr-ok","Confirmar e criar plano",tela); ok.disabled=true;
     var nao=el("button","cr-nao","Cancelar",tela);
-    function fechar(){cancelado=true;freio.abort();tela.remove();}
+    var relogio=0;
+    function animar(){
+      var etapas=["Lendo seus arquivos","Procurando a prova, a data e a banca","Separando as matérias e os assuntos","Montando o calendário de estudos","Caprichando nos últimos detalhes"];
+      tela.classList.add("pensando"); msg.className="cr-palco"; msg.textContent="";
+      if(window.mascotSVG) msg.insertAdjacentHTML("beforeend",mascotSVG("think"));
+      var frase=el("strong","","",msg), pontos=el("span","cr-pontos","",msg), nota=el("small","","",msg);
+      pontos.setAttribute("aria-hidden","true"); etapas.forEach(function(){el("i","","",pontos);});
+      ok.classList.add("enchendo");
+      var inicio=Date.now(), atual=-1;
+      function passo(){
+        var t=(Date.now()-inicio)/1000, n=Math.min(etapas.length-1,Math.floor(t/8));
+        ok.style.setProperty("--p",(94*(1-Math.exp(-t/35))).toFixed(1)+"%");
+        if(n!==atual){
+          atual=n; frase.textContent=etapas[n]+"…";
+          frase.classList.remove("entra"); void frase.offsetWidth; frase.classList.add("entra");
+          Array.from(pontos.children).forEach(function(p,k){p.className=k<n?"ja":k===n?"agora":"";});
+          ok.textContent="Criando seu plano…";
+        }
+        nota.textContent=t<60?"Pode levar alguns minutos. Deixe esta tela aberta.":"Ainda estou trabalhando. Arquivos grandes demoram mais.";
+      }
+      passo(); relogio=setInterval(passo,500);
+    }
+    function parar(deuCerto){
+      clearInterval(relogio); tela.classList.remove("pensando"); ok.classList.remove("enchendo");
+      ok.style.removeProperty("--p"); ok.textContent="Confirmar e criar plano";
+      if(deuCerto&&window.mascotSVG) msg.dataset.festa="1";
+    }
+    function fechar(){clearInterval(relogio);cancelado=true;freio.abort();tela.remove();}
     nao.onclick=fechar; tela.addEventListener("cancel",fechar); tela.showModal();
     function estado(l,classe,texto){l.className="cr-item "+classe; l.querySelector("small").textContent=texto;}
     var i=0;
@@ -10897,19 +10924,33 @@ document.addEventListener("DOMContentLoaded",function(){
         if(cancelado) return;
         partes.push(r2[0]); estado(linhas[i],"feito","Carregado ✓");
       }
-      msg.className="cr-ia"; msg.textContent="A inteligência artificial está organizando tudo. Pode levar alguns minutos…";
+      animar();
       var r=await fetch(URL_C,{method:"POST",signal:freio.signal,headers:{"Content-Type":"application/json",apikey:CHAVE},body:JSON.stringify({arquivos:partes})});
       var d=await r.json().catch(function(){return {};});
       if(!r.ok) throw new Error("Erro "+r.status+": "+(d.erro||d.message||d.msg||"sem detalhes"));
       if(!d.sessoes||!d.sessoes.length||!d.disciplinas) throw new Error("A IA não encontrou um cronograma na resposta.");
       var plano=montar(d); if(!plano||!plano.items.length) throw new Error("Não encontrei datas e sessões válidas.");
-      msg.className="cr-pronto"; msg.textContent="Pronto! “"+plano.name+"”: "+plano.disciplines.length+" matérias e "+plano.items.length+" sessões.";
+      parar(true); tela.classList.add("pronto"); msg.className="cr-pronto"; msg.textContent="";
+      var palco=el("span","cr-festa","",msg);
+      if(window.mascotSVG) palco.insertAdjacentHTML("beforeend",mascotSVG("celebrate"));
+      for(var k=0;k<14;k++){
+        var c=el("i","","",palco), ang=k/14*2*Math.PI, raio=k%2?108:82;
+        c.setAttribute("aria-hidden","true");
+        c.style.cssText="--x:"+Math.round(Math.cos(ang)*raio)+"px;--y:"+Math.round(Math.sin(ang)*raio*.8)+"px;background:"+["#a8265f","#f6c453","#2e9d64","#f2a0bf"][k%4];
+      }
+      el("strong","","Seu plano está pronto!",msg);
+      el("span","cr-nome",plano.name,msg);
+      var nums=el("span","cr-nums","",msg);
+      [[plano.disciplines.length,"matéria","matérias"],[plano.items.length,"sessão","sessões"]].forEach(function(n){
+        var q=el("span","","",nums); el("b","",n[0],q); el("small","",n[0]===1?n[1]:n[2],q);
+      });
+      ok.textContent="Começar a estudar"; nao.textContent="Descartar";
       ok.disabled=false; ok.focus();
       ok.onclick=function(){tela.remove(); root.plans.push(plano); switchPlan(plano.id,true); showScreen("inicio",{top:true}); toast("Plano criado. Confira as datas.");};
     }catch(e){
       if(cancelado) return;
       if(linhas[i]) estado(linhas[i],"erro","Não consegui abrir este arquivo");
-      msg.className=""; msg.textContent="Não deu para montar o plano. "+(e instanceof TypeError?"Não consegui falar com a função ler-cronograma. Verifique se ela está publicada e sua internet.":(e&&e.message)||""); nao.textContent="Fechar";
+      parar(false); msg.className=""; msg.textContent="Não deu para montar o plano. "+(e instanceof TypeError?"Não consegui falar com a função ler-cronograma. Verifique se ela está publicada e sua internet.":(e&&e.message)||""); nao.textContent="Fechar";
     }
   };
 })();
@@ -10959,12 +11000,82 @@ document.addEventListener("DOMContentLoaded",function(){
 .cr p.cr-ia:before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid #a8265f;border-right-color:transparent;border-radius:50%;animation:cr-gira .8s linear infinite}
 .cr p.cr-pronto{font-weight:700;color:#1f7a4d}
 .cr button{display:block;width:100%;border:0;font-family:inherit;cursor:pointer}
-.cr-ok{padding:15px;border-radius:99px;background:var(--grad-hero);color:#fff;font-weight:800;font-size:16px}
+.cr-ok{padding:15px;border-radius:14px;background:var(--grad-hero);color:#fff;font-weight:800;font-size:16px}
 .cr-ok:disabled{opacity:.4;cursor:default}
 .cr-nao{padding:12px;background:none;color:inherit}
 @keyframes cr-vai{to{background-position:-200% 0}}
-@keyframes cr-gira{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.cr *,.cr p:before{animation:none!important}}
+.cr p.cr-palco{display:flex;flex-direction:column;align-items:center;gap:10px;margin:16px 0;text-align:center}
+.cr-palco .mascot,.cr-pronto .mascot{display:block;width:112px;height:119px;margin:0 auto}
+.cr-palco strong{font-size:17px;min-height:2.9em;display:flex;align-items:center}
+.cr-palco strong.entra{animation:cr-entra .45s ease both}
+.cr-palco small{opacity:.65;font-size:13px}
+.cr-pontos{display:flex;gap:7px}
+.cr-pontos i{width:9px;height:9px;border-radius:9px;background:#2b0f1d22;transition:width .3s,background .3s}
+.cr-pontos i.ja{background:#2e9d64}
+.cr-pontos i.agora{width:26px;background:#a8265f}
+.cr.pensando .cr-item{display:none}
+.cr.pensando h2{text-align:center}
+.cr-ok.enchendo:disabled{position:relative;overflow:hidden;isolation:isolate;opacity:1;background:#8d6276}
+.cr-ok.enchendo:before{content:"";position:absolute;z-index:-1;inset:0 auto 0 0;width:var(--p,0%);background:var(--grad-hero);transition:width .5s linear}
+.cr-ok.enchendo:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffff4d 50%,transparent 70%);animation:cr-brilho 1.8s linear infinite}
+.cr.pronto .cr-item,.cr.pronto h2{display:none}
+.cr p.cr-pronto{display:flex;flex-direction:column;align-items:center;gap:6px;margin:4px 0 20px;text-align:center;color:#2b0f1d;font-weight:400}
+.cr-festa{position:relative;display:block;margin-bottom:6px;animation:cr-pula .6s cubic-bezier(.2,1.5,.4,1) both}
+.cr-festa .mascot{position:relative;z-index:1}
+.cr-festa i{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:3px;opacity:0;animation:cr-confete 1.1s ease-out .2s both}
+.cr-pronto strong{font-size:22px;animation:cr-entra .45s ease .2s both}
+.cr-nome{font-size:14px;opacity:.65;animation:cr-entra .45s ease .3s both}
+.cr-nums{display:flex;gap:10px;align-self:stretch;margin-top:12px}
+.cr-nums>span{flex:1;padding:12px;border-radius:16px;background:#f8e9ef;animation:cr-entra .45s ease .4s both}
+.cr-nums>span+span{animation-delay:.52s}
+.cr-nums b{display:block;font-size:26px;color:#8d1f50}
+.cr-nums small{font-size:13px;opacity:.7}
+@keyframes cr-pula{from{opacity:0;transform:scale(.5)}}
+@keyframes cr-confete{0%{opacity:1;transform:none}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(200deg)}}
+@keyframes cr-brilho{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes cr-entra{from{opacity:0;transform:translateY(12px)}}
+@media(prefers-reduced-motion:reduce){.cr *,.cr-festa,.cr-festa i,.cr-pronto strong,.cr-nome,.cr-nums>span,.cr p:before,.cr-ok:after{animation:none!important}}
 </style>
+<style>
+#tp{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 10px;padding:10px 14px;border:1px solid #2b0f1d14;border-radius:18px;background:#fff;color:#2b0f1d;font-family:inherit;text-align:left;cursor:pointer;box-shadow:0 6px 16px #2b0f1d0f}
+#tp i,.pl i{flex:none;width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:var(--grad-hero);color:#fff;font-style:normal;font-weight:800}
+#tp span,.pl span{flex:1;min-width:0}#tp small,.pl small{display:block;font-size:12px;opacity:.65}
+#tp b,.pl b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tp em{font-style:normal;font-size:13px;font-weight:700}
+#pls{width:min(400px,92vw);max-height:80vh;border:0;border-radius:26px;padding:20px;background:#fffaf8;color:#2b0f1d}
+#pls::backdrop{background:#2b0f1daa}#pls h2{margin:0 0 6px;font-size:21px}
+#pls button{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:12px;border:2px solid #2b0f1d12;border-radius:18px;background:#fff;color:inherit;font-family:inherit;text-align:left;cursor:pointer}
+#pls button[aria-current=true]{border-color:#a8265f;background:#fbeef4}
+#pls .novo,#pls .fim{justify-content:center;font-weight:800}
+#pls .novo{border-style:dashed}#pls .fim{border:0;background:none;font-weight:500}
+</style>
+<script>
+(function(){
+  var topo=document.querySelector("#screen-inicio .topo"), card=topo&&topo.querySelector(".topo-card"); if(!card) return;
+  var bt=document.createElement("button"); bt.type="button"; bt.id="tp"; bt.setAttribute("aria-haspopup","dialog"); card.before(bt);
+  var tela=document.createElement("dialog"); tela.id="pls"; document.body.appendChild(tela);
+  function ativos(){return root.plans.filter(function(p){return !p.archived;});}
+  var antes="";
+  function pintar(){
+    var chave=state.id+state.name+ativos().length; if(chave===antes) return; antes=chave;
+    bt.innerHTML='<i>'+esc(state.name.charAt(0).toUpperCase())+'</i><span><small>Plano atual</small><b>'+esc(state.name)+'</b></span><em>'+(ativos().length>1?"Trocar ▾":"Planos ▾")+'</em>';
+  }
+  function item(classe,html,acao){var b=document.createElement("button");b.type="button";b.className=classe;b.innerHTML=html;b.onclick=function(){tela.close();if(acao)acao();};tela.appendChild(b);return b;}
+  bt.onclick=function(){
+    tela.innerHTML="<h2>Meus planos</h2>";
+    ativos().forEach(function(p){
+      var total=p.items.filter(function(i){return i.type!=="descanso";}), feitos=total.filter(function(i){return i.done;}).length;
+      item("pl",'<i>'+esc(p.name.charAt(0).toUpperCase())+'</i><span><b>'+esc(p.name)+'</b><small>'+esc(p.org||bancaName(p))+'</small><small>Prova '+esc(fmtShort(p.examDate))+' · '+(total.length?Math.round(feitos*100/total.length):0)+'% concluído</small></span>',function(){
+        if(p.id===state.id) return;
+        switchPlan(p.id,true); showScreen("inicio",{top:true}); pintar(); toast("Agora você está em “"+p.name+"”.");
+      }).setAttribute("aria-current",p.id===state.id);
+    });
+    item("novo","+ Criar novo plano",function(){document.getElementById("btn-new-plan").click();});
+    item("fim","Fechar");
+    tela.showModal();
+  };
+  pintar(); setInterval(pintar,400);
+})();
+</script>
 </body>
 </html>
