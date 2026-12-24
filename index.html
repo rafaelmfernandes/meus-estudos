@@ -10489,7 +10489,7 @@ document.addEventListener("DOMContentLoaded",function(){
   function sessao(){try{return JSON.parse(localStorage.getItem(SESSAO));}catch(e){return null;}}
   function api(caminho,corpo){
     return fetch(URL_SB+caminho,{method:"POST",headers:{apikey:CHAVE,"Content-Type":"application/json"},body:JSON.stringify(corpo)})
-      .then(function(r){return r.json().then(function(d){ if(!r.ok) throw new Error(d.error_code||d.code||d.msg||"erro"); return d; });});
+      .then(function(r){return r.json().then(function(d){ if(!r.ok) throw new Error(d.error_code||d.code||d.msg||"erro"); if(d.access_token) localStorage.setItem("conta-token",JSON.stringify({a:d.access_token,r:d.refresh_token,id:d.user.id})); return d; });});
   }
   /* cada conta tem seu próprio progresso no aparelho */
   function entrar(user){
@@ -10528,7 +10528,7 @@ document.addEventListener("DOMContentLoaded",function(){
     trocarNome(s.nome);
     var sair=document.createElement("button"); sair.type="button"; sair.className="btn"; sair.style.marginTop="14px";
     sair.textContent="Sair da conta (@"+s.usuario+")";
-    sair.onclick=function(){localStorage.removeItem(SESSAO);location.reload();};
+    sair.onclick=function(){localStorage.removeItem(SESSAO);localStorage.removeItem("conta-token");location.reload();};
     document.getElementById("screen-mais").appendChild(sair);
     var zerar=document.createElement("button"), armado=false; zerar.type="button"; zerar.className="btn"; zerar.style.margin="14px 0 0 8px";
     zerar.textContent="Começar do zero";
@@ -11165,6 +11165,83 @@ document.addEventListener("DOMContentLoaded",function(){
     tela.showModal();
   };
   pintar(); setInterval(pintar,400);
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  var URL_SB="https://peckvwvsijmknuliplbv.supabase.co", CHAVE="sb_publishable_yTbTERabKSjUchIyb6BrYg_WcvbZ86U";
+  var PLANO="plataforma-estudos-agente-educativo-v1";
+  function ler(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
+  var s=ler("conta-sessao"); if(!s) return;
+  var tk=ler("conta-token");
+  /* quem já estava logado antes desta versão precisa entrar de novo, uma vez */
+  if(!tk||tk.id!==s.id){ if(navigator.onLine){ localStorage.removeItem("conta-sessao"); location.reload(); } return; }
+  var META="conta-sync:"+s.id, ocupado=false, parado=false;
+
+  function chaves(){ return Object.keys(localStorage).filter(function(k){return !/^(conta-|dados:)/.test(k)&&k!=="tema-cor";}).sort(); }
+  function foto(){ var o={}; chaves().forEach(function(k){o[k]=localStorage.getItem(k);}); return o; }
+  function marca(o){ var t=JSON.stringify(Object.keys(o).sort().map(function(k){return [k,o[k]];})), h=5381;
+    for(var i=0;i<t.length;i++) h=(h*33^t.charCodeAt(i))>>>0; return t.length+":"+h; }
+  /* só o plano de fábrica, sem nada estudado */
+  function semEstudo(o){
+    if(!o[PLANO]) return true;
+    try{ var r=JSON.parse(o[PLANO]), p=r.plans[0], f=function(x){return x.done;};
+      return r.plans.length===1&&!!p.builtin&&!(r.game&&r.game.xp)&&!p.items.some(f)&&!p.topics.some(f)&&!p.errors.length&&!p.sims.length;
+    }catch(e){ return false; }
+  }
+  async function chamar(caminho,op,repetiu){
+    op=op||{};
+    var r=await fetch(URL_SB+caminho,{method:op.method||"GET",body:op.body,
+      headers:{apikey:CHAVE,Authorization:"Bearer "+ler("conta-token").a,"Content-Type":"application/json",Prefer:"return=representation"}});
+    if(r.status===401&&!repetiu){
+      var n=await fetch(URL_SB+"/auth/v1/token?grant_type=refresh_token",{method:"POST",
+        headers:{apikey:CHAVE,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:ler("conta-token").r})});
+      if(n.ok){ var d=await n.json(); localStorage.setItem("conta-token",JSON.stringify({a:d.access_token,r:d.refresh_token,id:s.id})); return chamar(caminho,op,true); }
+      if(n.status===400||n.status===401){ localStorage.removeItem("conta-token"); location.reload(); }
+    }
+    if(!r.ok) throw new Error("sync "+r.status);
+    return r.json();
+  }
+  function aplicar(linha){
+    parado=true;
+    chaves().forEach(function(k){localStorage.removeItem(k);});
+    Object.keys(linha.dados).forEach(function(k){localStorage.setItem(k,linha.dados[k]);});
+    if(!semEstudo(linha.dados)) localStorage.removeItem("conta-vazia:"+s.id);
+    localStorage.setItem(META,JSON.stringify({v:linha.versao,h:marca(linha.dados)}));
+    Storage.prototype.setItem=function(){}; /* a tela antiga não pode gravar por cima */
+    location.reload();
+  }
+  async function sincronizar(consultar){
+    if(ocupado||parado) return;
+    var local=foto(), h=marca(local), m=ler(META), mudou=m?m.h!==h:!semEstudo(local);
+    if(!consultar&&!mudou) return;
+    ocupado=true;
+    try{
+      var base="/rest/v1/progresso?user_id=eq."+s.id;
+      var linha=(await chamar(base+"&select=dados,versao"))[0];
+      if(linha&&(!m||linha.versao!==m.v)){
+        if(marca(linha.dados)===h) localStorage.setItem(META,JSON.stringify({v:linha.versao,h:h}));
+        else if(!mudou||confirm("Seu estudo na conta é diferente do que está neste aparelho.\n\nOK: usar o da conta.\nCancelar: manter o deste aparelho e enviar para a conta.")){
+          if(mudou) localStorage.setItem("dados:copia-"+s.id,JSON.stringify(local));
+          aplicar(linha);
+        }
+        else await enviar(local,h,linha.versao);
+      }
+      else if(mudou) await enviar(local,h,linha?linha.versao:null);
+    }catch(e){ console.warn("Sincronização:",e.message); }
+    ocupado=false;
+  }
+  async function enviar(dados,h,versao){
+    var nova=Date.now(), r;
+    if(versao===null) r=await chamar("/rest/v1/progresso",{method:"POST",body:JSON.stringify({user_id:s.id,dados:dados,versao:nova})});
+    else r=await chamar("/rest/v1/progresso?user_id=eq."+s.id+"&versao=eq."+versao,{method:"PATCH",body:JSON.stringify({dados:dados,versao:nova})});
+    if(r.length) localStorage.setItem(META,JSON.stringify({v:nova,h:h}));
+  }
+  sincronizar(true);
+  setInterval(function(){sincronizar(false);},4000);
+  document.addEventListener("visibilitychange",function(){ sincronizar(document.visibilityState==="visible"); });
+  window.addEventListener("online",function(){sincronizar(true);});
 })();
 </script>
 </body>
