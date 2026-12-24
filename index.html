@@ -10386,8 +10386,7 @@ document.addEventListener("DOMContentLoaded",function(){
   var CHAVE="sb_publishable_yTbTERabKSjUchIyb6BrYg_WcvbZ86U";
   var box=document.createElement("div"); box.className="edital-card"; box.style.marginTop="14px";
   box.innerHTML='<h3>Estudar a partir de um PDF</h3><p>A inteligência artificial pode errar: confira no PDF. Não envie documentos pessoais.</p>'+
-   '<p>Código de acesso:<br><input type="password" id="ia-cod" style="width:100%"></p>'+
-   '<p><input type="file" id="ia-pdf" accept="application/pdf"></p>'+
+      '<p><input type="file" id="ia-pdf" accept="application/pdf"></p>'+
    '<p>Nível: <select id="ia-niv"><option>fácil</option><option selected>médio</option><option value="igual ao de prova de concurso">de prova</option></select></p>'+
    '<button type="button" class="btn" id="ia-ok">Criar estudo</button><div id="ia-msg" role="status" style="margin:8px 0"></div><div id="ia-res"></div>';
   document.getElementById("screen-mais").appendChild(box);
@@ -10412,21 +10411,21 @@ document.addEventListener("DOMContentLoaded",function(){
       });
     });
   }
-  try{ $("ia-cod").value=localStorage.getItem("ia-codigo")||""; var g=localStorage.getItem("ia-estudo"); if(g) mostrar(JSON.parse(g)); }catch(e){}
+  try{ var g=localStorage.getItem("ia-estudo"); if(g) mostrar(JSON.parse(g)); }catch(e){}
   $("ia-ok").onclick=function(){
-    var f=$("ia-pdf").files[0], cod=$("ia-cod").value.trim(), msg=$("ia-msg"), botao=this;
-    if(!f||!cod){msg.textContent="Escolha o PDF e digite o código.";return;}
+    var f=$("ia-pdf").files[0], msg=$("ia-msg"), botao=this;
+    if(!f){msg.textContent="Escolha o PDF.";return;}
     if(f.size>10*1024*1024){msg.textContent="O PDF precisa ter até 10 MB.";return;}
     botao.disabled=true; msg.textContent="Lendo o PDF e criando o estudo. Pode demorar alguns minutos…";
     var leitor=new FileReader();
     leitor.onload=async function(){
       try{
-        var r=await fetch(URL_IA,{method:"POST",headers:{"Content-Type":"application/json",apikey:CHAVE,"x-codigo":cod},
+        var r=await fetch(URL_IA,{method:"POST",headers:{"Content-Type":"application/json",apikey:CHAVE},
           body:JSON.stringify({pdf:leitor.result.split(",")[1],nivel:$("ia-niv").value})});
         var d=await r.json();
         if(!r.ok||!d.assuntos) throw new Error(d.erro||d.message||"Não deu certo. Confira a função no Supabase.");
         mostrar(d); msg.textContent="Pronto! Toque em um assunto para ler e responder.";
-        try{localStorage.setItem("ia-codigo",cod);localStorage.setItem("ia-estudo",JSON.stringify(d));}catch(e){}
+        try{localStorage.setItem("ia-estudo",JSON.stringify(d));}catch(e){}
       }catch(e){msg.textContent=e.message;}
       botao.disabled=false;
     };
