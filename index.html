@@ -9556,6 +9556,7 @@ function buildSimulado(num){
     /* mesma ordem embaralhada nos dois: o simulado 2 continua
        de onde o 1 parou (sem repetir, enquanto o banco aguentar) */
     var shuffled=seededShuffle(pool, state.id+"|sim|"+disc.key);
+    shuffled.sort(function(x,y){return (y.q.real?1:0)-(x.q.real?1:0);}); /* questões reais primeiro */
     var start = num===2 ? Math.min(need, Math.max(0, shuffled.length-need)) : 0;
     var picked=shuffled.slice(start, start+need);
     if(picked.length<need) picked=picked.concat(shuffled.slice(0, need-picked.length));
@@ -10271,6 +10272,166 @@ document.addEventListener("DOMContentLoaded",function(){
     tocarVideo(tema,function(){ if(frase) toast(frase); });
   });
   marcar();
+})();
+</script>
+<script>
+(function(){
+  var KEY="provas-importadas", CDN="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+  function ler(){try{return JSON.parse(localStorage.getItem(KEY))||[];}catch(e){return [];}}
+  var poolBase=window.questionPoolForDisc, adaptBase=window.adaptQuestion;
+  window.questionPoolForDisc=function(disc){
+    var reais=[];
+    ler().forEach(function(p){ if(p.plano!==state.id) return;
+      p.qs.forEach(function(x){ if(x.disc!==disc.key) return;
+        var q=[x.e,x.o,x.c,"é o gabarito informado para esta questão. Fonte: "+p.nome+", questão "+x.n+".",[],""];
+        q.real=true; reais.push({q:q,tema:p.nome}); });
+    });
+    return reais.concat(poolBase(disc));
+  };
+  window.adaptQuestion=function(q,prof,seed){ return q.real?q:adaptBase(q,prof,seed); };
+  function pdfjs(){
+    if(window.pdfjsLib) return Promise.resolve();
+    return new Promise(function(ok,no){var s=document.createElement("script");s.src=CDN+"pdf.min.js";
+      s.onload=function(){pdfjsLib.GlobalWorkerOptions.workerSrc=CDN+"pdf.worker.min.js";ok();};s.onerror=no;document.head.appendChild(s);});
+  }
+  /* lê o PDF respeitando duas colunas: esquerda inteira, depois direita */
+  async function texto(file){
+    await pdfjs();
+    var doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise, out=[];
+    for(var n=1;n<=doc.numPages;n++){
+      var pg=await doc.getPage(n), meio=pg.getViewport({scale:1}).width/2, it=(await pg.getTextContent()).items;
+      [0,1].forEach(function(col){
+        var linhas={};
+        it.forEach(function(i){ if((i.transform[4]<meio-10?0:1)!==col||!i.str.trim()) return;
+          var y=Math.round(i.transform[5]/3); (linhas[y]=linhas[y]||[]).push(i); });
+        Object.keys(linhas).sort(function(a,b){return b-a;}).forEach(function(y){
+          out.push(linhas[y].sort(function(a,b){return a.transform[4]-b.transform[4];}).map(function(i){return i.str;}).join(" "));
+        });
+      });
+    }
+    return out.join("\n").replace(/^.*(IV\/UFG|CONCURSO PÚBLICO).*$/gm,"");
+  }
+  function limpa(s){return s.replace(/\s+/g," ").trim();}
+  function questoes(t){
+    var partes=t.split(/QUEST[ÃA]O\s+(\d{1,3})\b/), qs=[], apoios=[];
+    function apoio(bloco){
+      var i=bloco.search(/Leia\s+(o|os)\s+(Textos?|Casos?)/i); if(i<0) return bloco;
+      var a=bloco.slice(i), m=a.match(/quest(?:ões|ão)\D{0,8}(\d+)(?:\D{1,8}(\d+))?/i);
+      if(m) apoios.push({de:+m[1],ate:+(m[2]||m[1]),t:limpa(a)});
+      return bloco.slice(0,i);
+    }
+    apoio(partes[0]);
+    for(var i=1;i<partes.length;i+=2){
+      var n=+partes[i], p=apoio(partes[i+1]).split(/\(([A-E])\)/);
+      if(p.length<9) continue;
+      var o=[]; for(var j=2;j<p.length;j+=2) o.push(limpa(p[j]));
+      var ctx=apoios.filter(function(a){return n>=a.de&&n<=a.ate;}).map(function(a){return a.t;}).join("\n");
+      qs.push({n:n,e:(ctx?ctx+"\n\n":"")+limpa(p[0]),o:o});
+    }
+    return qs;
+  }
+  var tela=document.getElementById("screen-mais"), box=document.createElement("div");
+  box.className="edital-card"; box.style.marginTop="14px";
+  box.innerHTML='<h3>Adicionar prova ou edital</h3>'+
+   '<p>Prova em PDF:<br><input type="file" id="pv-pdf" accept="application/pdf"></p>'+
+   '<p>Gabarito definitivo (ex.: 1A 2C 3X, com X nas anuladas):<br><textarea id="pv-gab" rows="3" style="width:100%"></textarea></p>'+
+   '<div id="pv-disc"></div><button type="button" class="btn" id="pv-ok">Adicionar prova</button>'+
+   '<div id="pv-msg" role="status" style="margin:8px 0"></div><div id="pv-lista"></div><hr>'+
+   '<p>Edital em PDF (mostra o conteúdo para copiar os assuntos):<br><input type="file" id="pv-ed" accept="application/pdf"></p>'+
+   '<textarea id="pv-edt" rows="8" style="width:100%" hidden></textarea>';
+  tela.appendChild(box);
+  function $(id){return document.getElementById(id);}
+  function pinta(){
+    var ini=1;
+    $("pv-disc").innerHTML="<p>Confira em quais números cai cada matéria:</p>"+state.disciplines.map(function(d){
+      var q=d.questions||0, de=q?ini:"", ate=q?ini+q-1:""; ini+=q;
+      return '<p data-k="'+d.key+'"><span></span> de <input type="number" style="width:64px" value="'+de+'"> até <input type="number" style="width:64px" value="'+ate+'"></p>';
+    }).join("");
+    $("pv-disc").querySelectorAll("p[data-k] span").forEach(function(s,i){s.textContent=state.disciplines[i].name;});
+    var l=$("pv-lista"); l.textContent="";
+    ler().forEach(function(p,i){ if(p.plano!==state.id) return;
+      var b=document.createElement("button"); b.type="button"; b.className="btn"; b.textContent="Remover: "+p.nome+" ("+p.qs.length+" questões)";
+      b.onclick=function(){var a=ler();a.splice(i,1);localStorage.setItem(KEY,JSON.stringify(a));pinta();}; l.appendChild(b); });
+  }
+  new MutationObserver(function(){ if(tela.classList.contains("active")) pinta(); }).observe(tela,{attributes:true,attributeFilter:["class"]});
+  pinta();
+  $("pv-ok").onclick=async function(){
+    var f=$("pv-pdf").files[0], msg=$("pv-msg"), gab={};
+    $("pv-gab").value.toUpperCase().replace(/(\d+)\s*[-.:)]?\s*([A-EX])\b/g,function(_,n,l){gab[+n]=l;});
+    if(!f||!Object.keys(gab).length){msg.textContent="Escolha a prova e preencha o gabarito.";return;}
+    msg.textContent="Lendo a prova…";
+    try{
+      var todas=questoes(await texto(f)), qs=[];
+      todas.forEach(function(q){
+        var c="ABCDE".indexOf(gab[q.n]||"X"), disc=null;
+        $("pv-disc").querySelectorAll("p[data-k]").forEach(function(p){var v=p.querySelectorAll("input");if(q.n>=+v[0].value&&q.n<=+v[1].value)disc=p.getAttribute("data-k");});
+        if(c>=0&&c<q.o.length&&disc){q.c=c;q.disc=disc;qs.push(q);}
+      });
+      if(!qs.length){msg.textContent="Não consegui separar questões deste PDF. Ele pode ser uma imagem ou ter outro formato.";return;}
+      var a=ler().filter(function(p){return !(p.plano===state.id&&p.nome===f.name);});
+      a.push({plano:state.id,nome:f.name,qs:qs}); localStorage.setItem(KEY,JSON.stringify(a));
+      pinta(); msg.textContent=qs.length+" questões adicionadas aos simulados. Ficaram de fora "+(todas.length-qs.length)+". Confira algumas com o PDF.";
+    }catch(e){msg.textContent="Não foi possível ler ou salvar. Verifique a internet e o arquivo.";}
+  };
+  $("pv-ed").onchange=async function(){
+    var a=$("pv-edt"); a.hidden=false; a.value="Lendo o edital…";
+    try{var t=await texto(this.files[0]), i=t.toUpperCase().lastIndexOf("CONTEÚDO PROGRAMÁTICO"); a.value=i<0?t:t.slice(i);}
+    catch(e){a.value="Não foi possível ler este PDF.";}
+  };
+})();
+</script>
+<script>
+(function(){
+  var URL_IA="https://peckvwvsijmknuliplbv.supabase.co/functions/v1/estudos-ia";
+  var CHAVE="sb_publishable_yTbTERabKSjUchIyb6BrYg_WcvbZ86U";
+  var box=document.createElement("div"); box.className="edital-card"; box.style.marginTop="14px";
+  box.innerHTML='<h3>Estudar a partir de um PDF</h3><p>A inteligência artificial pode errar: confira no PDF. Não envie documentos pessoais.</p>'+
+   '<p>Código de acesso:<br><input type="password" id="ia-cod" style="width:100%"></p>'+
+   '<p><input type="file" id="ia-pdf" accept="application/pdf"></p>'+
+   '<p>Nível: <select id="ia-niv"><option>fácil</option><option selected>médio</option><option value="igual ao de prova de concurso">de prova</option></select></p>'+
+   '<button type="button" class="btn" id="ia-ok">Criar estudo</button><div id="ia-msg" role="status" style="margin:8px 0"></div><div id="ia-res"></div>';
+  document.getElementById("screen-mais").appendChild(box);
+  function $(id){return document.getElementById(id);}
+  function el(tag,texto,pai){var e=document.createElement(tag);e.textContent=texto;pai.appendChild(e);return e;}
+  function mostrar(d){
+    var r=$("ia-res"); r.textContent="";
+    d.assuntos.forEach(function(a){
+      var s=el("details","",r); el("summary",a.titulo,s).style.fontWeight="700";
+      el("p",a.resumo,s).style.whiteSpace="pre-line";
+      a.perguntas.forEach(function(q,n){
+        var bloco=el("div","",s); bloco.style.margin="16px 0";
+        el("p",(n+1)+". "+q.enunciado+(q.real?" (questão do PDF)":" (criada pela IA)"),bloco).style.whiteSpace="pre-line";
+        var botoes=q.alternativas.map(function(t,i){
+          var b=el("button",t,bloco); b.type="button"; b.className="btn"; b.style.cssText="display:block;width:100%;margin:6px 0;text-align:left;white-space:normal;height:auto";
+          b.onclick=function(){
+            botoes.forEach(function(x){x.disabled=true;});
+            el("p",(i===q.correta?"✅ Certo! ":"❌ Errado. A certa é: "+q.alternativas[q.correta]+". ")+q.explicacao+" (página "+q.pagina+")",bloco);
+          };
+          return b;
+        });
+      });
+    });
+  }
+  try{ $("ia-cod").value=localStorage.getItem("ia-codigo")||""; var g=localStorage.getItem("ia-estudo"); if(g) mostrar(JSON.parse(g)); }catch(e){}
+  $("ia-ok").onclick=function(){
+    var f=$("ia-pdf").files[0], cod=$("ia-cod").value.trim(), msg=$("ia-msg"), botao=this;
+    if(!f||!cod){msg.textContent="Escolha o PDF e digite o código.";return;}
+    if(f.size>10*1024*1024){msg.textContent="O PDF precisa ter até 10 MB.";return;}
+    botao.disabled=true; msg.textContent="Lendo o PDF e criando o estudo. Pode demorar alguns minutos…";
+    var leitor=new FileReader();
+    leitor.onload=async function(){
+      try{
+        var r=await fetch(URL_IA,{method:"POST",headers:{"Content-Type":"application/json",apikey:CHAVE,"x-codigo":cod},
+          body:JSON.stringify({pdf:leitor.result.split(",")[1],nivel:$("ia-niv").value})});
+        var d=await r.json();
+        if(!r.ok||!d.assuntos) throw new Error(d.erro||d.message||"Não deu certo. Confira a função no Supabase.");
+        mostrar(d); msg.textContent="Pronto! Toque em um assunto para ler e responder.";
+        try{localStorage.setItem("ia-codigo",cod);localStorage.setItem("ia-estudo",JSON.stringify(d));}catch(e){}
+      }catch(e){msg.textContent=e.message;}
+      botao.disabled=false;
+    };
+    leitor.readAsDataURL(f);
+  };
 })();
 </script>
 </body>
