@@ -3410,7 +3410,12 @@ function fallbackWelcomeVoice(){
     voiceSpokenWelcome=false;
   }
 }
-function playWelcomeAudio(force){
+function playWelcomeAudio(){
+  /* o áudio gravado diz “Rose”: só toca para ela */
+  try{ if(!/^rose\b/i.test(JSON.parse(localStorage.getItem("conta-sessao")).nome)) return; }catch(e){ return; }
+  return tocarBoasVindas.apply(this,arguments);
+}
+function tocarBoasVindas(force){
   if(!root.game.voiceWelcome) return false;
   if(!currentWelcomeVoice) selectWelcomeVoice(false);
   var audio=document.getElementById("welcome-audio");
@@ -10295,7 +10300,8 @@ document.addEventListener("DOMContentLoaded",function(){
       s.onload=function(){pdfjsLib.GlobalWorkerOptions.workerSrc=CDN+"pdf.worker.min.js";ok();};s.onerror=no;document.head.appendChild(s);});
   }
   /* lê o PDF respeitando duas colunas: esquerda inteira, depois direita */
-  async function texto(file){
+  window.lerPDF=texto;
+ async function texto(file){
     await pdfjs();
     var doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise, out=[];
     for(var n=1;n<=doc.numPages;n++){
@@ -10431,6 +10437,490 @@ document.addEventListener("DOMContentLoaded",function(){
     };
     leitor.readAsDataURL(f);
   };
+})();
+</script>
+<style>
+#lg{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;overflow:auto;background:linear-gradient(160deg,#a8265f,#5a0f33);color:#24101a}
+#lg button,#lg input{font-family:inherit}
+#lg .lg-topo{position:relative;flex:none;text-align:center;color:#fff;padding:calc(env(safe-area-inset-top,0px) + 18px) 20px 0}
+#lg .lg-topo b{font-size:14px;font-weight:600;opacity:.85}
+#lg .lg-topo .mascot{display:block;width:128px;height:136px;margin:8px auto -18px;position:relative;z-index:1;animation:lg-boia 3.6s ease-in-out infinite}
+#lg .lg-volta{position:absolute;left:14px;top:calc(env(safe-area-inset-top,0px) + 10px);width:40px;height:40px;border:0;border-radius:50%;background:#ffffff24;color:#fff;font-size:22px;cursor:pointer}
+#lg .lg-folha{flex:1;background:#fff;border-radius:32px 32px 0 0;padding:34px 24px calc(env(safe-area-inset-bottom,0px) + 24px);animation:lg-sobe .5s cubic-bezier(.2,.8,.2,1)}
+#lg .lg-passo{max-width:380px;margin:0 auto;animation:lg-entra .35s cubic-bezier(.2,.8,.2,1) both}
+#lg .lg-passo.volta{animation-name:lg-entra-v}#lg .lg-passo.sai{animation:lg-sai .18s ease-in forwards}
+#lg .lg-pontos{display:flex;gap:6px;margin-bottom:16px}#lg .lg-pontos i{height:4px;flex:1;border-radius:9px;background:#f1e3e9}#lg .lg-pontos i.on{background:#a8265f}
+#lg h2{margin:0;font-size:26px;letter-spacing:-.5px;line-height:1.2}#lg p{margin:6px 0 20px;color:#7b6570;font-size:15px}
+#lg .lg-campo{position:relative;margin-bottom:12px}
+#lg input{box-sizing:border-box;width:100%;height:60px;padding:22px 52px 6px 16px;border:1.5px solid transparent;border-radius:16px;background:#f6f1f3;color:#24101a;font-size:17px;outline:0;transition:.2s}
+#lg input:focus{background:#fff;border-color:#a8265f;box-shadow:0 0 0 4px #a8265f1f}
+#lg label{position:absolute;left:17px;top:19px;color:#8d7883;pointer-events:none;transition:.18s;transform-origin:left}
+#lg input:focus+label,#lg input:not(:placeholder-shown)+label{transform:translateY(-11px) scale(.74)}
+#lg .lg-olho{position:absolute;right:8px;top:10px;width:40px;height:40px;border:0;background:none;color:#8d7883;cursor:pointer}
+#lg .lg-olho[aria-pressed=true]{color:#a8265f}#lg .lg-olho[aria-pressed=true] .risco{display:none}
+#lg .lg-forca{height:4px;border-radius:9px;background:#f1e3e9;margin:0 4px}#lg .lg-forca i{display:block;height:100%;width:0;border-radius:9px;transition:.3s}
+#lg .lg-dica{font-size:13px;margin:6px 4px 0;min-height:18px;color:#7b6570}
+#lg .lg-erro{color:#b3261e;min-height:20px;font-size:14px;margin:6px 4px}
+#lg .lg-erro.treme{animation:lg-treme .35s}
+#lg .lg-ok{display:flex;justify-content:center;align-items:center;width:100%;height:56px;border:0;border-radius:18px;background:linear-gradient(120deg,#b32a66,#7d1745);color:#fff;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 10px 24px #8c1d4f40;transition:transform .12s}
+#lg .lg-ok:active{transform:scale(.97)}
+#lg .lg-ok.carrega{color:transparent;pointer-events:none}#lg .lg-ok.carrega:after{content:"";position:absolute;width:22px;height:22px;border:3px solid #ffffff66;border-top-color:#fff;border-radius:50%;animation:lg-gira .7s linear infinite}
+#lg .lg-ok{position:relative}
+#lg .lg-link{display:block;margin:18px auto 0;border:0;background:none;color:#7b6570;font-size:15px;cursor:pointer}#lg .lg-link strong{color:#a8265f}
+#lg .lg-certo{display:block;width:84px;margin:10px auto 16px;text-align:center}
+#lg .lg-certo path{stroke-dasharray:40;stroke-dashoffset:40;animation:lg-risca .5s .2s forwards}
+@keyframes lg-boia{50%{transform:translateY(-6px)}}
+@keyframes lg-sobe{from{transform:translateY(60px);opacity:0}}
+@keyframes lg-entra{from{transform:translateX(44px);opacity:0}}
+@keyframes lg-entra-v{from{transform:translateX(-44px);opacity:0}}
+@keyframes lg-sai{to{transform:translateX(-30px);opacity:0}}
+@keyframes lg-treme{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes lg-gira{to{transform:rotate(1turn)}}
+@keyframes lg-risca{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){#lg *{animation-duration:.01s!important;transition:none!important}}
+</style>
+<script>
+(function(){
+  var URL_SB="https://peckvwvsijmknuliplbv.supabase.co", CHAVE="sb_publishable_yTbTERabKSjUchIyb6BrYg_WcvbZ86U";
+  var SESSAO="conta-sessao", DONO="conta-dono";
+  function sessao(){try{return JSON.parse(localStorage.getItem(SESSAO));}catch(e){return null;}}
+  function api(caminho,corpo){
+    return fetch(URL_SB+caminho,{method:"POST",headers:{apikey:CHAVE,"Content-Type":"application/json"},body:JSON.stringify(corpo)})
+      .then(function(r){return r.json().then(function(d){ if(!r.ok) throw new Error(d.error_code||d.code||d.msg||"erro"); return d; });});
+  }
+  /* cada conta tem seu próprio progresso no aparelho */
+  function entrar(user){
+    var dono=localStorage.getItem(DONO), m=user.user_metadata||{};
+    if(dono!==user.id){
+      /* o que está no aparelho não é desta conta: guarda à parte (sem dono = testes antigos) */
+      var meus=Object.keys(localStorage).filter(function(k){return !/^(conta-|dados:)/.test(k)&&k!=="tema-cor";}), velho={};
+      meus.forEach(function(k){velho[k]=localStorage.getItem(k);});
+      var caixa="dados:"+(dono||"antigo");
+      if(meus.length&&(dono||!localStorage.getItem(caixa))) localStorage.setItem(caixa,JSON.stringify(velho));
+      meus.forEach(function(k){localStorage.removeItem(k);});
+      var novo=JSON.parse(localStorage.getItem("dados:"+user.id)||"{}");
+      Object.keys(novo).forEach(function(k){localStorage.setItem(k,novo[k]);});
+      localStorage.removeItem("dados:"+user.id);
+      if(!novo["plataforma-estudos-agente-educativo-v1"]) localStorage.setItem("conta-vazia:"+user.id,"1");
+    }
+    localStorage.setItem(DONO,user.id);
+    localStorage.setItem(SESSAO,JSON.stringify({id:user.id,nome:m.nome||m.usuario||"você",usuario:m.usuario}));
+    Storage.prototype.setItem=function(){}; /* impede o app antigo de gravar por cima antes de recarregar */
+    location.reload();
+  }
+  function trocarNome(nome){
+    function troca(raiz){
+      var w=document.createTreeWalker(raiz,NodeFilter.SHOW_TEXT), n=raiz.nodeType===3?raiz:w.nextNode();
+      while(n){ if(n.nodeValue.indexOf("Rose")>=0 && !/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName)){
+        var v=n.nodeValue.replace(/\bRose\b/g,function(){return nome;}); if(v!==n.nodeValue) n.nodeValue=v; }
+        n=w.nextNode(); }
+    }
+    if(/\bRose\b/.test(nome)) return;
+    troca(document.body);
+    new MutationObserver(function(ms){ms.forEach(function(m){ if(m.type==="characterData") troca(m.target); else m.addedNodes.forEach(troca); });})
+      .observe(document.body,{childList:true,subtree:true,characterData:true});
+  }
+  var s=sessao();
+  if(s){
+    trocarNome(s.nome);
+    var sair=document.createElement("button"); sair.type="button"; sair.className="btn"; sair.style.marginTop="14px";
+    sair.textContent="Sair da conta (@"+s.usuario+")";
+    sair.onclick=function(){localStorage.removeItem(SESSAO);location.reload();};
+    document.getElementById("screen-mais").appendChild(sair);
+    var zerar=document.createElement("button"), armado=false; zerar.type="button"; zerar.className="btn"; zerar.style.margin="14px 0 0 8px";
+    zerar.textContent="Começar do zero";
+    zerar.onclick=function(){
+      if(!armado){ armado=true; zerar.textContent="Apagar todo o meu estudo? Toque de novo"; setTimeout(function(){armado=false;zerar.textContent="Começar do zero";},5000); return; }
+      Object.keys(localStorage).filter(function(k){return !/^(conta-|dados:)/.test(k)&&k!=="tema-cor";}).forEach(function(k){localStorage.removeItem(k);});
+      localStorage.setItem("conta-vazia:"+s.id,"1");
+      Storage.prototype.setItem=function(){}; location.reload();
+    };
+    document.getElementById("screen-mais").appendChild(zerar);
+    return;
+  }
+  var tela=document.createElement("div"); tela.id="lg"; tela.setAttribute("role","dialog"); tela.setAttribute("aria-modal","true"); document.body.appendChild(tela);
+  var dados={};
+  var passos=[
+    {k:"nome",t:"Como quer ser chamado?",s:"Esse nome aparece na tela inicial.",p:"Seu nome",tipo:"text",ac:"given-name",ok:function(v){return v.length>=1&&v.length<=30;},erro:"Digite seu nome (até 30 letras)."},
+    {k:"usuario",t:"Crie seu nome de usuário",s:"Letras, números, ponto ou _.",p:"@usuario",tipo:"text",ac:"username",ok:function(v){return /^[a-z0-9_.]{3,20}$/.test(v);},erro:"Use de 3 a 20 letras, números, ponto ou _."},
+    {k:"email",t:"Qual é o seu e-mail?",s:"Você pode entrar com ele ou com o nome de usuário.",p:"E-mail",tipo:"email",ac:"email",ok:function(v){return /^\S+@\S+\.\S+$/.test(v);},erro:"Confira o e-mail."},
+    {k:"senha",t:"Crie uma senha",s:"Pelo menos 8 caracteres.",p:"Senha",tipo:"password",ac:"new-password",ok:function(v){return v.length>=8;},erro:"A senha precisa de 8 caracteres ou mais."}
+  ];
+  var OLHO='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="risco" d="M4 4l16 16"/></svg>';
+  tela.innerHTML='<div class="lg-topo"><button type="button" class="lg-volta" aria-label="Voltar" hidden>‹</button><b>Plataforma de Estudos</b>'+(window.mascotSVG?mascotSVG("idle"):"")+'</div><div class="lg-folha"></div>';
+  var folha=tela.querySelector(".lg-folha"), volta=tela.querySelector(".lg-volta"), vez=0;
+  function trocar(html,voltando,pronto){
+    var antigo=folha.firstElementChild, minha=++vez;
+    if(antigo) antigo.classList.add("sai");
+    setTimeout(function(){
+      if(minha!==vez) return;
+      folha.innerHTML='<div class="lg-passo'+(voltando?" volta":"")+'">'+html+'</div>';
+      pronto();
+    },antigo?180:0);
+  }
+  function campo(id,tipo,rotulo,ac){
+    return '<div class="lg-campo"><input id="'+id+'" type="'+tipo+'" placeholder=" " autocomplete="'+ac+'" autocapitalize="none" spellcheck="false"><label for="'+id+'">'+rotulo+'</label>'+
+      (tipo==="password"?'<button type="button" class="lg-olho" aria-label="Mostrar senha" aria-pressed="false">'+OLHO+'</button>':"")+'</div>';
+  }
+  function ligarOlho(){
+    var o=folha.querySelector(".lg-olho"); if(!o) return;
+    o.onclick=function(){
+      var i=o.parentNode.querySelector("input"), ver=i.type==="password";
+      i.type=ver?"text":"password"; o.setAttribute("aria-pressed",ver); o.setAttribute("aria-label",ver?"Esconder senha":"Mostrar senha"); i.focus();
+    };
+  }
+  function erro(t){var e=folha.querySelector(".lg-erro"); e.textContent=t; e.classList.remove("treme"); if(t){void e.offsetWidth; e.classList.add("treme");}}
+  function ocupado(b,sim){b.classList.toggle("carrega",sim); b.disabled=sim;}
+  function comemorar(user){
+    volta.hidden=true;
+    var nome=((user.user_metadata||{}).nome||"").replace(/[<>&]/g,"");
+    trocar('<span class="lg-certo"><svg viewBox="0 0 52 52" width="84"><circle cx="26" cy="26" r="26" fill="#a8265f"/><path d="M15 27l8 8 15-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg></span><h2 style="text-align:center">Tudo pronto, '+nome+'!</h2><p style="text-align:center">Vamos estudar.</p>',false,function(){ setTimeout(function(){entrar(user);},1300); });
+  }
+  function cadastro(n,voltando){
+    var c=passos[n], pontos=passos.map(function(_,i){return '<i class="'+(i<=n?"on":"")+'"></i>';}).join("");
+    trocar('<div class="lg-pontos">'+pontos+'</div><h2>'+c.t+'</h2><p>'+c.s+'</p><form novalidate>'+campo("lg-v",c.tipo,c.p,c.ac)+
+      (c.k==="senha"?'<div class="lg-forca"><i></i></div>':"")+'<div class="lg-dica" aria-live="polite"></div><div class="lg-erro" role="alert"></div><button type="submit" class="lg-ok">'+(n===3?"Criar conta":"Continuar")+'</button></form>'+
+      (n?"":'<button type="button" class="lg-link">Já tem conta? <strong>Entrar</strong></button>'),voltando,function(){
+      var i=folha.querySelector("input"), b=folha.querySelector(".lg-ok"), dica=folha.querySelector(".lg-dica"), link=folha.querySelector(".lg-link"), espera;
+      volta.hidden=!n; volta.onclick=function(){cadastro(n-1,true);};
+      if(link) link.onclick=function(){login();};
+      ligarOlho(); i.value=dados[c.k]||""; i.focus({preventScroll:true});
+      i.oninput=function(){
+        erro("");
+        var v=i.value;
+        if(c.k==="senha"){
+          var f=(v.length>=8)+(v.length>=12)+/\d/.test(v)+/[^a-zA-Z0-9]|[A-Z]/.test(v), barra=folha.querySelector(".lg-forca i");
+          barra.style.width=(v?Math.max(1,f)*25:0)+"%"; barra.style.background=f<2?"#d9534f":f<3?"#e0a11b":"#2e9d64";
+          dica.textContent=!v?"":v.length<8?"Faltam "+(8-v.length)+" caracteres":f<3?"Senha razoável":"Senha forte";
+        }
+        if(c.k==="usuario"){
+          clearTimeout(espera); dica.textContent="";
+          v=v.trim().replace(/^@/,"").toLowerCase(); if(!c.ok(v)) return;
+          espera=setTimeout(function(){ api("/rest/v1/rpc/usuario_livre",{nome_usuario:v}).then(function(livre){
+            if(i.value.trim().replace(/^@/,"").toLowerCase()===v){ dica.textContent=livre?"✓ @"+v+" está disponível":"@"+v+" já está em uso"; dica.style.color=livre?"#1f7a4d":"#b3261e"; }
+          }).catch(function(){}); },400);
+        }
+      };
+      folha.querySelector("form").onsubmit=async function(ev){
+        ev.preventDefault();
+        var v=c.k==="senha"?i.value:i.value.trim(); if(c.k==="usuario") v=v.replace(/^@/,"").toLowerCase();
+        if(!c.ok(v)) return erro(c.erro);
+        dados[c.k]=v; ocupado(b,true); erro("");
+        try{
+          if(c.k==="usuario" && !(await api("/rest/v1/rpc/usuario_livre",{nome_usuario:v}))){ocupado(b,false);return erro("Esse usuário já existe. Tente outro.");}
+          if(n<3) return cadastro(n+1);
+          var d=await api("/auth/v1/signup",{email:dados.email,password:v,data:{nome:dados.nome,usuario:dados.usuario}});
+          if(d.user&&d.user.id||d.id) localStorage.setItem("conta-vazia:"+((d.user||d).id),"1"); /* conta nova começa limpa */
+          if(d.access_token) comemorar(d.user); else login("Conta criada! Confirme pelo link enviado ao seu e-mail.");
+        }catch(e){ ocupado(b,false); var motivos={user_already_exists:"Esse e-mail já tem conta. Toque em voltar e entre.",email_exists:"Esse e-mail já tem conta.",over_email_send_rate_limit:"Muitos e-mails enviados. Desligue Confirm email no Supabase ou espere.",over_request_rate_limit:"Muitas tentativas. Espere alguns minutos.",weak_password:"Senha fraca. Use letras e números.",email_address_invalid:"Esse e-mail não foi aceito.",signup_disabled:"O cadastro está desligado no Supabase.",unexpected_failure:"Erro no banco: o usuário pode já existir ou o SQL está incompleto."};
+          console.error("Cadastro:",e.message);
+          erro(motivos[e.message]||"Não deu certo (código: "+e.message+")."); }
+      };
+    });
+  }
+  function login(aviso){
+    trocar('<h2>Que bom te ver!</h2><p>'+(aviso||"Entre para continuar estudando.")+'</p><form novalidate>'+campo("lg-e","text","Usuário ou e-mail","username")+campo("lg-s","password","Senha","current-password")+
+      '<div class="lg-erro" role="alert"></div><button type="submit" class="lg-ok">Entrar</button></form><button type="button" class="lg-link">Ainda não tem conta? <strong>Criar agora</strong></button>',true,function(){
+      volta.hidden=true; ligarOlho();
+      folha.querySelector(".lg-link").onclick=function(){cadastro(0);};
+      folha.querySelector("form").onsubmit=async function(ev){
+        ev.preventDefault(); var b=folha.querySelector(".lg-ok");
+        var quem=folha.querySelector("#lg-e").value.trim().replace(/^@/,""), senha=folha.querySelector("#lg-s").value;
+        if(!quem||!senha) return erro("Preencha os dois campos.");
+        ocupado(b,true); erro("");
+        try{
+          if(quem.indexOf("@")<0){ quem=await api("/rest/v1/rpc/email_para_entrar",{nome_usuario:quem,senha:senha}); if(!quem) throw new Error("errado"); }
+          comemorar((await api("/auth/v1/token?grant_type=password",{email:quem,password:senha})).user);
+        }catch(e){ ocupado(b,false); erro(e.message==="email_not_confirmed"?"Falta confirmar o e-mail desta conta.":"Usuário ou senha incorretos, ou sem internet."); }
+      };
+    });
+  }
+  localStorage.getItem(DONO)?login():cadastro(0);
+})();
+</script>
+<style>
+#screen-inicio.vazia>:not(#vz),body.sem-plano #screen-mais footer{display:none!important}
+#vz{text-align:center;padding:28px 6px;animation:vz-sobe .5s cubic-bezier(.2,.8,.2,1)}
+#vz .mascot{display:block;width:140px;height:148px;margin:0 auto 8px}
+#vz h2{margin:6px 0;font-size:26px;letter-spacing:-.5px}
+#vz>p{margin:6px auto 20px;max-width:320px;opacity:.75}
+#vz ol{list-style:none;counter-reset:p;margin:0 auto 22px;padding:6px 18px;max-width:360px;text-align:left;border-radius:22px;background:#8c1d4f12}
+#vz li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:12px 0}
+#vz li:before{content:counter(p);flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#a8265f;color:#fff;font-weight:700}
+#vz button{display:block;width:100%;max-width:360px;margin:10px auto 0;padding:16px;border:0;border-radius:18px;font:700 16px inherit;font-family:inherit;cursor:pointer;background:linear-gradient(120deg,#b32a66,#7d1745);color:#fff}
+#vz button.sec{background:none;color:inherit;font-weight:500;text-decoration:underline}
+@keyframes vz-sobe{from{opacity:0;transform:translateY(24px)}}
+</style>
+<script>
+(function(){
+  var s; try{s=JSON.parse(localStorage.getItem("conta-sessao"));}catch(e){}
+  if(!s) return;
+  var KEY="conta-vazia:"+s.id;
+  /* decide pelo conteúdo: só o plano de fábrica, sem nada estudado = conta nova */
+  var f=root.plans[0], feito=function(x){return x.done;};
+  if(root.plans.length!==1||!f.builtin) return;
+  if(!localStorage.getItem(KEY)&&(root.game.xp||f.items.some(feito)||f.topics.some(feito)||f.errors.length||f.sims.length)) return;
+  var home=document.getElementById("screen-inicio"), box=document.createElement("div"), inicial=state, vigia;
+  box.id="vz";
+  box.innerHTML=(window.mascotSVG?mascotSVG("idle"):"")+'<h2></h2><p>Sua área está limpinha. Que tal montar o seu plano de estudo?</p>'+
+    '<ol><li>Diga qual é o concurso ou cargo</li><li>Escolha a banca e os assuntos</li><li>Receba seu cronograma</li></ol>'+
+    '<button type="button">Criar meu plano</button>';
+  box.querySelector("h2").textContent="Oi, "+s.nome+"!";
+  home.appendChild(box); home.classList.add("vazia"); document.body.classList.add("sem-plano");
+  if(window.closeWelcome) closeWelcome();
+  var bts=box.querySelectorAll("button");
+  function liberar(){ localStorage.removeItem(KEY); home.classList.remove("vazia"); document.body.classList.remove("sem-plano"); box.remove(); clearInterval(vigia); document.removeEventListener("click",barrar,true); }
+  /* sem plano, as áreas que dependem dele ficam fechadas */
+  function barrar(e){
+    if(!e.target.closest('#screen-mais [data-goto],#nav-study,.bottom-nav [data-screen="cronograma"],.bottom-nav [data-screen="simulados"],.bottom-nav [data-nav="cronograma"],.bottom-nav [data-nav="simulados"],.bottom-nav .nav-btn:nth-child(2),.bottom-nav .nav-btn:nth-child(4)')) return;
+    e.preventDefault(); e.stopImmediatePropagation(); showScreen("inicio"); toast("Primeiro escolha um plano de estudo.");
+  }
+  document.addEventListener("click",barrar,true);
+  bts[0].onclick=function(){ document.getElementById("btn-new-plan").click(); };
+  vigia=setInterval(function(){ if(state===inicial) return;
+    /* plano novo criado: o modelo que veio de fábrica sai da lista */
+    root.plans=root.plans.filter(function(p){return p!==inicial;}); save(); liberar(); renderAll(); },300);
+})();
+</script>
+<style>
+#plan-step2>.note-box,#p-goto-paste{display:none!important}
+.proposal-disc ul,.proposal-disc>p:not(.p-meta){display:none}
+.proposal-disc{cursor:pointer;padding-top:10px!important;padding-bottom:10px!important}
+.proposal-disc h3:after{content:"+";margin-left:auto;padding-left:8px}
+.proposal-disc.aberto ul{display:block}.proposal-disc.aberto h3:after{content:"–"}
+#ed-pdf{display:block;text-align:center;margin:10px 0;cursor:pointer}
+#ed-mais summary{padding:12px;text-align:center;cursor:pointer}
+</style>
+<script>
+(function(){
+  function $(i){return document.getElementById(i);}
+  var lista=$("proposal-list"), ok=$("p-confirm"), resumo=$("proposal-summary");
+  var pdf=document.createElement("label"); pdf.id="ed-pdf"; pdf.className="btn big-btn";
+  pdf.innerHTML='Enviar o edital em PDF<input type="file" accept="application/pdf" hidden>';
+  var msg=document.createElement("p"); msg.setAttribute("role","status"); msg.style.textAlign="center";
+  var mais=document.createElement("details"); mais.id="ed-mais"; mais.innerHTML="<summary>Outras opções</summary>";
+  lista.after(pdf,msg,ok,mais);
+  mais.append($("p-personalize"),$("btn-search-edital"),$("paste-block"));
+  lista.addEventListener("click",function(e){var d=e.target.closest(".proposal-disc"); if(d) d.classList.toggle("aberto");});
+  /* resumo curto no lugar do parágrafo longo */
+  new MutationObserver(function(){
+    if(!proposal||resumo.querySelector("b")) return;
+    resumo.innerHTML="<b></b><br><span></span>";
+    resumo.firstChild.textContent=proposal.name;
+    resumo.lastChild.textContent="Prova em "+fmtShort(proposal.examDate)+(proposal.examEstimated?" (estimada)":"")+" · "+fmtDur(proposal.hoursPerDay*60)+" por dia. Toque numa matéria para ver os assuntos.";
+  }).observe(resumo,{childList:true});
+  var TIT=[[/portugu/i,"L[ÍI]NGUA PORTUGUESA|PORTUGU[ÊE]S"],[/inform/i,"INFORM[ÁA]TICA"],[/racioc|matem/i,"RACIOC[ÍI]NIO L[ÓO]GICO|MATEM[ÁA]TICA"],[/gerais|realidade/i,"CONHECIMENTOS GERAIS|REALIDADE|ATUALIDADES"],[/espec/i,"CONHECIMENTOS ESPEC[ÍI]FICOS"]];
+  window.separarEdital=function(t,discs,cargo){
+    var i=t.toUpperCase().lastIndexOf("CONTEÚDO PROGRAMÁTICO"); if(i>=0) t=t.slice(i);
+    var todos=new RegExp("("+TIT.map(function(x){return x[1];}).join("|")+")[^:\\n]{0,80}(:|\\n)","g"), m, cortes=[];
+    while((m=todos.exec(t))) cortes.push({i:m.index,f:todos.lastIndex,n:m[0]});
+    return discs.map(function(d){
+      var regra=TIT.filter(function(x){return x[0].test(d.name);})[0]; if(!regra) return null;
+      var re=new RegExp(regra[1]), achados=cortes.filter(function(c){return re.test(c.n);});
+      if(/espec/i.test(d.name)){
+        /* só vale o bloco do cargo da pessoa, quando o edital tem vários */
+        var doCargo=achados.filter(function(c){return (c.n+t.slice(Math.max(0,c.i-150),c.i)).toUpperCase().indexOf(cargo.toUpperCase())>=0;});
+        if(doCargo.length) achados=doCargo; else if(achados.length>1) return null;
+      }
+      var c=achados[0]; if(!c) return null;
+      var prox=cortes.filter(function(x){return x.i>=c.f;})[0];
+      var itens=t.slice(c.f,prox?prox.i:c.f+5000).replace(/\s+/g," ").split(/;|\.\s+(?=[A-ZÀ-Ú0-9])/)
+        .map(function(x){return x.replace(/^[\s\d.)\-–•]+/,"").trim().replace(/\.$/,"");})
+        .filter(function(x){return x.length>4&&x.length<250;}).slice(0,60);
+      return itens.length>1?itens:null;
+    });
+  };
+  pdf.querySelector("input").onchange=async function(){
+    var f=this.files[0]; this.value=""; if(!f||!proposal) return;
+    var alvo=proposal; msg.textContent="Lendo o edital…";
+    try{
+      var r=separarEdital(await lerPDF(f),alvo.disciplines,alvo.name); if(alvo!==proposal) return;
+      var faltam=[], n=0;
+      r.forEach(function(t,k){ if(t){alvo.disciplines[k].topics=t;n++;} else faltam.push(alvo.disciplines[k].name); });
+      renderProposal();
+      msg.textContent=n?"Assuntos do edital em "+n+" matéria(s). Confira antes de montar."+(faltam.length?" Ficaram os sugeridos em: "+faltam.join(", ")+".":""):"Não encontrei os assuntos neste PDF. Os sugeridos foram mantidos.";
+    }catch(e){msg.textContent="Não consegui ler o PDF. Verifique a internet e o arquivo.";}
+  };
+  $("p-to-proposal").addEventListener("click",function(){msg.textContent=""; mais.open=false;});
+})();
+</script>
+<script>
+(function(){
+  var URL_T="https://peckvwvsijmknuliplbv.supabase.co/functions/v1/estudo-tema", CHAVE="sb_publishable_yTbTERabKSjUchIyb6BrYg_WcvbZ86U";
+  function el(t,x,p){var e=document.createElement(t);e.textContent=x;if(p)p.appendChild(e);return e;}
+  var bt=el("button","Aprofundar com IA",document.querySelector("#study-overlay .study-head-in"));
+  bt.type="button"; bt.className="btn gold";
+  bt.onclick=async function(){
+    var titulo=document.getElementById("study-title").textContent, disc=document.getElementById("study-disc").textContent;
+    var tela=el("div","",document.body); tela.style.cssText="position:fixed;inset:0;z-index:8000;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 16px) 18px 40px;background:#fffaf8;color:#24101a";
+    var x=el("button","Voltar",tela); x.className="btn"; x.onclick=function(){tela.remove();};
+    el("h2",titulo,tela);
+    var msg=el("p","A IA está pesquisando e montando as questões. Pode levar alguns minutos…",tela);
+    var chave="ia-tema:"+state.id+":"+disc+":"+titulo, d;
+    try{
+      d=JSON.parse(localStorage.getItem(chave));
+      if(!d){
+        var r=await fetch(URL_T,{method:"POST",headers:{"Content-Type":"application/json",apikey:CHAVE},
+          body:JSON.stringify({assunto:titulo,disciplina:disc,cargo:state.name,orgao:state.org,banca:bancaName(state)})});
+        d=await r.json(); if(!r.ok||!d.questoes) throw 0;
+        try{localStorage.setItem(chave,JSON.stringify(d));}catch(e){}
+      }
+      msg.textContent="Questões criadas por IA, que pode errar. Confira nas fontes.";
+      el("p",d.resumo,tela).style.whiteSpace="pre-line";
+      d.questoes.forEach(function(q,n){
+        el("p",(n+1)+". "+q.enunciado,tela).style.cssText="font-weight:700;margin-top:22px;white-space:pre-line";
+        var caixa=el("div","",tela);
+        var bs=q.alternativas.map(function(a,i){
+          var b=el("button",a,caixa); b.className="btn"; b.style.cssText="display:block;width:100%;margin:6px 0;text-align:left;white-space:normal;height:auto";
+          b.onclick=function(){bs.forEach(function(y){y.disabled=true;}); el("p",(i===q.correta?"Certo! ":"A certa é: "+q.alternativas[q.correta]+". ")+q.explicacao,caixa);};
+          return b;
+        });
+      });
+      (d.fontes||[]).forEach(function(f){ if(!/^https?:/.test(f.url)) return; var a=el("a",f.titulo,el("p","",tela)); a.href=f.url; a.target="_blank"; a.rel="noopener"; });
+    }catch(e){ msg.textContent="A IA não respondeu. Verifique a internet e se a função estudo-tema está publicada."; }
+  };
+})();
+</script>
+<style>
+.topo-card{cursor:pointer}
+.topo-card:after{content:"Ver detalhes do plano";display:block;text-align:center;margin-top:10px;font-size:13px;text-decoration:underline}
+#det{width:min(400px,92vw);max-height:90vh;max-height:90dvh;padding:0;border:0;border-radius:28px;overflow:auto;background:#fffaf8;color:#2b0f1d;box-shadow:0 24px 60px #2b0f1d55}
+#det::backdrop{background:#2b0f1daa}
+.d-topo{background:var(--grad-hero);color:#fff;text-align:center;padding:18px 20px 40px}
+.d-topo .mascot{display:block;width:92px;height:98px;margin:0 auto 6px}
+.d-topo h2{margin:0;font-size:24px;line-height:1.2;color:#fff}.d-topo p{margin:4px 0 0;opacity:.85}
+.d-corpo{padding:0 18px 18px}
+.d-dados{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:-26px}
+.d-dados div{background:#fff;border-radius:18px;padding:12px;text-align:center;box-shadow:0 8px 22px #6d1f4522}
+.d-dados b{display:block;font-size:30px;color:#7d1745}.d-dados span{font-size:13px}
+.d-barra{height:8px;margin-top:16px;border-radius:8px;background:#f5dfe8;overflow:hidden}.d-barra i{display:block;height:100%;background:#e0a11b}
+.d-leg{margin:6px 0 14px;font-size:13px;opacity:.75}
+#det dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0;padding:12px 0;border-block:1px solid #f0dbe4;font-size:14px}
+#det dt{opacity:.65}#det dd{margin:0;text-align:right;font-weight:700}
+#det h3{margin:14px 0 8px;font-size:16px}
+#det ul{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+#det li{display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:99px;background:#f9ebf1;font-size:13px}
+#det li i{flex:none;width:9px;height:9px;border-radius:50%}
+#det button{display:block;width:100%;border:0;font-family:inherit;cursor:pointer}
+#det .d-ok{padding:15px;border-radius:99px;background:var(--grad-hero);color:#fff;font-weight:800;font-size:16px}
+#det .d-apagar{margin-top:8px;padding:12px;background:none;color:#b3261e;font-size:14px}
+</style>
+<script>
+(function(){
+  var det=document.createElement("dialog"); det.id="det"; document.body.appendChild(det);
+  function el(t,x){var e=document.createElement(t);e.textContent=x;det.appendChild(e);return e;}
+  function excluir(plano){
+    var resto=root.plans.filter(function(p){return p!==plano;});
+    Object.keys(localStorage).filter(function(k){return k.indexOf("ia-tema:"+plano.id+":")===0;}).forEach(function(k){localStorage.removeItem(k);});
+    if(resto.length){
+      root.plans=resto;
+      switchPlan((resto.filter(function(p){return !p.archived;})[0]||resto[0]).id,true);
+      toast("Plano excluído."); return;
+    }
+    /* era o único: volta para a tela limpa */
+    var novo=freshAgentePlan(); root.plans=[novo]; root.activePlanId=novo.id; state=novo; save();
+    try{localStorage.setItem("conta-vazia:"+JSON.parse(localStorage.getItem("conta-sessao")).id,"1");}catch(e){}
+    location.reload();
+  }
+  document.getElementById("screen-inicio").addEventListener("click",function(e){
+    if(!e.target.closest(".topo-card")) return;
+    var plano=state, h=function(v){return esc(String(v));};
+    var estudos=plano.items.filter(function(i){return i.type!=="descanso";}), feitos=estudos.filter(function(i){return i.done;}).length;
+    var pct=estudos.length?Math.round(feitos*100/estudos.length):0;
+    var dias=Math.max(0,Math.round((parseISO(plano.examDate)-parseISO(todayISO()))/864e5));
+    det.innerHTML='<div class="d-topo">'+(window.mascotSVG?mascotSVG("wave"):"")+'<h2>'+h(plano.name)+'</h2><p>'+h(plano.org||"")+'</p></div>'+
+      '<div class="d-corpo"><div class="d-dados"><div><b>'+dias+'</b><span>'+(dias===1?"dia":"dias")+' para a prova</span></div><div><b>'+pct+'%</b><span>concluído</span></div></div>'+
+      '<div class="d-barra"><i style="width:'+pct+'%"></i></div><p class="d-leg">'+feitos+' de '+estudos.length+' estudos concluídos</p>'+
+      '<dl><dt>Data da prova</dt><dd>'+h(fmtFull(plano.examDate))+'</dd><dt>Banca</dt><dd>'+h(bancaName(plano))+'</dd></dl>'+
+      '<h3>Matérias</h3><ul>'+plano.disciplines.map(function(d){return '<li><i style="background:'+h(d.color)+'"></i>'+h(d.name)+'</li>';}).join("")+'</ul></div>';
+    var pe=det.querySelector(".d-corpo");
+    var x=document.createElement("button"); x.type="button"; x.className="d-ok"; x.textContent="Continuar estudando"; x.onclick=function(){det.close();};
+    var ap=document.createElement("button"); ap.type="button"; ap.className="d-apagar"; ap.textContent="Excluir este plano";
+    pe.append(x,ap);
+    ap.onclick=function(){
+      det.close();
+      askConfirm("Excluir o plano “"+plano.name+"”?","O cronograma, o progresso, os erros anotados e os simulados deste plano serão apagados. Não dá para desfazer.","Excluir plano",function(){excluir(plano);});
+    };
+    det.showModal();
+  });
+})();
+</script>
+<script>
+(function(){
+  var URL_C="https://peckvwvsijmknuliplbv.supabase.co/functions/v1/ler-cronograma", CHAVE="sb_publishable_yTbTERabKSjUchIyb6BrYg_WcvbZ86U";
+  var input=document.createElement("input"); input.type="file"; input.accept=".pdf,.docx,.html,.htm,.txt"; input.hidden=true; input.id="cr-arq"; document.body.appendChild(input);
+  function botao(pai){
+    if(!pai) return;
+    var b=document.createElement("button"); b.type="button"; b.className=pai.id==="vz"?"sec":"btn"; b.style.marginTop="14px";
+    b.textContent="Já tenho um cronograma: enviar arquivo"; b.onclick=function(){input.click();}; pai.appendChild(b);
+  }
+  botao(document.getElementById("vz")); botao(document.getElementById("screen-mais"));
+  function mammothJs(){
+    if(window.mammoth) return Promise.resolve();
+    return new Promise(function(ok,no){var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s);});
+  }
+  async function conteudo(f){
+    if(/\.pdf$/i.test(f.name)) return new Promise(function(ok,no){var l=new FileReader();l.onload=function(){ok({pdf:l.result.split(",")[1]});};l.onerror=no;l.readAsDataURL(f);});
+    if(/\.docx$/i.test(f.name)){ await mammothJs(); return {texto:(await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()})).value}; }
+    return {texto:(await f.text()).replace(/<style[\s\S]*?<\/style>/gi,"").replace(/data:[^"')\s]{200,}/g,"")};
+  }
+  function montar(d){
+    var cores=["#c94f6d","#4f7fc9","#3d9b6e","#e08a1e","#7a5cc2","#2a9d9f","#a8265f","#8a6d3b"];
+    var discs=d.disciplinas.map(function(x,i){return {key:"d"+(i+1),name:x.nome,short:x.nome,color:cores[i%cores.length],questions:x.questoes||0,weight:x.peso||1};});
+    function chave(n){var a=discs.filter(function(x){return x.name===n;})[0];return a?a.key:"out";}
+    var topics=[]; d.disciplinas.forEach(function(x,i){(x.assuntos||[]).forEach(function(t){topics.push({id:"t"+topics.length+Date.now(),disc:"d"+(i+1),title:t});});});
+    var banca=Object.keys(BANCA_PROFILES).filter(function(k){return d.banca&&bancaName({banca:k}).toLowerCase().indexOf(d.banca.toLowerCase())>=0;})[0];
+    return sanitizePlan({id:"imp"+Date.now(),name:d.nome||"Meu cronograma",org:d.orgao||"",banca:banca||"naosei",bancaName:d.banca||"",
+      examDate:d.prova||d.sessoes.map(function(x){return x.data;}).sort().pop(),hoursPerDay:2,disciplines:discs,topics:topics,errors:[],sims:[],
+      items:d.sessoes.map(function(x,i){return {id:"s"+i+Date.now(),date:x.data,disc:x.tipo==="simulado"?"sim":chave(x.disciplina),title:x.titulo,type:x.tipo,min:x.minutos,done:x.feito};})},{});
+  }
+  input.onchange=async function(){
+    var f=input.files[0]; input.value=""; if(!f) return;
+    if(f.size>8*1024*1024){toast("Envie um arquivo de até 8 MB.");return;}
+    var espera=document.createElement("dialog"); espera.textContent="Lendo seu cronograma… pode levar alguns minutos."; espera.style.cssText="border:0;border-radius:20px;padding:26px;text-align:center";
+    document.body.appendChild(espera); espera.showModal();
+    try{
+      var r=await fetch(URL_C,{method:"POST",headers:{"Content-Type":"application/json",apikey:CHAVE},body:JSON.stringify(await conteudo(f))});
+      var d=await r.json(); if(!r.ok||!d.sessoes||!d.sessoes.length||!d.disciplinas) throw 0;
+      var plano=montar(d); if(!plano||!plano.items.length) throw 0;
+      espera.remove();
+      askConfirm("Criar o plano “"+plano.name+"”?","Encontrei "+plano.disciplines.length+" matérias e "+plano.items.length+" sessões. Confira as datas depois de criar.","Criar plano",function(){
+        root.plans.push(plano); switchPlan(plano.id,true); showScreen("inicio",{top:true});
+      });
+    }catch(e){ espera.remove(); toast("Não consegui ler esse cronograma. Tente outro formato, como PDF."); }
+  };
+})();
+</script>
+<style>
+#vz{max-width:420px;margin:0 auto;padding:4px 2px 24px}
+#vz .vz-topo{background:var(--grad-hero);color:#fff;border-radius:30px;padding:20px 20px 46px;box-shadow:0 18px 36px #2b0f1d33}
+#vz .vz-topo .mascot{width:112px;height:119px}
+#vz .vz-topo h2{margin:4px 0;font-size:28px;color:#fff}
+#vz .vz-topo p{margin:0 auto;max-width:290px;opacity:.9;line-height:1.45}
+#vz ol{position:relative;margin:-28px 12px 20px;padding:8px 18px;background:#fff;color:#2b0f1d;border-radius:22px;box-shadow:0 10px 30px #2b0f1d1f}
+#vz li{position:relative;gap:14px;padding:13px 0;font-weight:700;font-size:15px}
+#vz li:before{width:34px;height:34px;background:var(--grad-hero);z-index:1}
+#vz li:not(:last-child):after{content:"";position:absolute;left:16px;top:44px;bottom:-12px;width:2px;background:#2b0f1d1a}
+#vz li small{display:block;font-weight:400;font-size:13px;opacity:.65}
+#vz button{display:flex;align-items:center;gap:14px;text-align:left;max-width:none;margin:12px 0 0;padding:16px 18px;border-radius:20px;background:var(--grad-hero);color:#fff;box-shadow:0 10px 22px #2b0f1d33;transition:transform .15s}
+#vz button:active{transform:scale(.98)}
+#vz button:focus-visible{outline:3px solid #e0a11b;outline-offset:2px}
+#vz button.sec{background:#fff;color:#2b0f1d;text-decoration:none;border:1px solid #2b0f1d1a;box-shadow:0 6px 16px #2b0f1d12}
+#vz button svg{flex:none;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#vz button b{display:block;font-size:16px}
+#vz button small{display:block;font-weight:400;font-size:13px;opacity:.8}
+</style>
+<script>
+(function(){
+  var v=document.getElementById("vz"); if(!v) return;
+  var topo=document.createElement("div"); topo.className="vz-topo"; v.prepend(topo);
+  topo.append.apply(topo,[v.querySelector(".mascot"),v.querySelector("h2"),v.querySelector(":scope>p")].filter(Boolean));
+  var p=topo.querySelector("p"); if(p) p.textContent="Vamos organizar seus estudos até o dia da prova.";
+  var passos=[["Conte qual é a sua prova","Concurso ou cargo que você quer"],["Defina a banca e os assuntos","Use os sugeridos ou envie o edital"],["Receba seu cronograma","O que estudar em cada dia"]];
+  v.querySelectorAll("li").forEach(function(li,i){ li.innerHTML="<span>"+passos[i][0]+"<small>"+passos[i][1]+"</small></span>"; });
+  function vestir(b,titulo,sub,d){ if(b) b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg><span><b>'+titulo+'</b><small>'+sub+'</small></span>'; }
+  vestir(v.querySelector("button:not(.sec)"),"Criar meu plano","Montar um cronograma do zero","M12 5v14M5 12h14");
+  vestir(v.querySelector("button.sec"),"Já tenho um cronograma","Enviar arquivo PDF, Word ou HTML","M12 16V4m-5 5 5-5 5 5M5 20h14");
 })();
 </script>
 </body>
