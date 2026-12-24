@@ -5770,8 +5770,12 @@ async function carregarAula(sessao, title, discName){
     if(!questoesDaIA(d).length){
       var r=await pedirQuestoes(URL_TEMA,CHAVE_TEMA,{assunto:title,disciplina:discName,
         cargo:state.name,orgao:state.org,banca:bancaName(state)});
-      d=await r.json();
-      if(!r.ok||!questoesDaIA(d).length) throw new Error("código "+r.status);
+      d=await r.json().catch(function(){ return null; });
+      if(!r.ok||!questoesDaIA(d).length){
+        var motivo=d&&(d.erro||d.error||d.message||d.msg);
+        if(motivo&&typeof motivo!=="string") motivo=JSON.stringify(motivo);
+        throw new Error("código "+r.status+" · "+(motivo||(r.ok?"resposta sem perguntas válidas":"sem detalhes")));
+      }
       try{ localStorage.setItem(chave,JSON.stringify(d)); }catch(e){}
     }
     if(study!==sessao) return;
@@ -5782,6 +5786,7 @@ async function carregarAula(sessao, title, discName){
     if(study!==sessao) return;
     content.innerHTML='<div class="study-card" style="text-align:center">'+mascotSVG("sad")+
       '<h3>Não consegui criar o material agora</h3><p>Espere um minutinho e tente de novo.</p>'+
+      '<p><small>Detalhe: '+esc(String(e.message).slice(0,300))+'</small></p>'+
       '<button type="button" class="btn" id="aula-tentar">Tentar de novo</button></div>';
     document.getElementById("aula-tentar").onclick=function(){ carregarAula(sessao,title,discName); };
   }
