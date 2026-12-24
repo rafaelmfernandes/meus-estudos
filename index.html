@@ -1641,6 +1641,8 @@
 .topo-ola{display:flex;align-items:center;gap:16px;margin:12px 0 24px}
 .topo-lila{flex:none;width:72px;height:72px;border-radius:50%;background:hsl(calc(var(--hr) + 337) 69% 94.9%);display:grid;place-items:center;line-height:0}
 .topo-lila .mascot{width:54px;margin:0}
+.topo-lila{overflow:hidden}
+.topo-lila .lila-topo-media{width:96%;height:96%;object-fit:contain;display:block;pointer-events:none}
 .topo-nome{flex:1;min-width:0}
 .topo-nome p{margin:0;font-size:17px;font-weight:700;color:hsl(calc(var(--hr) + 329) 21% 32.0%)}
 .topo-nome h1{margin:0!important;font-family:inherit!important;font-size:32px!important;line-height:1.1;font-weight:800;color:hsl(calc(var(--hr) + 329) 56% 10.8%)!important}
@@ -2650,10 +2652,10 @@ html,body,body *{touch-action:manipulation}
   <div class="welcome-in">
     <div class="welcome-scene">
       <video class="welcome-media" id="welcome-video" autoplay muted loop playsinline preload="auto"
-        poster="animacoes/lila-boas-vindas.png" aria-label="Lila de pelúcia acenando nas boas-vindas">
-        <source src="animacoes/lila-boas-vindas.webm" type="video/webm">
+        data-poster="animacoes/lila-boas-vindas-poster.webp" aria-label="Lila de pelúcia acenando nas boas-vindas">
+        <source data-src="animacoes/lila-boas-vindas.webm" type="video/webm">
       </video>
-      <img class="welcome-media" id="welcome-webp" src="animacoes/lila-boas-vindas.webp"
+      <img class="welcome-media" id="welcome-webp" data-src="animacoes/lila-boas-vindas.webp"
         alt="Lila de pelúcia acenando nas boas-vindas" style="display:none">
       <span class="welcome-fallback" id="welcome-mascot"></span>
     </div>
@@ -2674,10 +2676,10 @@ html,body,body *{touch-action:manipulation}
     <p class="s-line" id="saudade-line">Seu progresso está guardado. Vamos voltar com uma missão curtinha?</p>
     <div class="saudade-scene">
       <video class="saudade-media" id="saudade-video" autoplay muted loop playsinline preload="auto"
-        poster="animacoes/lila-saudade.png" aria-label="Lila tristinha, esperando você voltar a estudar">
-        <source src="animacoes/lila-saudade.webm" type="video/webm">
+        data-poster="animacoes/lila-saudade-poster.webp" aria-label="Lila tristinha, esperando você voltar a estudar">
+        <source data-src="animacoes/lila-saudade.webm" type="video/webm">
       </video>
-      <img class="saudade-media" id="saudade-webp" src="animacoes/lila-saudade.webp"
+      <img class="saudade-media" id="saudade-webp" data-src="animacoes/lila-saudade.webp"
         alt="Lila tristinha, esperando você voltar a estudar" style="display:none">
       <span class="saudade-fallback" id="saudade-fallback"></span>
     </div>
@@ -3798,10 +3800,15 @@ function mostrarSaudadeSePreciso(){
   if(semMovimento){
     webp.style.display="none"; video.style.display="block";
     video.removeAttribute("autoplay"); video.pause();
+    if(!video.poster) video.poster=video.dataset.poster;
   }else if(apple){
     video.style.display="none"; webp.style.display="block";
+    if(!webp.getAttribute("src")) webp.src=webp.dataset.src;
   }else{
     webp.style.display="none"; video.style.display="block";
+    if(!video.poster) video.poster=video.dataset.poster;
+    var fonte=video.querySelector("source");
+    if(fonte && !fonte.getAttribute("src")){ fonte.src=fonte.dataset.src; video.load(); }
     var tocar=video.play(); if(tocar && tocar.catch) tocar.catch(function(){});
   }
   saudadeClosed=false;
@@ -3852,10 +3859,15 @@ function prepararLilaBoasVindas(){
   if(semMovimento){
     webp.style.display="none"; video.style.display="block";
     video.removeAttribute("autoplay"); video.pause();
+    if(!video.poster) video.poster=video.dataset.poster;
   }else if(apple){
     video.style.display="none"; webp.style.display="block";
+    if(!webp.getAttribute("src")) webp.src=webp.dataset.src;
   }else{
     webp.style.display="none"; video.style.display="block";
+    if(!video.poster) video.poster=video.dataset.poster;
+    var fonte=video.querySelector("source");
+    if(fonte && !fonte.getAttribute("src")){ fonte.src=fonte.dataset.src; video.load(); }
     try{ video.currentTime=0; }catch(e){}
     var tocar=video.play(); if(tocar && tocar.catch) tocar.catch(function(){});
   }
@@ -7361,8 +7373,41 @@ window.abrirVideoAssunto = function(v, assunto, buscaUrl, disciplina){
       se.innerHTML='<svg class="fogo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#6d1f45"/><circle cx="24" cy="24" r="19" fill="none" stroke="#f6c453" stroke-width="1.5" stroke-dasharray="2 4"/><path d="M24 10c2 7 10 10 10 18a10 10 0 0 1-20 0c0-6 7-9 10-18z" fill="#f6c453"/><path d="M24 33c-7-4-6-10-2-9l2 2 2-2c4-1 5 5-2 9z" fill="#c94f7c"/></svg><span><b></b><small></small></span>';
       se.querySelector("b").textContent=novo?"Comece sua sequência!":sq+"!";
       se.querySelector("small").textContent=feito?"Dia garantido. A Lila está orgulhosa!":novo?"A Lila está esperando por você":"Estude hoje e siga com a Lila"; }
+    /* No topo, ao lado do nome, a Lila de pelúcia pequenininha,
+       de corpo inteiro e sem fundo, no lugar da desenhada. */
     var mascote=q("#game-mascot"), lila=t(".topo-lila");
-    if(mascote.innerHTML && lila.dataset.src!==mascote.innerHTML){ lila.dataset.src=mascote.innerHTML; lila.innerHTML=mascote.innerHTML; }
+    if(lila && !lila.dataset.pelucia &&
+       !document.querySelector(".welcome.open,.saudade.open")){
+      lila.dataset.pelucia="1";
+      var apple=/iPhone|iPad|iPod/.test(navigator.userAgent) ||
+        (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+      var semMovimento=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var media;
+      if(semMovimento){
+        media=document.createElement("img");
+        media.src="animacoes/lila-topo-poster.webp";
+      }else if(apple){
+        media=document.createElement("img");
+        media.src="animacoes/lila-topo.webp";
+      }else{
+        media=document.createElement("video");
+        media.autoplay=true; media.muted=true; media.loop=true;
+        media.playsInline=true; media.preload="auto";
+        media.poster="animacoes/lila-topo-poster.webp";
+        media.src="animacoes/lila-topo.webm";
+      }
+      media.className="lila-topo-media";
+      media.alt="Lila de pelúcia";
+      media.setAttribute("aria-hidden","true");
+      media.addEventListener("error",function(){
+        if(mascote.innerHTML) lila.innerHTML=mascote.innerHTML;
+      },true);
+      lila.innerHTML="";
+      lila.appendChild(media);
+      if(media.tagName==="VIDEO"){
+        var tocar=media.play(); if(tocar && tocar.catch) tocar.catch(function(){});
+      }
+    }
     home.querySelectorAll("#mission-list .item").forEach(function(it){
       if(it.dataset.cut) return; it.dataset.cut=1;
       var m=it.querySelector(".meta>span"); if(!m) return;
