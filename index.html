@@ -3893,6 +3893,12 @@ function prepararLilaBoasVindas(){
   }
 }
 function showWelcome(){
+  /* boas-vindas só na abertura do app: qualquer atualização na mesma sessão pula */
+  try{
+    var jaAberto=sessionStorage.getItem("app-aberto");
+    sessionStorage.setItem("app-aberto","1");
+    if(jaAberto && !/[?&]boasvindas/.test(location.search)){ welcomeClosed=true; return; }
+  }catch(e){}
   /* recarregou só para aplicar o perfil salvo: não repete as boas-vindas */
   try{ if(sessionStorage.getItem("perfil-salvo")){ welcomeClosed=true; return; } }catch(e){}
   /* Mais de um dia sem estudar: a saudade da Lila entra
@@ -9254,7 +9260,7 @@ async function planos(){
     if(l.length)el.querySelector(".rk-busca").oninput=function(){var q=sem(this.value),n=0;el.querySelectorAll(".rk-p").forEach(function(c){var ok=sem(c.querySelector("h3").textContent).indexOf(q)>=0;c.style.display=ok?"":"none";if(ok)n++;});el.querySelector(".rk-nada").hidden=n>0;};
     el.querySelectorAll("[data-i]").forEach(function(b){b.onclick=function(){var m=l[b.dataset.i];if(m.plano===chave(state)&&!document.body.classList.contains("sem-plano")){showScreen("ranking",{top:true});ranking();}else entrar(m);};});
     el.querySelectorAll("[data-x]").forEach(function(b){b.onclick=function(){var m=l[b.dataset.x];
-      askConfirm("Excluir “"+m.nome+"” da lista?","Ninguém mais poderá encontrar nem entrar neste plano. O seu cronograma continua no seu aparelho e quem já entrou mantém a cópia.","Excluir da lista",async function(){
+      askConfirm("Excluir “"+m.nome+"” da lista?","Ninguém mais poderá encontrar nem entrar neste plano. O seu cronograma continua no seu aparelho e o plano também sai da lista de quem já entrou.","Excluir da lista",async function(){
         try{await despublicar(m.plano);toast("Plano removido da lista.");planos();}catch(e){toast("Não foi possível remover agora. Tentaremos de novo.");}});};});
     el.querySelectorAll("[data-v]").forEach(function(b){b.onclick=async function(){var v=b.dataset.v;if(v===vis)return;
       try{
@@ -9269,6 +9275,34 @@ async function despublicar(k){
   var f=(ler(FILA)||[]).filter(function(x){return x!==k;});if(k)localStorage.setItem(FILA,JSON.stringify(f.concat(k)));
   for(var x of ler(FILA)||[]){await api("modelos?plano=eq."+encodeURIComponent(x),null,"DELETE");localStorage.setItem(FILA,JSON.stringify((ler(FILA)||[]).filter(function(y){return y!==x;})));}
 }
+/* plano que o dono excluiu (ou deixou de compartilhar) sai também de quem entrou.
+   A cópia fica guardada à parte e volta, com o progresso, se for compartilhado de novo. */
+async function conferirPlanos(){
+  if(!eu||document.body.style.overflow==="hidden"||document.querySelector(".overlay.open,dialog[open]"))return;
+  var GUARDA="dados:planos-ocultos-"+eu.id;
+  var copia=function(p){return !p.builtin&&p.id.indexOf("com_")===0;};
+  var ks=root.plans.filter(copia).concat(ler(GUARDA)||[]).map(chave);
+  if(!ks.length)return;
+  var linhas=await api("modelos?select=plano&plano=in.("+ks.map(function(k){return encodeURIComponent('"'+k+'"');}).join(",")+")");
+  var vivos=linhas.map(function(m){return m.plano;});
+  var guarda=ler(GUARDA)||[];
+  var sai=root.plans.filter(function(p){return copia(p)&&vivos.indexOf(chave(p))<0;});
+  var volta=guarda.filter(function(p){return vivos.indexOf(chave(p))>=0&&!root.plans.some(function(x){return x.id===p.id;});});
+  if(!sai.length&&!volta.length)return;
+  localStorage.setItem(GUARDA,JSON.stringify(guarda.filter(function(p){return vivos.indexOf(chave(p))<0;}).concat(sai)));
+  var ativoSaiu=sai.indexOf(state)>=0;
+  root.plans=root.plans.filter(function(p){return sai.indexOf(p)<0;}).concat(volta);
+  if(sai.length)toast("Um plano deixou de ser compartilhado e saiu da sua lista.");
+  if(!root.plans.length){
+    var novo=freshAgentePlan();root.plans=[novo];root.activePlanId=novo.id;state=novo;save();
+    localStorage.setItem("conta-vazia:"+eu.id,"1");return location.reload();
+  }
+  if(ativoSaiu)switchPlan((root.plans.filter(function(p){return !p.archived;})[0]||root.plans[0]).id,true);
+  save();renderAll();
+}
+var conferir=function(){conferirPlanos().catch(function(){});};
+setTimeout(conferir,3000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)conferir();});
 window.rkApagar=function(p){if(eu&&!p.builtin)despublicar(chave(p)).catch(function(){});};
 if(eu)despublicar().catch(function(){});
 function meuPerfil(){return api("rank_perfis?on_conflict=user_id",{user_id:eu.id,nome:eu.nome,avatar:(ler("conta-sessao")||{}).avatar||"lila"});}
