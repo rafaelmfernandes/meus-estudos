@@ -7050,7 +7050,7 @@ document.addEventListener("click",function(e){
       var p=m.textContent.split(" · ");
       var dia=["domingo","segunda","terça","quarta","quinta","sexta","sábado"][parseISO(todayISO()).getDay()];
       it.dataset.k=it.dataset.troca||"Missão de hoje · "+dia+(p[2]?", "+p[2]:"");
-      var h=it.querySelector(".title"), k=h.textContent.indexOf(":");
+      var h=it.querySelector(".title"), tituloVideo=h.textContent.trim(), k=h.textContent.indexOf(":");
       if(k>0){
         var temas=el("div","temas");
         h.textContent.slice(k+1).split(/[,;](?![^()]*\))/).forEach(function(x){
@@ -7063,6 +7063,23 @@ document.addEventListener("click",function(e){
       if(!it.classList.contains("done") && it.querySelector(".check")){
         var vale=el("div","vale"); vale.innerHTML=ico("star")+"+25 XP ao concluir · perguntas dão mais";
         it.querySelector(".actions").before(vale);
+        /* Vídeo do assunto: faixinha discreta abaixo do XP. Abre a busca
+           certa no YouTube (assunto + disciplina + banca), então todo
+           assunto tem vídeo sugerido sem depender de lista manual. */
+        if(!/^(simulado|descanso)/i.test(tituloVideo)){
+          var busca=tituloVideo.replace(/^Revisão:\s*/i,"").replace(/\+.*$/,"")
+            .replace(/\(questões\)/gi,"").trim();
+          var q=busca+" aula concurso "+(p[0]||"")+" "+bancaName(state);
+          var vid=document.createElement("a");
+          vid.className="video-assunto";
+          vid.href="https://www.youtube.com/results?search_query="+encodeURIComponent(q)+"&sp=EgIQAQ%253D%253D";
+          vid.target="_blank"; vid.rel="noopener";
+          vid.setAttribute("aria-label","Assistir vídeo sobre "+busca+" no YouTube");
+          vid.innerHTML='<span class="va-thumb"><span class="va-play"><svg viewBox="0 0 13 15" aria-hidden="true"><path d="M1 1.5v12l11-6z"/></svg></span></span>'+
+            '<span class="va-info"><small>Vídeo do assunto</small><strong></strong></span><span class="va-seta" aria-hidden="true">›</span>';
+          vid.querySelector("strong").textContent=busca;
+          it.querySelector(".actions").before(vid);
+        }
       }
       m.textContent=(p[0]==="Específicos"?"Conhecimentos Específicos":p[0])+(p[1]?" · "+p[1].toLowerCase():"");
     });
@@ -7183,6 +7200,16 @@ document.addEventListener("DOMContentLoaded",function(){
 #screen-inicio .item .vale{align-self:flex-start;display:inline-flex;background:#fff3d6;color:#7a5200;border-radius:999px;padding:6px 12px;font-weight:800}
 #screen-inicio .item .vale .ico{width:16px;height:16px;color:#e39a2d}
 #screen-inicio .item.done .vale{display:none}
+
+#screen-inicio .item .video-assunto{display:flex;align-items:center;gap:11px;margin-top:12px;padding:9px 11px 9px 9px;border:1px solid hsl(calc(var(--hr) + 339) 33% 90%);border-radius:15px;background:#fdfaf6;text-decoration:none;color:inherit}
+#screen-inicio .item .va-thumb{width:76px;height:46px;flex:none;border-radius:10px;background:linear-gradient(140deg,hsl(calc(var(--hr) + 331) 56% 27.5%),hsl(calc(var(--hr) + 337) 48% 46%));display:flex;align-items:center;justify-content:center}
+#screen-inicio .item .va-play{width:26px;height:26px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
+#screen-inicio .item .va-play svg{width:10px;height:12px;fill:hsl(calc(var(--hr) + 331) 56% 27.5%);margin-left:2px}
+#screen-inicio .item .va-info{flex:1;min-width:0}
+#screen-inicio .item .va-info small{display:block;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:hsl(calc(var(--hr) + 337) 48% 42%)}
+#screen-inicio .item .va-info strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;line-height:1.3;margin-top:2px}
+#screen-inicio .item .va-seta{flex:none;color:#c9a7b4;font-size:19px;line-height:1}
+#screen-inicio .item.done .video-assunto{display:none}
 #screen-inicio .item .study-btn,#screen-inicio .item .study-btn:active{display:flex;text-transform:none;font-weight:800;border-radius:999px;background:linear-gradient(135deg,hsl(calc(var(--hr) + 328) 41% 38.8%),hsl(calc(var(--hr) + 331) 56% 27.5%) 60%);box-shadow:0 8px 18px hsl(calc(var(--hr) + 331) 56% 27.5% / .28)}
 #screen-inicio .item .study-btn:active{transform:scale(.98)}
 #screen-inicio #mission-alert .alert{background:hsl(calc(var(--hr) + 337) 69% 94.9%);border:0;color:hsl(calc(var(--hr) + 331) 56% 27.5%)}
