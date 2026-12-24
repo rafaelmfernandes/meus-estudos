@@ -1829,6 +1829,30 @@ html,body,body *{touch-action:manipulation}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap">
 <script>try{var c=localStorage.getItem('tema-cor');if(c)document.documentElement.setAttribute('data-cor',c)}catch(e){}</script>
 <style>#welcome-sound,:has(>#voice-welcome-toggle){display:none!important}</style>
+<style>
+.study-card:has(.montando) .mascot{width:170px!important;height:auto!important;margin-left:auto;margin-right:auto}
+.montando{max-width:320px;margin:14px auto 0;text-align:left}
+.montando ol{list-style:none;margin:0;padding:0}
+.study-card .montando li::before{content:none}
+.study-card .montando li{margin:0;display:flex;align-items:center;gap:10px;padding:6px 0;opacity:.45}
+.montando li.agora,.montando li.feita{opacity:1}
+.montando li.agora span{font-weight:800}
+.montando li>i{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid currentColor;box-sizing:border-box;position:relative}
+.montando li.feita>i{background:currentColor}
+.montando li.feita>i::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid var(--bg,#fff);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.montando li.agora>i{border-top-color:transparent;animation:mtGira .9s linear infinite}
+.montando b{display:none;gap:3px;margin-left:auto}
+.montando li.agora b{display:flex}
+.montando u{width:5px;height:5px;border-radius:50%;background:currentColor;animation:mtPonto 1s ease-in-out infinite}
+.montando u:nth-child(2){animation-delay:.15s}.montando u:nth-child(3){animation-delay:.3s}
+.mt-barra{height:6px;margin:12px 0 8px;border-radius:6px;overflow:hidden;background:rgba(128,128,128,.18)}
+.mt-barra i{display:block;width:35%;height:100%;border-radius:6px;background:currentColor;animation:mtCorre 1.6s ease-in-out infinite}
+.montando small{display:block;text-align:center;opacity:.7}
+@keyframes mtGira{to{transform:rotate(360deg)}}
+@keyframes mtPonto{50%{transform:translateY(-5px);opacity:.4}}
+@keyframes mtCorre{from{transform:translateX(-100%)}to{transform:translateX(290%)}}
+@media (prefers-reduced-motion:reduce){.montando *{animation:none!important}}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -5759,12 +5783,35 @@ function aulaDaIA(title, d){
   return L(title, paginas.map(function(t,i){ return [i?"Continuação":"Resumo do assunto",t]; }),
     equilibrar(questoesDaIA(d)));
 }
+/* Animação de espera. As etapas avançam por tempo (o servidor não informa
+   o andamento); a última fica ativa até a resposta chegar. */
+function animarMontagem(card){
+  var etapas=[["Lendo o assunto",0],["Organizando as ideias principais",8],
+    ["Escrevendo o resumo",22],["Montando as perguntas",45]];
+  var box=document.createElement("div"); box.className="montando";
+  box.innerHTML='<ol>'+etapas.map(function(e){
+      return '<li><i aria-hidden="true"></i><span>'+e[0]+'</span><b aria-hidden="true"><u></u><u></u><u></u></b></li>';
+    }).join("")+'</ol><div class="mt-barra" aria-hidden="true"><i></i></div><small aria-hidden="true"></small>';
+  card.appendChild(box);
+  var itens=box.querySelectorAll("li"), tempo=box.querySelector("small"), inicio=Date.now();
+  function passo(){
+    var s=Math.floor((Date.now()-inicio)/1000);
+    etapas.forEach(function(e,i){
+      var prox=etapas[i+1];
+      itens[i].className = prox&&s>=prox[1] ? "feita" : s>=e[1] ? "agora" : "";
+    });
+    tempo.textContent=(s<90?"Trabalhando há "+s+" s":"Está demorando mais que o normal, mas ainda estou tentando ("+Math.floor(s/60)+" min)");
+  }
+  passo();
+  var t=setInterval(function(){ if(!card.isConnected){ clearInterval(t); return; } passo(); },1000);
+}
 async function carregarAula(sessao, title, discName){
   var chave="ia-aula:"+state.id+":"+discName+":"+title, d=null;
   var content=document.getElementById("study-content"), next=document.getElementById("study-next");
   next.disabled=true;
   content.innerHTML='<div class="study-card" role="status" style="text-align:center">'+mascotSVG("think")+
     '<h3>Criando o material deste assunto…</h3><p>Pode levar alguns minutos. Deixe esta tela aberta.</p></div>';
+  animarMontagem(content.firstChild);
   try{ d=JSON.parse(localStorage.getItem(chave)); }catch(e){}
   try{
     if(!questoesDaIA(d).length){
