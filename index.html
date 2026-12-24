@@ -7400,7 +7400,12 @@ window.abrirVideoAssunto = function(v, assunto, buscaUrl, disciplina){
       media.alt="Lila de pelúcia";
       media.setAttribute("aria-hidden","true");
       media.addEventListener("error",function(){
-        if(mascote.innerHTML) lila.innerHTML=mascote.innerHTML;
+        var parado=document.createElement("img");
+        parado.className="lila-topo-media";
+        parado.src="animacoes/avatar-lila.webp";
+        parado.alt="Lila";
+        parado.onerror=function(){ if(mascote.innerHTML) lila.innerHTML=mascote.innerHTML; };
+        lila.innerHTML=""; lila.appendChild(parado);
       },true);
       lila.innerHTML="";
       lila.appendChild(media);
@@ -9002,6 +9007,14 @@ document.addEventListener("DOMContentLoaded",function(){
     topo.setAttribute("tabindex","0");
     topo.setAttribute("aria-label","Meu perfil: editar nome, usuário e avatar");
     topo.title="Meu perfil";
+    if(!sessao.avatar && !topo.children.length &&
+       !document.querySelector(".welcome.open,.saudade.open") &&
+       topo.dataset.pelucia){
+      var reserva=document.createElement("img");
+      reserva.className="lila-topo-media";
+      reserva.src=caminho("lila"); reserva.alt="Lila";
+      topo.appendChild(reserva);
+    }
     if(sessao.avatar && topo.dataset.avatarAplicado!==sessao.avatar){
       topo.dataset.avatarAplicado=sessao.avatar;
       topo.dataset.pelucia="avatar";
@@ -9009,7 +9022,10 @@ document.addEventListener("DOMContentLoaded",function(){
       var img=document.createElement("img");
       img.className="perfil-topo-img"; img.src=caminho(sessao.avatar);
       img.alt="Avatar "+nomeAvatar(sessao.avatar);
-      img.onerror=function(){ topo.removeAttribute("data-avatar-aplicado"); };
+      img.onerror=function(){
+        if(img.dataset.reserva){ topo.removeAttribute("data-avatar-aplicado"); topo.removeAttribute("data-pelucia"); topo.innerHTML=""; return; }
+        img.dataset.reserva="1"; img.src=caminho("lila");
+      };
       topo.appendChild(img);
     }
   }
