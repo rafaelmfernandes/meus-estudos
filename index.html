@@ -8141,7 +8141,7 @@ document.addEventListener("DOMContentLoaded",function(){
   /* decide pelo conteúdo: só o plano de fábrica, sem nada estudado = conta nova */
   var f=root.plans[0], feito=function(x){return x.done;};
   if(root.plans.length!==1||!f.builtin) return;
-  if(!localStorage.getItem(KEY)&&(root.game.xp||f.items.some(feito)||f.topics.some(feito)||f.errors.length||f.sims.length)) return;
+  if(!localStorage.getItem(KEY)&&(localStorage.getItem("escolheu-base")||f.items.some(feito)||f.topics.some(feito)||f.errors.length||f.sims.length)) return;
   var home=document.getElementById("screen-inicio"), box=document.createElement("div"), inicial=state, vigia;
   box.id="vz";
   box.innerHTML=(window.mascotSVG?mascotSVG("idle"):"")+'<h2></h2><p>Sua área está limpinha. Que tal montar o seu plano de estudo?</p>'+
@@ -9237,7 +9237,7 @@ async function planos(){
     await enviar();
     var r=await Promise.all([api("modelos?order=nome"),api("rank_xp?select=plano,user_id,nome,avatar,xp&order=xp.desc&limit=1000")]);
     var l=r[0],base=root.plans.filter(function(p){return p.builtin;})[0];
-    if(base)l.unshift({plano:"base",nome:base.name});
+    if(base&&!document.body.classList.contains("sem-plano"))l.unshift({plano:"base",nome:base.name});
     var qt=function(m){return r[1].filter(function(u){return u.plano===m.plano;}).length;};l.sort(function(a,b){return qt(b)-qt(a);});
     var vistos={};l=l.filter(function(m){var n=m.nome.trim().toLowerCase(),repetido=vistos[n]&&!qt(m)&&(m.plano!==chave(state)||document.body.classList.contains("sem-plano"));vistos[n]=true;return !repetido;});
     var meu=l.filter(function(m){return m.plano===chave(state);})[0];
