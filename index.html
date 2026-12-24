@@ -947,6 +947,50 @@
   @keyframes welcomeTimer{from{transform:scaleX(1)}to{transform:scaleX(0)}}
   @media print{.welcome{display:none!important}}
 
+  /* ---------- Saudade da Lila (mais de um dia sem estudar) ----------
+     Substitui a tela de boas-vindas só nesse caso: página limpa,
+     Lila de pelúcia tristinha, de corpo inteiro e sem fundo,
+     flutuando sobre o degradê da plataforma. */
+  .saudade{position:fixed;inset:0;height:100vh;height:100dvh;z-index:115;display:none;
+    color:var(--ink);overflow:hidden;
+    background:linear-gradient(180deg,#fffaf3 0%,var(--card) 46%,var(--rose-soft) 100%)}
+  .saudade.open{display:flex;animation:fadeIn .35s ease}
+  .saudade.leaving{opacity:0;transition:opacity .32s ease}
+  .saudade-in{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;width:100%;max-width:520px;margin:0 auto;
+    padding:calc(24px + env(safe-area-inset-top,0px)) 26px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .saudade-pill{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.82);
+    border:1px solid rgba(123,49,87,.12);border-radius:999px;padding:7px 13px;
+    font-size:12.5px;font-weight:900;color:var(--brand);box-shadow:0 6px 16px rgba(79,35,58,.07);
+    animation:riseIn .55s var(--ease) both}
+  .saudade-pill i{width:7px;height:7px;border-radius:50%;background:var(--gold,#d99a2b);
+    box-shadow:0 0 0 4px rgba(217,154,43,.16)}
+  .saudade h2{font-size:clamp(30px,8vw,38px);font-weight:850;letter-spacing:-.03em;
+    line-height:1.08;margin:18px 0 9px;animation:riseIn .55s .07s var(--ease) both}
+  .saudade .s-line{font-size:15.5px;line-height:1.5;color:var(--muted);margin:0;max-width:340px;
+    animation:riseIn .55s .14s var(--ease) both}
+  .saudade-scene{position:relative;width:min(360px,88vw);height:min(348px,42dvh);margin-top:2px;
+    animation:riseIn .65s .2s var(--ease) both}
+  .saudade-scene::before{content:"";position:absolute;left:50%;bottom:14px;width:190px;height:30px;
+    transform:translateX(-50%);border-radius:50%;filter:blur(3px);
+    background:radial-gradient(ellipse,rgba(79,35,58,.20),transparent 68%)}
+  .saudade-media{position:relative;width:100%;height:100%;object-fit:contain;display:block}
+  .saudade-fallback{position:relative;height:100%;display:none;align-items:center;justify-content:center}
+  .saudade-fallback .mascot{width:min(210px,56vw)}
+  .saudade-progress{display:flex;align-items:center;justify-content:center;gap:9px;
+    font-size:13px;font-weight:850;color:var(--muted);margin-top:-4px;
+    animation:riseIn .55s .28s var(--ease) both}
+  .saudade-progress b{color:var(--ink)}
+  .saudade-progress .dot{width:4px;height:4px;border-radius:50%;background:var(--rose);opacity:.55}
+  .saudade-btn{width:100%;max-width:380px;min-height:58px;margin-top:22px;border:0;border-radius:19px;
+    background:linear-gradient(135deg,var(--brand),var(--rose));color:#fff;font-size:16.5px;font-weight:900;
+    box-shadow:0 14px 28px rgba(104,37,68,.28),inset 0 1px 0 rgba(255,255,255,.35);cursor:pointer;
+    animation:riseIn .55s .36s var(--ease) both;transition:transform .14s var(--ease)}
+  .saudade-btn:active{transform:scale(.985)}
+  .saudade-later{border:0;background:transparent;color:var(--muted);font-weight:800;
+    padding:12px 18px;cursor:pointer;animation:riseIn .55s .44s var(--ease) both}
+  @media print{.saudade{display:none!important}}
+
   /* ---------- Animações de entrada ---------- */
   @keyframes riseIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
   @keyframes fadeIn{from{opacity:0}to{opacity:1}}
@@ -2600,6 +2644,29 @@ html,body,body *{touch-action:manipulation}
   </div>
 </div>
 
+
+<!-- ===== Saudade da Lila: substitui as boas-vindas quando a pessoa
+     ficou mais de um dia sem estudar ===== -->
+<div class="saudade" id="saudade" role="dialog" aria-modal="true" aria-labelledby="saudade-title">
+  <div class="saudade-in">
+    <span class="saudade-pill"><i aria-hidden="true"></i><span id="saudade-pill">2 dias sem estudar</span></span>
+    <h2 id="saudade-title">Senti sua falta, Rose</h2>
+    <p class="s-line" id="saudade-line">Seu progresso está guardado. Vamos voltar com uma missão curtinha?</p>
+    <div class="saudade-scene">
+      <video class="saudade-media" id="saudade-video" autoplay muted loop playsinline preload="auto"
+        poster="animacoes/lila-saudade.png" aria-label="Lila tristinha, esperando você voltar a estudar">
+        <source src="animacoes/lila-saudade.webm" type="video/webm">
+      </video>
+      <img class="saudade-media" id="saudade-webp" src="animacoes/lila-saudade.webp"
+        alt="Lila tristinha, esperando você voltar a estudar" style="display:none">
+      <span class="saudade-fallback" id="saudade-fallback"></span>
+    </div>
+    <div class="saudade-progress" id="saudade-progress"></div>
+    <button type="button" class="saudade-btn" id="saudade-btn">Voltar a estudar</button>
+    <button type="button" class="saudade-later" id="saudade-later">Agora não</button>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"><span class="t-ico"><span class="ico-slot " data-ico="sparkle" aria-hidden="true"></span></span><span id="toast-msg"></span><button type="button" id="toast-action" class="hidden"></button></div>
 
 <script>
@@ -3642,7 +3709,111 @@ function scheduleWelcomeClose(wait){
   }
   welcomeTimer=setTimeout(closeWelcome,wait);
 }
+
+/* ----- Saudade da Lila -----
+   Se a pessoa ficou mais de um dia sem estudar, ao abrir a plataforma
+   aparece esta tela NO LUGAR da tela de boas-vindas: página limpa,
+   Lila de pelúcia tristinha de corpo inteiro e sem fundo, progresso
+   guardado e convite para voltar sem culpa. Mostra uma vez por dia.
+   Para testar: abrir com ?saudade=2 (ou 5, 15) no endereço. */
+var saudadeClosed=false;
+function saudadeNome(){
+  try{
+    var sessao=JSON.parse(localStorage.getItem("conta-sessao"));
+    if(sessao && sessao.nome) return String(sessao.nome).trim().split(/\s+/)[0];
+  }catch(e){}
+  return "Rose";
+}
+function diasSemEstudar(){
+  var dias=Object.keys(root.game.days||{}).filter(function(d){ return d<=todayISO(); }).sort();
+  if(!dias.length) return 0;
+  return daysBetween(dias[dias.length-1], todayISO());
+}
+function saudadeForcada(){
+  try{
+    var n=parseInt(new URLSearchParams(location.search).get("saudade"),10);
+    return (n>=2 && n<=365) ? n : 0;
+  }catch(e){ return 0; }
+}
+function mostrarSaudadeSePreciso(){
+  var forcada=saudadeForcada();
+  var dias=forcada || diasSemEstudar();
+  if(dias<2) return false;
+  if(!forcada){
+    try{
+      if(localStorage.getItem("lila-saudade-vista")===todayISO()) return false;
+      localStorage.setItem("lila-saudade-vista",todayISO());
+    }catch(e){}
+  }
+  var box=document.getElementById("saudade");
+  if(!box) return false;
+  var nome=saudadeNome();
+  document.getElementById("saudade-pill").textContent=dias+" dias sem estudar";
+  document.getElementById("saudade-title").textContent=
+    dias>=10 ? "Que bom te ver de novo, "+nome :
+    dias>=5  ? "A Lila ficou te esperando" :
+               "Senti sua falta, "+nome;
+  document.getElementById("saudade-line").textContent=
+    dias>=10 ? "Seu progresso continua aqui. Vamos retomar a partir de hoje, sem tentar compensar tudo." :
+    dias>=5  ? "Sem peso e sem compensar tudo hoje. Uma missão curtinha já basta para retomar." :
+               "Seu progresso está guardado. Vamos voltar com uma missão curtinha?";
+  var info=levelInfo(root.game.xp);
+  document.getElementById("saudade-progress").innerHTML=
+    "<span><b>"+root.game.xp+" XP</b> guardados</span><span class=\"dot\"></span><span>Nível "+info.level+"</span>";
+  /* iPhone/iPad: WebP animado transparente. Demais aparelhos: WebM
+     transparente. Se o arquivo faltar, entra a Lila desenhada. */
+  var video=document.getElementById("saudade-video");
+  var webp=document.getElementById("saudade-webp");
+  var fallback=document.getElementById("saudade-fallback");
+  var apple=/iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+  var semMovimento=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function usarFallback(){
+    video.style.display="none"; webp.style.display="none";
+    fallback.style.display="flex";
+    setMascot(fallback,"sad");
+  }
+  video.addEventListener("error",usarFallback,true);
+  webp.addEventListener("error",usarFallback);
+  if(semMovimento){
+    webp.style.display="none"; video.style.display="block";
+    video.removeAttribute("autoplay"); video.pause();
+  }else if(apple){
+    video.style.display="none"; webp.style.display="block";
+  }else{
+    webp.style.display="none"; video.style.display="block";
+    var tocar=video.play(); if(tocar && tocar.catch) tocar.catch(function(){});
+  }
+  saudadeClosed=false;
+  box.classList.add("open");
+  document.body.style.overflow="hidden";
+  document.getElementById("saudade-btn").focus();
+  return true;
+}
+function fecharSaudade(estudar){
+  if(saudadeClosed) return;
+  saudadeClosed=true;
+  var box=document.getElementById("saudade");
+  var video=document.getElementById("saudade-video");
+  if(video) try{ video.pause(); }catch(e){}
+  if(box) box.classList.add("leaving");
+  document.body.style.overflow="";
+  setTimeout(function(){
+    if(box) box.classList.remove("open","leaving");
+    if(estudar) openTodayStudy();
+  },330);
+}
+document.getElementById("saudade-btn").addEventListener("click",function(){ fecharSaudade(true); });
+document.getElementById("saudade-later").addEventListener("click",function(){ fecharSaudade(false); });
+document.addEventListener("keydown",function(e){
+  var box=document.getElementById("saudade");
+  if(e.key==="Escape" && box && box.classList.contains("open")) fecharSaudade(false);
+});
+
 function showWelcome(){
+  /* Mais de um dia sem estudar: a saudade da Lila entra
+     no lugar da tela de boas-vindas. */
+  if(mostrarSaudadeSePreciso()) return;
   var box=document.getElementById("welcome");
   if(!box || welcomeClosed) return;
   setMascot(document.getElementById("welcome-mascot"),"wave");
