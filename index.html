@@ -10037,6 +10037,9 @@ document.addEventListener("click",function(e){
 #study-overlay,#study-overlay .study-body,#study-overlay .study-lila{background:var(--bg)!important;font-family:Nunito,var(--font-sans)}
 #study-overlay .study-head{background:var(--bg)!important;color:hsl(calc(var(--hr) + 329) 56% 10.8%);box-shadow:none;border:0}
 #study-overlay .study-head::before,#study-overlay .study-head::after{display:none}
+/* botão da IA: no fim do texto, para o conteúdo ficar em primeiro lugar */
+#study-overlay .ia-mais{display:flex;width:fit-content;align-items:center;gap:6px;margin:14px auto 8px;padding:7px 14px;border-radius:999px;cursor:pointer;background:#fff;border:2px solid hsl(calc(var(--hr) + 339) 33% 90.0%);color:hsl(calc(var(--hr) + 331) 56% 27.5%);font:800 13.5px/1.2 Nunito,var(--font-sans)}
+#study-overlay .ia-mais svg{width:16px;height:16px;fill:#e39a2d}
 #study-overlay .study-head-in{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:12px;align-items:center}
 #study-overlay .study-toprow,#study-overlay .study-toprow>div,#study-overlay .study-meta{display:contents}
 #study-overlay .study-close{grid-area:1/1;background:none;border:0;color:hsl(calc(var(--hr) + 331) 56% 27.5%);box-shadow:none}
@@ -10744,40 +10747,107 @@ document.addEventListener("DOMContentLoaded",function(){
   $("p-to-proposal").addEventListener("click",function(){msg.textContent=""; mais.open=false;});
 })();
 </script>
+<style>
+.ap{--cor:hsl(calc(var(--hr) + 331) 56% 27.5%);--borda:hsl(calc(var(--hr) + 339) 33% 90%);position:fixed;inset:0;z-index:8000;overflow:auto;background:var(--bg);color:hsl(calc(var(--hr) + 329) 56% 10.8%);font:500 16px/1.65 Nunito,var(--font-sans)}
+.ap-topo{position:sticky;top:0;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;background:var(--bg);font-weight:800;color:var(--cor)}
+.ap-voltar{width:40px;height:40px;border-radius:50%;border:2px solid var(--borda);background:#fff;color:var(--cor);font-size:20px;cursor:pointer}
+.ap-corpo{max-width:720px;margin:0 auto;padding:6px 16px 40px}
+.ap small{display:block;font-weight:800;font-size:12.5px;color:#9a6a00}
+.ap h2{font-size:22px;line-height:1.3;margin:4px 0 16px}
+.ap h3{font-size:17px;margin:20px 0 8px;color:var(--cor)}
+.ap-card{background:#fff;border:1.5px solid var(--borda);border-radius:20px;padding:18px;margin-bottom:12px}
+.ap-card h3{margin-top:0}
+.ap-enun{font-weight:700;white-space:pre-line}
+.ap-op{display:flex;gap:10px;width:100%;margin-top:8px;padding:12px;text-align:left;font:inherit;color:inherit;background:#fff;border:2px solid var(--borda);border-radius:14px;cursor:pointer}
+.ap-op b{color:var(--cor)}
+.ap-op.certa{background:#e6f5ec;border-color:#2e9d64}
+.ap-op.errada{background:#fdeceb;border-color:#b3261e}
+.ap-explica{margin-top:12px;padding:12px 14px;border-radius:14px;background:#fff8ef;border:1.5px solid #f0dcae}
+.ap-aviso{text-align:center;padding:28px 20px}
+.ap-aviso .mascot{display:block;width:96px;height:auto;margin:0 auto 10px}
+.ap-espera .mascot{animation:apPula 1.4s ease-in-out infinite}
+@keyframes apPula{50%{transform:translateY(-8px)}}
+.ap-tentar{margin:6px 0 14px;padding:12px 24px;border:0;border-radius:14px;background:var(--cor);color:#fff;font:800 15px Nunito,var(--font-sans);cursor:pointer}
+.ap-aviso small{color:#777;font-weight:600}
+.ap a{display:block;color:var(--cor);margin:6px 0;overflow-wrap:anywhere}
+.ap-nota{font-size:13px;text-align:center;opacity:.7}
+</style>
 <script>
 (function(){
   var URL_T="https://peckvwvsijmknuliplbv.supabase.co/functions/v1/estudo-tema", CHAVE="sb_publishable_yTbTERabKSjUchIyb6BrYg_WcvbZ86U";
   function el(t,x,p){var e=document.createElement(t);e.textContent=x;if(p)p.appendChild(e);return e;}
-  var bt=el("button","Aprofundar com IA",document.querySelector("#study-overlay .study-head-in"));
-  bt.type="button"; bt.className="btn gold";
-  bt.onclick=async function(){
+  var bt=el("button","Aprofundar com IA",document.getElementById("study-body"));
+  bt.type="button"; bt.className="ia-mais";
+  bt.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM18 14l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></svg>');
+  bt.onclick=function(){
     var titulo=document.getElementById("study-title").textContent, disc=document.getElementById("study-disc").textContent;
-    var tela=el("div","",document.body); tela.style.cssText="position:fixed;inset:0;z-index:8000;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 16px) 18px 40px;background:#fffaf8;color:#24101a";
-    var x=el("button","Voltar",tela); x.className="btn"; x.onclick=function(){tela.remove();};
-    el("h2",titulo,tela);
-    var msg=el("p","A IA está pesquisando e montando as questões. Pode levar alguns minutos…",tela);
-    var chave="ia-tema:"+state.id+":"+disc+":"+titulo, d;
-    try{
-      d=JSON.parse(localStorage.getItem(chave));
-      if(!d){
-        var r=await fetch(URL_T,{method:"POST",headers:{"Content-Type":"application/json",apikey:CHAVE},
-          body:JSON.stringify({assunto:titulo,disciplina:disc,cargo:state.name,orgao:state.org,banca:bancaName(state)})});
-        d=await r.json(); if(!r.ok||!d.questoes) throw 0;
-        try{localStorage.setItem(chave,JSON.stringify(d));}catch(e){}
-      }
-      msg.textContent="Questões criadas por IA, que pode errar. Confira nas fontes.";
-      el("p",d.resumo,tela).style.whiteSpace="pre-line";
+    var tela=el("div","",document.getElementById("study-overlay")); tela.className="ap";
+    var topo=el("div","",tela); topo.className="ap-topo";
+    var x=el("button","←",topo); x.type="button"; x.className="ap-voltar"; x.setAttribute("aria-label","Voltar para a lição"); x.onclick=function(){tela.remove();};
+    el("span","Aprofundar com IA",topo);
+    var corpo=el("div","",tela); corpo.className="ap-corpo";
+    el("small",disc,corpo); el("h2",titulo,corpo);
+    var area=el("div","",corpo);
+    var chave="ia-tema:"+state.id+":"+disc+":"+titulo;
+    function bloco(classe,texto,pai){var e=el("div",texto,pai); e.className=classe; return e;}
+    function aviso(pose,forte,texto){
+      area.textContent=""; var c=bloco("ap-card ap-aviso","",area);
+      if(window.mascotSVG) c.insertAdjacentHTML("beforeend",mascotSVG(pose));
+      el("strong",forte,c); el("p",texto,c); return c;
+    }
+    function rico(texto,pai){
+      String(texto||"").split(/\n{2,}/).forEach(function(par){
+        var p=el("p","",pai);
+        par.split("**").forEach(function(t,i){el(i%2?"strong":"span",t.replace(/^#+\s*/gm,""),p);});
+      });
+    }
+    function montar(d){
+      area.textContent="";
+      var r=bloco("ap-card","",area); el("h3","Resumo",r); rico(d.resumo,r);
+      el("h3","Questões para treinar",area);
       d.questoes.forEach(function(q,n){
-        el("p",(n+1)+". "+q.enunciado,tela).style.cssText="font-weight:700;margin-top:22px;white-space:pre-line";
-        var caixa=el("div","",tela);
+        var c=bloco("ap-card","",area);
+        el("small","Questão "+(n+1)+" de "+d.questoes.length,c); el("p",q.enunciado,c).className="ap-enun";
         var bs=q.alternativas.map(function(a,i){
-          var b=el("button",a,caixa); b.className="btn"; b.style.cssText="display:block;width:100%;margin:6px 0;text-align:left;white-space:normal;height:auto";
-          b.onclick=function(){bs.forEach(function(y){y.disabled=true;}); el("p",(i===q.correta?"Certo! ":"A certa é: "+q.alternativas[q.correta]+". ")+q.explicacao,caixa);};
+          var b=el("button","",c); b.type="button"; b.className="ap-op";
+          el("b",String.fromCharCode(65+i),b); el("span",String(a).replace(/^\s*[A-Ea-e][).]\s*/,""),b);
+          b.onclick=function(){
+            bs.forEach(function(y){y.disabled=true;});
+            if(bs[q.correta]) bs[q.correta].classList.add("certa");
+            if(i!==q.correta) b.classList.add("errada");
+            var f=bloco("ap-explica","",c); el("strong",i===q.correta?"Você acertou!":"Quase lá",f); rico(q.explicacao,f);
+          };
           return b;
         });
       });
-      (d.fontes||[]).forEach(function(f){ if(!/^https?:/.test(f.url)) return; var a=el("a",f.titulo,el("p","",tela)); a.href=f.url; a.target="_blank"; a.rel="noopener"; });
-    }catch(e){ msg.textContent="A Lila está com muita procura agora. Espere um minutinho e tente de novo."; }
+      (d.fontes||[]).forEach(function(f,i){
+        if(!/^https?:/.test(f.url)) return;
+        if(!i) el("h3","Fontes",area);
+        var a=el("a",f.titulo,area); a.href=f.url; a.target="_blank"; a.rel="noopener";
+      });
+      el("p","Conteúdo criado por IA, que pode errar. Confira nas fontes.",area).className="ap-nota";
+    }
+    async function carregar(){
+      var d, status="sem conexão", detalhe="";
+      try{ d=JSON.parse(localStorage.getItem(chave)); }catch(e){}
+      if(d&&d.questoes){ montar(d); return; }
+      aviso("think","A Lila está preparando seu material…","Pode levar alguns minutos. Deixe esta tela aberta.").classList.add("ap-espera");
+      try{
+        var r=await fetch(URL_T,{method:"POST",headers:{"Content-Type":"application/json",apikey:CHAVE},
+          body:JSON.stringify({assunto:titulo,disciplina:disc,cargo:state.name,orgao:state.org,banca:bancaName(state)})});
+        status="código "+r.status;
+        d=await r.json().catch(function(){return {};});
+        if(!r.ok||!d.questoes){ detalhe=d.erro||d.message||d.msg||""; throw new Error(detalhe); }
+        try{localStorage.setItem(chave,JSON.stringify(d));}catch(e){}
+        montar(d);
+      }catch(e){
+        console.warn("estudo-tema",status,detalhe,e);
+        var c=aviso("sad","Não consegui preparar agora","Espere um minutinho e tente de novo.");
+        var t=el("button","Tentar de novo",c); t.type="button"; t.className="ap-tentar"; t.onclick=carregar;
+        el("small","Detalhe: "+status+(detalhe?" · "+detalhe:""),c);
+      }
+    }
+    carregar();
   };
 })();
 </script>
