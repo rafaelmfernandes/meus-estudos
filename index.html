@@ -5826,6 +5826,79 @@ function animarMontagem(card){
   passo();
   var t=setInterval(function(){ if(!card.isConnected){ clearInterval(t); return; } passo(); },1000);
 }
+
+/* Retomada silenciosa da criação por IA.
+   A função do servidor devolve resumo + perguntas numa resposta só, então
+   não existe "meio caminho" no servidor para retomar. O que dá para fazer
+   — e é o que acontece aqui — é: guardar no aparelho qualquer pedaço válido
+   que já tenha chegado (resumo, fontes, perguntas boas), tentar de novo
+   sozinho sem mostrar falha nem botão, sem reiniciar o relógio/etapas da
+   tela, e juntar os pedaços até o material ficar completo. Só depois de
+   várias tentativas é que a tela de erro aparece, e mesmo assim o botão
+   continua do ponto salvo, nunca do zero. */
+function esperarIA(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+function mesclarParcialIA(atual, novo){
+  atual=atual||{}; novo=novo||{};
+  var saida={};
+  var r1=String(atual.resumo||""), r2=String(novo.resumo||"");
+  saida.resumo=r2.length>r1.length?r2:r1;
+  var fontes={}, listaFontes=[];
+  (atual.fontes||[]).concat(novo.fontes||[]).forEach(function(f){
+    if(f&&f.url&&!fontes[f.url]){ fontes[f.url]=1; listaFontes.push(f); }
+  });
+  saida.fontes=listaFontes;
+  var vistas={}, qs=[];
+  (atual.questoes||[]).concat(novo.questoes||[]).forEach(function(q){
+    if(!q||!q.enunciado||!Array.isArray(q.alternativas)||q.alternativas[q.correta]===undefined) return;
+    var k=normalizeTxt(String(q.enunciado)).replace(/[^a-z0-9]/g,"");
+    if(k&&!vistas[k]){ vistas[k]=1; qs.push(q); }
+  });
+  saida.questoes=qs;
+  return saida;
+}
+function materialCompletoIA(d){
+  return !!(d&&String(d.resumo||"").trim().length>=120&&questoesDaIA(d).length>=1);
+}
+async function pedirAulaComRetomada(url, chave, corpo, chaveCache, continuar){
+  var parcial=null;
+  try{ parcial=JSON.parse(localStorage.getItem(chaveCache+":parcial")); }catch(e){}
+  parcial=mesclarParcialIA(parcial,null);
+  if(materialCompletoIA(parcial)) return parcial;
+  var esperas=[1200,2500,5000,9000,14000,20000];
+  var ultimoErro=new Error("sem resposta da IA");
+  for(var tentativa=0; tentativa<=esperas.length; tentativa++){
+    if(continuar&&!continuar()) throw ultimoErro;
+    try{
+      var r=await pedirQuestoes(url,chave,corpo);
+      var d=await r.json().catch(function(){ return null; });
+      if(d&&(d.resumo||d.questoes||d.fontes)){
+        parcial=mesclarParcialIA(parcial,d);
+        try{ localStorage.setItem(chaveCache+":parcial",JSON.stringify(parcial)); }catch(e){}
+      }
+      if(materialCompletoIA(parcial)) return parcial;
+      var motivo=d&&(d.erro||d.error||d.message||d.msg);
+      if(motivo&&typeof motivo!=="string") motivo=JSON.stringify(motivo);
+      ultimoErro=new Error("código "+r.status+" · "+(motivo||(r.ok?"resposta incompleta":"sem detalhes")));
+      /* Erro definitivo de pedido/autorização não melhora repetindo. */
+      if([400,401,403,404,422].indexOf(r.status)>=0&&tentativa>=1) break;
+      var retryAfter=Number(r.headers&&r.headers.get&&r.headers.get("Retry-After"));
+      if(retryAfter>0) await esperarIA(Math.min(retryAfter*1000,30000));
+    }catch(e){
+      ultimoErro=e;
+      console.warn("IA, nova tentativa silenciosa:",e&&e.message);
+    }
+    if(tentativa<esperas.length) await esperarIA(esperas[tentativa]);
+  }
+  /* Se já juntou perguntas boas, entrega o material com o que tem em vez
+     de mostrar falha: resumo curto é melhor que tela de erro. */
+  if(questoesDaIA(parcial).length>=1){
+    if(!String(parcial.resumo||"").trim())
+      parcial.resumo="Vamos direto às perguntas deste assunto. Depois de responder, volte aqui para revisar as explicações de cada alternativa.";
+    return parcial;
+  }
+  throw ultimoErro;
+}
+
 async function carregarAula(sessao, title, discName){
   var chave="ia-aula:"+state.id+":"+discName+":"+title, d=null;
   var content=document.getElementById("study-content"), next=document.getElementById("study-next");
@@ -5835,16 +5908,11 @@ async function carregarAula(sessao, title, discName){
   animarMontagem(content.firstChild);
   try{ d=JSON.parse(localStorage.getItem(chave)); }catch(e){}
   try{
-    if(!questoesDaIA(d).length){
-      var r=await pedirQuestoes(URL_TEMA,CHAVE_TEMA,{assunto:title,disciplina:discName,
-        cargo:state.name,orgao:state.org,banca:bancaName(state)});
-      d=await r.json().catch(function(){ return null; });
-      if(!r.ok||!questoesDaIA(d).length){
-        var motivo=d&&(d.erro||d.error||d.message||d.msg);
-        if(motivo&&typeof motivo!=="string") motivo=JSON.stringify(motivo);
-        throw new Error("código "+r.status+" · "+(motivo||(r.ok?"resposta sem perguntas válidas":"sem detalhes")));
-      }
-      try{ localStorage.setItem(chave,JSON.stringify(d)); }catch(e){}
+    if(!materialCompletoIA(d)){
+      d=await pedirAulaComRetomada(URL_TEMA,CHAVE_TEMA,{assunto:title,disciplina:discName,
+        cargo:state.name,orgao:state.org,banca:bancaName(state)},chave,
+        function(){ return study===sessao; });
+      try{ localStorage.setItem(chave,JSON.stringify(d)); localStorage.removeItem(chave+":parcial"); }catch(e){}
     }
     if(study!==sessao) return;
     study.lesson=aulaDaIA(title,d); study.page=0; study.phase="material";
@@ -5853,9 +5921,9 @@ async function carregarAula(sessao, title, discName){
     console.warn("material:",e.message);
     if(study!==sessao) return;
     content.innerHTML='<div class="study-card" style="text-align:center">'+mascotSVG("sad")+
-      '<h3>Não consegui criar o material agora</h3><p>Espere um minutinho e tente de novo.</p>'+
+      '<h3>A Lila ainda está preparando</h3><p>Toque para continuar de onde ela parou — nada do que já foi criado se perde.</p>'+
       '<p><small>Detalhe: '+esc(String(e.message).slice(0,300))+'</small></p>'+
-      '<button type="button" class="btn" id="aula-tentar">Tentar de novo</button></div>';
+      '<button type="button" class="btn" id="aula-tentar">Continuar</button></div>';
     document.getElementById("aula-tentar").onclick=function(){ carregarAula(sessao,title,discName); };
   }
 }
@@ -7808,16 +7876,14 @@ document.addEventListener("DOMContentLoaded",function(){
       if(d&&d.questoes){ montar(d); return; }
       aviso("think","A Lila está preparando seu material…","Pode levar alguns minutos. Deixe esta tela aberta.").classList.add("ap-espera");
       try{
-        var r=await pedirQuestoes(URL_T,CHAVE,{assunto:titulo,disciplina:disc,cargo:state.name,orgao:state.org,banca:bancaName(state)});
-        status="código "+r.status;
-        d=await r.json().catch(function(){return {};});
-        if(!r.ok||!d.questoes){ detalhe=d.erro||d.message||d.msg||""; throw new Error(detalhe); }
-        try{localStorage.setItem(chave,JSON.stringify(d));}catch(e){}
+        d=await pedirAulaComRetomada(URL_T,CHAVE,{assunto:titulo,disciplina:disc,cargo:state.name,orgao:state.org,banca:bancaName(state)},chave,
+          function(){ return !!tela.isConnected; });
+        try{localStorage.setItem(chave,JSON.stringify(d));localStorage.removeItem(chave+":parcial");}catch(e){}
         montar(d);
       }catch(e){
         console.warn("estudo-tema",status,detalhe,e);
-        var c=aviso("sad","Não consegui preparar agora","Espere um minutinho e tente de novo.");
-        var t=el("button","Tentar de novo",c); t.type="button"; t.className="ap-tentar"; t.onclick=carregar;
+        var c=aviso("sad","A Lila ainda está preparando","Toque para continuar de onde ela parou — nada do que já foi criado se perde.");
+        var t=el("button","Continuar",c); t.type="button"; t.className="ap-tentar"; t.onclick=carregar;
         el("small","Detalhe: "+status+(detalhe?" · "+detalhe:""),c);
       }
     }
