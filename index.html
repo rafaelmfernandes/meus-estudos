@@ -10429,10 +10429,10 @@ document.addEventListener("DOMContentLoaded",function(){
         var r=await fetch(URL_IA,{method:"POST",headers:{"Content-Type":"application/json",apikey:CHAVE},
           body:JSON.stringify({pdf:leitor.result.split(",")[1],nivel:$("ia-niv").value})});
         var d=await r.json();
-        if(!r.ok||!d.assuntos) throw new Error(d.erro||d.message||"Não deu certo. Confira a função no Supabase.");
+        if(!r.ok||!d.assuntos){ console.warn("estudos-ia",r.status,d); throw 0; }
         mostrar(d); msg.textContent="Pronto! Toque em um assunto para ler e responder.";
         try{localStorage.setItem("ia-estudo",JSON.stringify(d));}catch(e){}
-      }catch(e){msg.textContent=e.message;}
+      }catch(e){msg.textContent="A Lila está com muita procura agora. Espere um minutinho e tente de novo.";}
       botao.disabled=false;
     };
     leitor.readAsDataURL(f);
@@ -10777,7 +10777,7 @@ document.addEventListener("DOMContentLoaded",function(){
         });
       });
       (d.fontes||[]).forEach(function(f){ if(!/^https?:/.test(f.url)) return; var a=el("a",f.titulo,el("p","",tela)); a.href=f.url; a.target="_blank"; a.rel="noopener"; });
-    }catch(e){ msg.textContent="A IA não respondeu. Verifique a internet e se a função estudo-tema está publicada."; }
+    }catch(e){ msg.textContent="A Lila está com muita procura agora. Espere um minutinho e tente de novo."; }
   };
 })();
 </script>
@@ -10859,7 +10859,23 @@ document.addEventListener("DOMContentLoaded",function(){
     if(window.mammoth) return Promise.resolve();
     return new Promise(function(ok,no){var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s);});
   }
+  function pdfJs(){
+    if(window.pdfjsLib) return Promise.resolve();
+    return new Promise(function(ok,no){var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s);});
+  }
+  async function textoPdf(f){
+    await pdfJs();
+    pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    var doc=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise, paginas=[];
+    for(var n=1;n<=doc.numPages;n++){
+      var c=await (await doc.getPage(n)).getTextContent();
+      paginas.push(c.items.map(function(x){return x.str+(x.hasEOL?"\n":" ");}).join(""));
+    }
+    var t=paginas.join("\n");
+    return t.replace(/\s/g,"").length>doc.numPages*200?t:""; /* pouco texto = PDF escaneado */
+  }
   async function conteudo(f){
+    if(/\.pdf$/i.test(f.name)){ try{ var t=await textoPdf(f); if(t) return {texto:t}; }catch(e){ console.warn(e); } }
     if(/\.pdf$/i.test(f.name)) return new Promise(function(ok,no){var l=new FileReader();l.onload=function(){ok({pdf:l.result.split(",")[1]});};l.onerror=no;l.readAsDataURL(f);});
     if(/\.docx$/i.test(f.name)){ await mammothJs(); return {texto:(await mammoth.convertToHtml({arrayBuffer:await f.arrayBuffer()})).value}; }
     return {texto:(await f.text()).replace(/<style[\s\S]*?<\/style>/gi,"").replace(/data:[^"')\s]{200,}/g,"")};
@@ -10925,9 +10941,13 @@ document.addEventListener("DOMContentLoaded",function(){
         partes.push(r2[0]); estado(linhas[i],"feito","Carregado ✓");
       }
       animar();
-      var r=await fetch(URL_C,{method:"POST",signal:freio.signal,headers:{"Content-Type":"application/json",apikey:CHAVE},body:JSON.stringify({arquivos:partes})});
-      var d=await r.json().catch(function(){return {};});
-      if(!r.ok) throw new Error("Erro "+r.status+": "+(d.erro||d.message||d.msg||"sem detalhes"));
+      var corpo=JSON.stringify({arquivos:partes}), r, d;
+      for(var vez=0;vez<2;vez++){
+        r=await fetch(URL_C,{method:"POST",signal:freio.signal,headers:{"Content-Type":"application/json",apikey:CHAVE},body:corpo});
+        d=await r.json().catch(function(){return {};});
+        if(r.status!==546) break; /* limite do Supabase: tenta mais uma vez */
+      }
+      if(!r.ok){ console.warn("ler-cronograma",r.status,d); throw new Error("A Lila está com muita procura agora. Espere um minutinho e tente de novo."); }
       if(!d.sessoes||!d.sessoes.length||!d.disciplinas) throw new Error("A IA não encontrou um cronograma na resposta.");
       var plano=montar(d); if(!plano||!plano.items.length) throw new Error("Não encontrei datas e sessões válidas.");
       parar(true); tela.classList.add("pronto"); msg.className="cr-pronto"; msg.textContent="";
@@ -10950,7 +10970,7 @@ document.addEventListener("DOMContentLoaded",function(){
     }catch(e){
       if(cancelado) return;
       if(linhas[i]) estado(linhas[i],"erro","Não consegui abrir este arquivo");
-      parar(false); msg.className=""; msg.textContent="Não deu para montar o plano. "+(e instanceof TypeError?"Não consegui falar com a função ler-cronograma. Verifique se ela está publicada e sua internet.":(e&&e.message)||""); nao.textContent="Fechar";
+      parar(false); msg.className=""; msg.textContent="Não deu para montar o plano. "+(e instanceof TypeError?"Confira sua internet e tente de novo.":(e&&e.message)||""); nao.textContent="Fechar";
     }
   };
 })();
