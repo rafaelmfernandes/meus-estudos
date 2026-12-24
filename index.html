@@ -10899,15 +10899,17 @@ document.addEventListener("DOMContentLoaded",function(){
       }
       msg.className="cr-ia"; msg.textContent="A inteligência artificial está organizando tudo. Pode levar alguns minutos…";
       var r=await fetch(URL_C,{method:"POST",signal:freio.signal,headers:{"Content-Type":"application/json",apikey:CHAVE},body:JSON.stringify({arquivos:partes})});
-      var d=await r.json(); if(!r.ok||!d.sessoes||!d.sessoes.length||!d.disciplinas) throw 0;
-      var plano=montar(d); if(!plano||!plano.items.length) throw 0;
+      var d=await r.json().catch(function(){return {};});
+      if(!r.ok) throw new Error("Erro "+r.status+": "+(d.erro||d.message||d.msg||"sem detalhes"));
+      if(!d.sessoes||!d.sessoes.length||!d.disciplinas) throw new Error("A IA não encontrou um cronograma na resposta.");
+      var plano=montar(d); if(!plano||!plano.items.length) throw new Error("Não encontrei datas e sessões válidas.");
       msg.className="cr-pronto"; msg.textContent="Pronto! “"+plano.name+"”: "+plano.disciplines.length+" matérias e "+plano.items.length+" sessões.";
       ok.disabled=false; ok.focus();
       ok.onclick=function(){tela.remove(); root.plans.push(plano); switchPlan(plano.id,true); showScreen("inicio",{top:true}); toast("Plano criado. Confira as datas.");};
     }catch(e){
       if(cancelado) return;
       if(linhas[i]) estado(linhas[i],"erro","Não consegui abrir este arquivo");
-      msg.className=""; msg.textContent="Não deu para montar o plano. Toque em Fechar e tente de novo."; nao.textContent="Fechar";
+      msg.className=""; msg.textContent="Não deu para montar o plano. "+(e instanceof TypeError?"Não consegui falar com a função ler-cronograma. Verifique se ela está publicada e sua internet.":(e&&e.message)||""); nao.textContent="Fechar";
     }
   };
 })();
