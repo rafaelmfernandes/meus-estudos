@@ -3974,7 +3974,7 @@ function gravarTroca(id){
 }
 function itemTrocado(){
   var id=lerTroca();
-  return id ? countable().filter(function(i){return i.id===id;})[0] : null;
+  return id ? countable().filter(function(i){return i.id===id && !i.done;})[0] : null;
 }
 function abrirTroca(){
   var t=todayISO(), pend=sortedItems().filter(function(i){return i.type!=="descanso" && !i.done;});
@@ -4030,8 +4030,12 @@ function renderMission(){
   if(todayItems.length){
     sub.textContent=fmtLong(t)+(studyToday.length?" · "+fmtDur(studyToday.reduce(function(s,i){return s+(+i.min||0);},0))+" de estudo":"");
     var allDone=studyToday.length && studyToday.every(function(i){return i.done;});
-    list.innerHTML=todayItems.map(function(i){return itemHTML(i,false);}).join("")+
-      (allDone?'<div class="done-msg">'+ico("heart")+'<span>Missão de hoje cumprida. Descanse — amanhã tem mais.</span></div>':"");
+    var pendentes=studyToday.filter(function(i){return !i.done;});
+    var prox=allDone ? sortedItems().filter(function(i){return i.date>t && i.type!=="descanso" && !i.done;})[0] : null;
+    var mostrar=prox ? [prox] : pendentes.length ? pendentes : todayItems;
+    list.innerHTML=mostrar.map(function(i){return itemHTML(i,false);}).join("")+
+      (allDone?'<div class="done-msg">'+ico("heart")+'<span>'+(prox?"Missão de hoje cumprida! Esta é a próxima, se quiser adiantar.":"Missão de hoje cumprida. Descanse — amanhã tem mais.")+'</span></div>':"");
+    if(prox) list.firstChild.dataset.troca="Adiantando · "+fmtShort(prox.date);
     return;
   }
   var next=sortedItems().filter(function(i){return i.date>t && !i.done;})[0] ||
@@ -9160,6 +9164,85 @@ function renderStudySegments(current,total){
 function studyKey(prefix){
   return prefix+":"+study.lesson.title;
 }
+/* ---------- Perguntas novas a cada treino ---------- */
+function chaveVistas(){ return "vistas:"+state.id+":"+normalizeTxt(studyTarget().title); }
+function lerVistas(){ try{ return JSON.parse(localStorage.getItem(chaveVistas()))||[]; }catch(e){ return []; } }
+function idPergunta(s){ return normalizeTxt(String(s)).replace(/[^a-z0-9]/g,""); }
+function concluirQuiz(){
+  var target=studyTarget();
+  if(target){
+    var vistas=lerVistas();
+    study.lesson.quiz.forEach(function(q){ vistas.push(q[0]); });
+    try{ localStorage.setItem(chaveVistas(),JSON.stringify(vistas.slice(-200))); }catch(e){}
+    if(!target.done){
+      target.done=true;
+      study.xpEarned+=awardXP(study.kind==="item"?25:10,(study.kind==="item"?"done:":"topic:")+target.id);
+      save(); updateStudyChip(true);
+      toast("Estudo concluído! A próxima missão já está na tela inicial.");
+    }
+  }
+  study.phase="result"; renderStudy();
+}
+function iniciarRodada(quiz){
+  if(quiz) study.lesson=Object.assign({},study.lesson,{quiz:quiz});
+  study.answers=[]; study.qIndex=0; study.combo=0; study.errorsAdded=false;
+  study.resultSaved=false; study.celebrated=false; study.startedQuiz=true;
+  study.phase="quiz"; study.dir="next"; renderStudy();
+}
+/* troca a ordem das alternativas, levando junto a certa e os comentários */
+function misturar(q){
+  if(q[1].length<3||q[1].some(function(a){return /anterior|acima|alternativa/i.test(a);})) return q;
+  var ordem=q[1].map(function(_,i){return i;});
+  for(var i=ordem.length-1;i>0;i--){ var k=Math.floor(Math.random()*(i+1)), t=ordem[i]; ordem[i]=ordem[k]; ordem[k]=t; }
+  var n=q.slice();
+  n[1]=ordem.map(function(i){return q[1][i];});
+  n[2]=ordem.indexOf(q[2]);
+  if(Array.isArray(q[4])) n[4]=ordem.map(function(i){return q[4][i];});
+  return n;
+}
+async function comecarQuiz(){
+  var sessao=study, target=studyTarget();
+  var vistas=target?lerVistas():[], ja={};
+  vistas.forEach(function(s){ ja[idPergunta(s)]=true; });
+  function nova(q){ return !ja[idPergunta(q[0])]; }
+  var atual=sessao.lesson.quiz;
+  /* refazer logo depois de responder também conta como já vista */
+  if(atual.every(nova)){ iniciarRodada(); return; }
+  var total=atual.length, content=document.getElementById("study-content"), next=document.getElementById("study-next");
+  sessao.phase="carregando"; next.disabled=true;
+  content.innerHTML='<div class="study-card" role="status" style="text-align:center">'+mascotSVG("think")+
+    '<h3>Preparando perguntas novas…</h3><p>Pode levar alguns minutos.</p>'+
+    '<button type="button" class="btn" id="q-repetir">Praticar com as anteriores</button></div>';
+  var desistiu=false;
+  function vale(){ return !desistiu && study===sessao && sessao.phase==="carregando"; }
+  function repetir(){
+    desistiu=true; next.disabled=false;
+    iniciarRodada(seededShuffle(atual,String(Date.now())).map(misturar));
+  }
+  document.getElementById("q-repetir").onclick=repetir;
+  try{
+    var disc=document.getElementById("study-disc").textContent;
+    var r=await fetch("https://peckvwvsijmknuliplbv.supabase.co/functions/v1/estudo-tema",{method:"POST",
+      headers:{"Content-Type":"application/json",apikey:"sb_publishable_yTbTERabKSjUchIyb6BrYg_WcvbZ86U"},
+      body:JSON.stringify({assunto:target.title+" (nova rodada "+(Math.floor(vistas.length/total)+1)+": questões inéditas, com outros exemplos)",
+        disciplina:disc,cargo:state.name,orgao:state.org,banca:bancaName(state),evitar:vistas.slice(-30)})});
+    var d=await r.json();
+    if(!r.ok) throw new Error(r.status);
+    var novas=(d.questoes||[]).filter(function(q){
+      return q&&q.enunciado&&Array.isArray(q.alternativas)&&q.alternativas[q.correta]!==undefined;
+    }).map(function(q){
+      return [String(q.enunciado),q.alternativas.map(function(a){return String(a).replace(/^\s*[A-Ea-e][).]\s*/,"");}),q.correta,String(q.explicacao||""),""];
+    }).filter(nova);
+    if(!novas.length) throw new Error("sem perguntas novas");
+    if(!vale()) return;
+    next.disabled=false; iniciarRodada(novas.slice(0,total));
+  }catch(e){
+    console.warn("perguntas novas:",e.message);
+    if(!vale()) return;
+    content.querySelector("h3").textContent="Não consegui criar perguntas novas agora";
+    content.querySelector("p").textContent="Você pode praticar com as anteriores ou voltar e tentar mais tarde.";
+  }
+}
 function renderStudy(){
   if(!study) return;
   var lesson=study.lesson;
@@ -9369,12 +9452,12 @@ document.getElementById("study-next").addEventListener("click",function(){
       },350);
     }
     if(lesson.noQuiz){ study.phase="result"; renderStudy(); return; }
-    study.phase="quiz"; study.startedQuiz=true; renderStudy(); return;
+    comecarQuiz(); return;
   }
   if(study.phase==="quiz"){
     if(study.answers[study.qIndex]==null){ study.dir=null; return; }
     if(study.qIndex<lesson.quiz.length-1){ study.qIndex++; renderStudy(); }
-    else { study.phase="result"; renderStudy(); }
+    else { concluirQuiz(); }
     return;
   }
   closeStudy();
@@ -9431,10 +9514,7 @@ document.getElementById("study-content").addEventListener("click",function(e){
     study.phase="material"; study.page=0; study.dir="back"; renderStudy(); return;
   }
   if(act==="retry"){
-    study.answers=[]; study.qIndex=0; study.errorsAdded=false;
-    study.resultSaved=false; study.phase="quiz"; study.startedQuiz=true;
-    study.celebrated=false; study.dir="next";
-    renderStudy(); return;
+    comecarQuiz(); return;
   }
   if(act==="done" && target){
     target.done=true;
@@ -11217,6 +11297,43 @@ document.addEventListener("DOMContentLoaded",function(){
     Storage.prototype.setItem=function(){}; /* a tela antiga não pode gravar por cima */
     location.reload();
   }
+  /* junta os dois aparelhos sem perder estudo feito (a = conta, b = este aparelho) */
+  function j(t){ try{return JSON.parse(t);}catch(e){return null;} }
+  function porId(a,b,fn){
+    var m=new Map();
+    (a||[]).forEach(function(x){m.set(x.id,x);});
+    (b||[]).forEach(function(x){ m.set(x.id,m.has(x.id)?fn(m.get(x.id),x):x); });
+    return Array.from(m.values());
+  }
+  function item(x,y){ var o=Object.assign({},x,y); if(x.done||y.done) o.done=true; return o; }
+  function juntar(a,b){
+    var o=Object.assign({},a,b);
+    var A=j(a[PLANO]), B=j(b[PLANO]);
+    if(A&&B&&A.plans&&B.plans){
+      var ga=A.game||{}, gb=B.game||{}, g=Object.assign({},ga,gb);
+      g.xp=Math.max(ga.xp||0,gb.xp||0);
+      g.days=Object.assign({},ga.days,gb.days);
+      g.awarded=Object.assign({},ga.awarded,gb.awarded);
+      var R=Object.assign({},A,B,{game:g});
+      R.plans=porId(A.plans,B.plans,function(x,y){
+        var p=Object.assign({},x,y);
+        ["items","topics","errors","sims"].forEach(function(k){p[k]=porId(x[k],y[k],item);});
+        if(x.quizBest||y.quizBest) p.quizBest=Object.assign({},x.quizBest,y.quizBest);
+        return p;
+      });
+      o[PLANO]=JSON.stringify(R);
+    }else if(A) o[PLANO]=a[PLANO];
+    Object.keys(o).forEach(function(k){
+      if(k.indexOf("vistas:")===0&&a[k]&&b[k]) o[k]=JSON.stringify(Array.from(new Set((j(a[k])||[]).concat(j(b[k])||[]))).slice(-200));
+    });
+    return o;
+  }
+  /* o que aparece na tela: só recarrega se isto mudar */
+  function essencial(o){
+    var r=j(o[PLANO])||{}, g=r.game||{};
+    return JSON.stringify([g.xp,g.days,g.awarded,r.plans,o.missaoTrocada]);
+  }
+  function ocupadoNaTela(){ return document.body.classList.contains("study-open")||!!document.querySelector(".overlay.open"); }
   async function sincronizar(consultar){
     if(ocupado||parado) return;
     var local=foto(), h=marca(local), m=ler(META), mudou=m?m.h!==h:!semEstudo(local);
@@ -11226,12 +11343,18 @@ document.addEventListener("DOMContentLoaded",function(){
       var base="/rest/v1/progresso?user_id=eq."+s.id;
       var linha=(await chamar(base+"&select=dados,versao"))[0];
       if(linha&&(!m||linha.versao!==m.v)){
-        if(marca(linha.dados)===h) localStorage.setItem(META,JSON.stringify({v:linha.versao,h:h}));
-        else if(!mudou||confirm("Seu estudo na conta é diferente do que está neste aparelho.\n\nOK: usar o da conta.\nCancelar: manter o deste aparelho e enviar para a conta.")){
-          if(mudou) localStorage.setItem("dados:copia-"+s.id,JSON.stringify(local));
-          aplicar(linha);
+        var final=mudou&&!semEstudo(local)?juntar(linha.dados,local):linha.dados;
+        /* no meio de um estudo não recarrega: tenta de novo depois */
+        if(essencial(final)!==essencial(local)&&ocupadoNaTela()){ ocupado=false; return; }
+        var versao=linha.versao;
+        if(marca(final)!==marca(linha.dados)){
+          versao=await enviar(final,marca(final),linha.versao);
+          if(!versao){ ocupado=false; return; }
         }
-        else await enviar(local,h,linha.versao);
+        if(essencial(final)!==essencial(local)){
+          localStorage.setItem("dados:copia-"+s.id,JSON.stringify(local));
+          aplicar({dados:final,versao:versao});
+        }else localStorage.setItem(META,JSON.stringify({v:versao,h:h}));
       }
       else if(mudou) await enviar(local,h,linha?linha.versao:null);
     }catch(e){ console.warn("Sincronização:",e.message); }
@@ -11241,10 +11364,18 @@ document.addEventListener("DOMContentLoaded",function(){
     var nova=Date.now(), r;
     if(versao===null) r=await chamar("/rest/v1/progresso",{method:"POST",body:JSON.stringify({user_id:s.id,dados:dados,versao:nova})});
     else r=await chamar("/rest/v1/progresso?user_id=eq."+s.id+"&versao=eq."+versao,{method:"PATCH",body:JSON.stringify({dados:dados,versao:nova})});
-    if(r.length) localStorage.setItem(META,JSON.stringify({v:nova,h:h}));
+    if(!r.length) return null;
+    localStorage.setItem(META,JSON.stringify({v:nova,h:h}));
+    return nova;
   }
   sincronizar(true);
-  setInterval(function(){sincronizar(false);},4000);
+  var voltas=0, diaAberto=new Date().toDateString();
+  setInterval(function(){
+    if(new Date().toDateString()!==diaAberto&&!ocupadoNaTela()){ location.reload(); return; }
+    /* a cada 12 s confere também o que veio de outro aparelho */
+    sincronizar(++voltas%3===0&&document.visibilityState==="visible");
+  },4000);
+  window.addEventListener("focus",function(){sincronizar(true);});
   document.addEventListener("visibilitychange",function(){ sincronizar(document.visibilityState==="visible"); });
   window.addEventListener("online",function(){sincronizar(true);});
 })();
