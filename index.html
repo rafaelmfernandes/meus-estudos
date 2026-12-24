@@ -924,6 +924,18 @@
   @keyframes welcomePop{0%{opacity:0;transform:translateY(34px) scale(.82)}
     60%{opacity:1;transform:translateY(-7px) scale(1.04)}
     100%{opacity:1;transform:translateY(0) scale(1)}}
+
+  /* Lila de pelúcia nas boas-vindas: corpo inteiro, sem fundo,
+     flutuando sobre o degradê da tela. */
+  .welcome-scene{position:relative;width:min(330px,82vw);height:min(330px,40dvh);
+    animation:welcomePop .7s var(--ease) both}
+  .welcome-scene::before{content:"";position:absolute;left:50%;bottom:8px;width:180px;height:28px;
+    transform:translateX(-50%);border-radius:50%;filter:blur(3px);
+    background:radial-gradient(ellipse,rgba(0,0,0,.30),transparent 68%)}
+  .welcome-media{position:relative;width:100%;height:100%;object-fit:contain;display:block;
+    filter:drop-shadow(0 16px 24px rgba(0,0,0,.24))}
+  .welcome-fallback{position:relative;height:100%;display:none;align-items:center;justify-content:center}
+  .welcome-fallback .mascot{width:min(196px,52vw)}
   .welcome h2{font-size:clamp(32px,8.5vw,42px);font-weight:850;letter-spacing:-.022em;margin:12px 0 4px;
     animation:riseIn .6s .15s var(--ease) both}
   .welcome .w-line{font-size:17px;line-height:1.55;color:hsl(calc(var(--hr) + 329) 49% 90.8%);margin:0;max-width:430px;
@@ -2636,7 +2648,15 @@ html,body,body *{touch-action:manipulation}
   <div class="welcome-timer" id="welcome-timer" aria-hidden="true"></div>
   <button type="button" class="welcome-sound" id="welcome-sound" aria-pressed="true" aria-label="Voz da Lila nas boas-vindas: ligada. Toque para ouvir a saudação"></button>
   <div class="welcome-in">
-    <span id="welcome-mascot"></span>
+    <div class="welcome-scene">
+      <video class="welcome-media" id="welcome-video" autoplay muted loop playsinline preload="auto"
+        poster="animacoes/lila-boas-vindas.png" aria-label="Lila de pelúcia acenando nas boas-vindas">
+        <source src="animacoes/lila-boas-vindas.webm" type="video/webm">
+      </video>
+      <img class="welcome-media" id="welcome-webp" src="animacoes/lila-boas-vindas.webp"
+        alt="Lila de pelúcia acenando nas boas-vindas" style="display:none">
+      <span class="welcome-fallback" id="welcome-mascot"></span>
+    </div>
     <h2 id="welcome-title">Olá, Rose!</h2>
     <p class="w-line" id="welcome-line"></p>
     <button type="button" class="welcome-btn" id="welcome-btn"></button>
@@ -3810,13 +3830,46 @@ document.addEventListener("keydown",function(e){
   if(e.key==="Escape" && box && box.classList.contains("open")) fecharSaudade(false);
 });
 
+function prepararLilaBoasVindas(){
+  var video=document.getElementById("welcome-video");
+  var webp=document.getElementById("welcome-webp");
+  var fallback=document.getElementById("welcome-mascot");
+  if(!video || !webp || !fallback) return;
+  var apple=/iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+  var semMovimento=window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function usarFallback(){
+    video.style.display="none"; webp.style.display="none";
+    fallback.style.display="flex";
+    setMascot(fallback,"wave");
+  }
+  if(!video.dataset.lilaPronta){
+    video.dataset.lilaPronta="1";
+    video.addEventListener("error",usarFallback,true);
+    webp.addEventListener("error",usarFallback);
+  }
+  fallback.style.display="none";
+  if(semMovimento){
+    webp.style.display="none"; video.style.display="block";
+    video.removeAttribute("autoplay"); video.pause();
+  }else if(apple){
+    video.style.display="none"; webp.style.display="block";
+  }else{
+    webp.style.display="none"; video.style.display="block";
+    try{ video.currentTime=0; }catch(e){}
+    var tocar=video.play(); if(tocar && tocar.catch) tocar.catch(function(){});
+  }
+}
 function showWelcome(){
   /* Mais de um dia sem estudar: a saudade da Lila entra
-     no lugar da tela de boas-vindas. */
-  if(mostrarSaudadeSePreciso()) return;
+     no lugar da tela de boas-vindas.
+     Para testar as boas-vindas: abrir com ?boasvindas=1. */
+  var forcarBoasVindas=false;
+  try{ forcarBoasVindas=new URLSearchParams(location.search).has("boasvindas"); }catch(e){}
+  if(!forcarBoasVindas && mostrarSaudadeSePreciso()) return;
   var box=document.getElementById("welcome");
   if(!box || welcomeClosed) return;
-  setMascot(document.getElementById("welcome-mascot"),"wave");
+  prepararLilaBoasVindas();
   var voice=selectWelcomeVoice(true);
   var cut=voice.text.indexOf("! ")+1;
   document.getElementById("welcome-title").textContent=voice.text.slice(0,cut);
@@ -3844,6 +3897,8 @@ function closeWelcome(){
   welcomeClosed=true;
   clearTimeout(welcomeTimer);
   stopLilaVoice();
+  var welcomeVideo=document.getElementById("welcome-video");
+  if(welcomeVideo) try{ welcomeVideo.pause(); }catch(e){}
   var box=document.getElementById("welcome");
   if(!box) return;
   box.classList.add("leaving");
