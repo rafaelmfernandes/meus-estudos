@@ -1828,6 +1828,7 @@ html,body,body *{touch-action:manipulation}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap">
 <script>try{var c=localStorage.getItem('tema-cor');if(c)document.documentElement.setAttribute('data-cor',c)}catch(e){}</script>
+<style>#welcome-sound,:has(>#voice-welcome-toggle){display:none!important}</style>
 </head>
 <body>
 <div class="wrap">
@@ -2934,7 +2935,7 @@ function freshAgentePlan(){
   return plan;
 }
 function freshGame(){
-  return { xp:0, days:{}, awarded:{}, installDismissed:false, voiceWelcome:true, voiceQuiz:false, welcomeVoiceVariant:0 };
+  return { xp:0, days:{}, awarded:{}, installDismissed:false, voiceWelcome:false, voiceQuiz:false, welcomeVoiceVariant:0 };
 }
 function freshRoot(){
   var plan=freshAgentePlan();
@@ -2945,7 +2946,7 @@ function sanitizeGame(g){
   if(!g || typeof g!=="object") return game;
   game.xp=Math.max(0,Math.min(1000000,parseInt(g.xp,10)||0));
   game.installDismissed=!!g.installDismissed;
-  game.voiceWelcome=g.voiceWelcome!==false;
+  game.voiceWelcome=false; /* saudação falada removida */
   game.voiceQuiz=!!g.voiceQuiz;
   game.welcomeVoiceVariant=g.welcomeVoiceVariant===1?1:0;
   if(g.days && typeof g.days==="object")
@@ -10703,7 +10704,7 @@ document.addEventListener("DOMContentLoaded",function(){
   }
   function login(aviso){
     trocar('<h2>Que bom te ver!</h2><p>'+(aviso||"Entre para continuar estudando.")+'</p><form novalidate>'+campo("lg-e","text","Usuário ou e-mail","username")+campo("lg-s","password","Senha","current-password")+
-      '<div class="lg-erro" role="alert"></div><button type="submit" class="lg-ok">Entrar</button></form><button type="button" class="lg-link">Ainda não tem conta? <strong>Criar agora</strong></button>',true,function(){
+      '<div class="lg-erro" role="alert"></div><button type="submit" class="lg-ok">Entrar</button></form><button type="button" class="lg-link">Ainda não tem conta? <strong>Cadastrar</strong></button>',true,function(){
       volta.hidden=true; ligarOlho();
       folha.querySelector(".lg-link").onclick=function(){cadastro(0);};
       folha.querySelector("form").onsubmit=async function(ev){
@@ -10718,7 +10719,7 @@ document.addEventListener("DOMContentLoaded",function(){
       };
     });
   }
-  localStorage.getItem(DONO)?login():cadastro(0);
+  login();
 })();
 </script>
 <style>
