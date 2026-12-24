@@ -7951,7 +7951,7 @@ document.addEventListener("DOMContentLoaded",function(){
       if(!novo["plataforma-estudos-agente-educativo-v1"]) localStorage.setItem("conta-vazia:"+user.id,"1");
     }
     localStorage.setItem(DONO,user.id);
-    localStorage.setItem(SESSAO,JSON.stringify({id:user.id,nome:m.nome||m.usuario||"você",usuario:m.usuario}));
+    localStorage.setItem(SESSAO,JSON.stringify({id:user.id,nome:m.nome||m.usuario||"você",usuario:m.usuario,avatar:m.avatar||null}));
     Storage.prototype.setItem=function(){}; /* impede o app antigo de gravar por cima antes de recarregar */
     location.reload();
   }
@@ -8739,6 +8739,309 @@ document.addEventListener("DOMContentLoaded",function(){
   window.addEventListener("focus",function(){sincronizar(true);});
   document.addEventListener("visibilitychange",function(){ sincronizar(document.visibilityState==="visible"); });
   window.addEventListener("online",function(){sincronizar(true);});
+})();
+</script>
+
+<style>
+  /* ---------- Meu perfil: nome de exibição, @usuário e avatar ---------- */
+  .topo-lila{cursor:pointer;position:relative}
+  .topo-lila .perfil-topo-img{width:100%;height:100%;object-fit:cover;display:block}
+  .topo-lila::after{content:"";position:absolute;right:1px;bottom:1px;width:19px;height:19px;border-radius:50%;
+    background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z' fill='none' stroke='%237b2850' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center/11px no-repeat;
+    box-shadow:0 2px 7px rgba(67,32,47,.28);border:1.5px solid #f3dbe6;z-index:2}
+  #perfil{position:fixed;inset:0;z-index:500;background:linear-gradient(180deg,#fff8ef,#fff3e4);
+    overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    padding:calc(env(safe-area-inset-top,0px) + 18px) 20px calc(env(safe-area-inset-bottom,0px) + 30px);
+    font-family:inherit;color:#43202f}
+  #perfil[hidden]{display:none}
+  .perfil-caixa{max-width:560px;margin:0 auto;animation:perfilSobe .35s cubic-bezier(.2,.9,.3,1) both}
+  @keyframes perfilSobe{from{opacity:0;transform:translateY(22px)}}
+  .perfil-topo{display:flex;align-items:center;gap:14px}
+  .perfil-voltar{flex:none;width:46px;height:46px;border-radius:50%;border:1.5px solid #f0dde6;background:#fff;
+    display:grid;place-items:center;cursor:pointer;box-shadow:0 5px 16px rgba(123,40,80,.10)}
+  .perfil-voltar svg{width:20px;height:20px}
+  .perfil-topo h2{margin:0;font-size:27px;letter-spacing:-.025em}
+  .perfil-cartao{margin-top:20px;background:#fff;border:1px solid #f0dde6;border-radius:28px;
+    padding:24px 20px;box-shadow:0 14px 34px rgba(123,40,80,.10);text-align:center}
+  .perfil-foto{width:124px;height:124px;border-radius:50%;object-fit:cover;border:4px solid #fff;
+    box-shadow:0 12px 28px rgba(123,40,80,.22)}
+  .perfil-nome-previa{margin:13px 0 0;font-size:24px;font-weight:900;letter-spacing:-.02em}
+  .perfil-usuario-previa{margin:2px 0 0;color:#a07d8c;font-weight:750}
+  .perfil-campo{text-align:left;margin-top:20px}
+  .perfil-campo label{display:block;font-weight:850;font-size:15px;margin:0 2px 8px}
+  .perfil-campo small{display:block;color:#a07d8c;font-size:13px;line-height:1.4;margin:7px 2px 0}
+  .perfil-entrada{display:flex;align-items:center;background:#fffaf4;border:2px solid #f0dde6;border-radius:16px;overflow:hidden}
+  .perfil-entrada:focus-within{border-color:#e39a2d;box-shadow:0 0 0 3px #ffe3ae}
+  .perfil-entrada span{padding-left:15px;font-weight:900;color:#a07d8c;font-size:17px}
+  .perfil-entrada input{flex:1;min-width:0;border:0;background:transparent;padding:15px 15px 15px 4px;
+    font:inherit;font-size:17px;font-weight:700;color:#43202f;outline:none}
+  .perfil-entrada input.sem-arroba{padding-left:15px}
+  .perfil-dica{min-height:20px;text-align:left;font-size:13.5px;font-weight:750;margin:7px 2px 0}
+  .perfil-grade{display:grid;grid-template-columns:repeat(4,1fr);gap:15px 10px;margin-top:8px}
+  .perfil-av{border:0;background:transparent;padding:0;cursor:pointer;font:inherit;color:#43202f;
+    display:flex;flex-direction:column;align-items:center;gap:2px;-webkit-tap-highlight-color:transparent}
+  .perfil-av img{width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;border:3px solid transparent;transition:.18s}
+  .perfil-av span{font-weight:850;font-size:14px;margin-top:5px}
+  .perfil-av small{color:#a07d8c;font-size:11.5px}
+  .perfil-av.sel img{border-color:#e39a2d;box-shadow:0 0 0 3px #ffe3ae,0 10px 20px rgba(227,154,45,.28);transform:scale(1.05)}
+  .perfil-av.sel span{color:#7b2850}
+  .perfil-titulo-avatares{text-align:left;font-weight:850;font-size:15px;margin:24px 2px 4px}
+  .perfil-salvar{width:100%;margin-top:24px;min-height:58px;border:0;border-radius:18px;cursor:pointer;
+    background:linear-gradient(135deg,#f6c453,#e39a2d);color:#5a3a08;font:inherit;font-size:17px;font-weight:900;
+    border-bottom:5px solid #b97a14;box-shadow:0 12px 26px rgba(227,154,45,.32)}
+  .perfil-salvar:disabled{opacity:.45;box-shadow:none;cursor:default}
+  .perfil-erro{min-height:22px;color:#b3261e;font-weight:750;font-size:14px;margin:12px 0 0}
+  @media (prefers-reduced-motion:reduce){.perfil-caixa{animation:none}.perfil-av img{transition:none}}
+</style>
+<script>
+(function(){
+  "use strict";
+  var URL_SB="https://peckvwvsijmknuliplbv.supabase.co",
+      CHAVE="sb_publishable_yTbTERabKSjUchIyb6BrYg_WcvbZ86U";
+  var sessao; try{ sessao=JSON.parse(localStorage.getItem("conta-sessao")); }catch(e){}
+  if(!sessao) return;
+  var AVATARES=[
+    ["lila","Lila","corujinha"],["bento","Bento","corujinho"],
+    ["nina","Nina","raposinha"],["mia","Mia","gatinha"],
+    ["theo","Theo","cachorrinho"],["luma","Luma","pandinha"],
+    ["flora","Flora","coelhinha"],["pepe","Pepe","sapinho"]
+  ];
+  function caminho(slug){ return "animacoes/avatar-"+slug+".webp"; }
+  function nomeAvatar(slug){
+    for(var i=0;i<AVATARES.length;i++) if(AVATARES[i][0]===slug) return AVATARES[i][1];
+    return "Lila";
+  }
+  var selecionado=sessao.avatar||"lila";
+
+  var tela=document.createElement("div");
+  tela.id="perfil"; tela.hidden=true;
+  tela.setAttribute("role","dialog"); tela.setAttribute("aria-modal","true");
+  tela.setAttribute("aria-label","Meu perfil");
+  tela.innerHTML=
+    '<div class="perfil-caixa">'+
+      '<div class="perfil-topo">'+
+        '<button type="button" class="perfil-voltar" id="perfil-voltar" aria-label="Voltar">'+
+          '<svg viewBox="0 0 24 24" fill="none" stroke="#7b2850" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>'+
+        '</button><h2>Meu perfil</h2>'+
+      '</div>'+
+      '<section class="perfil-cartao">'+
+        '<img class="perfil-foto" id="perfil-foto" alt="Seu avatar">'+
+        '<p class="perfil-nome-previa" id="perfil-nome-previa"></p>'+
+        '<p class="perfil-usuario-previa" id="perfil-usuario-previa"></p>'+
+        '<div class="perfil-campo"><label for="perfil-nome">Nome de exibição</label>'+
+          '<div class="perfil-entrada"><input class="sem-arroba" id="perfil-nome" type="text" maxlength="40" autocomplete="name" placeholder="Como quer ser chamado(a)"></div>'+
+          '<small>É o nome que aparece nas saudações e ao lado do seu avatar.</small></div>'+
+        '<div class="perfil-campo"><label for="perfil-usuario">Nome de usuário</label>'+
+          '<div class="perfil-entrada"><span>@</span><input id="perfil-usuario" type="text" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="usuario"></div>'+
+          '<div class="perfil-dica" id="perfil-dica" aria-live="polite"></div>'+
+          '<small>Letras minúsculas, números, ponto ou _. Se trocar, você passa a entrar com o novo @usuário.</small></div>'+
+        '<p class="perfil-titulo-avatares">Escolha seu avatar</p>'+
+        '<div class="perfil-grade" id="perfil-grade"></div>'+
+        '<button type="button" class="perfil-salvar" id="perfil-salvar" disabled>Salvar perfil</button>'+
+        '<p class="perfil-erro" id="perfil-erro" role="alert"></p>'+
+      '</section>'+
+    '</div>';
+  document.body.appendChild(tela);
+
+  function el(id){ return tela.querySelector("#"+id); }
+  var foto=el("perfil-foto"), nomePrevia=el("perfil-nome-previa"),
+      usuarioPrevia=el("perfil-usuario-previa"), campoNome=el("perfil-nome"),
+      campoUsuario=el("perfil-usuario"), dica=el("perfil-dica"),
+      grade=el("perfil-grade"), salvar=el("perfil-salvar"), erro=el("perfil-erro");
+
+  AVATARES.forEach(function(av){
+    var b=document.createElement("button");
+    b.type="button"; b.className="perfil-av"; b.dataset.slug=av[0];
+    b.setAttribute("aria-label","Avatar "+av[1]+", "+av[2]);
+    var img=document.createElement("img"); img.src=caminho(av[0]); img.alt=""; img.loading="lazy";
+    var nome=document.createElement("span"); nome.textContent=av[1];
+    var tipo=document.createElement("small"); tipo.textContent=av[2];
+    b.appendChild(img); b.appendChild(nome); b.appendChild(tipo);
+    b.onclick=function(){ selecionado=av[0]; pintar(); };
+    grade.appendChild(b);
+  });
+
+  var usuarioLivre=null, checando=null, espera=null;
+  function nomeValido(){ var v=campoNome.value.trim(); return v.length>=2 && v.length<=40; }
+  function usuarioLimpo(){ return campoUsuario.value.trim().replace(/^@/,"").toLowerCase(); }
+  function usuarioValido(){ return /^[a-z0-9_.]{3,20}$/.test(usuarioLimpo()); }
+  function mudou(){
+    return campoNome.value.trim()!==(sessao.nome||"") ||
+           usuarioLimpo()!==(sessao.usuario||"") ||
+           selecionado!==(sessao.avatar||"lila");
+  }
+  function pintar(){
+    foto.src=caminho(selecionado);
+    foto.alt="Avatar "+nomeAvatar(selecionado);
+    nomePrevia.textContent=campoNome.value.trim()||sessao.nome||"Você";
+    usuarioPrevia.textContent="@"+(usuarioLimpo()||sessao.usuario||"usuario");
+    grade.querySelectorAll(".perfil-av").forEach(function(b){
+      b.classList.toggle("sel",b.dataset.slug===selecionado);
+      b.setAttribute("aria-pressed",b.dataset.slug===selecionado?"true":"false");
+    });
+    var ok=nomeValido() && usuarioValido() && mudou() &&
+           (usuarioLimpo()===(sessao.usuario||"") || usuarioLivre===true);
+    salvar.disabled=!ok;
+  }
+  function conferirUsuario(){
+    clearTimeout(espera);
+    var v=usuarioLimpo();
+    if(v===(sessao.usuario||"")){ usuarioLivre=true; dica.textContent=""; pintar(); return; }
+    if(!usuarioValido()){
+      usuarioLivre=null;
+      dica.textContent=v?"Use de 3 a 20 letras minúsculas, números, ponto ou _.":"";
+      dica.style.color="#b3261e"; pintar(); return;
+    }
+    usuarioLivre=null; dica.textContent="Conferindo se está livre…"; dica.style.color="#a07d8c"; pintar();
+    espera=setTimeout(function(){
+      var pedido=v; checando=pedido;
+      fetch(URL_SB+"/rest/v1/rpc/usuario_livre",{method:"POST",
+        headers:{apikey:CHAVE,"Content-Type":"application/json"},
+        body:JSON.stringify({nome_usuario:pedido})})
+      .then(function(r){ return r.json(); })
+      .then(function(livre){
+        if(checando!==pedido || usuarioLimpo()!==pedido) return;
+        usuarioLivre=!!livre;
+        dica.textContent=livre?"@"+pedido+" está disponível":"@"+pedido+" já está em uso. Tente outro.";
+        dica.style.color=livre?"#1f7a4d":"#b3261e";
+        pintar();
+      })
+      .catch(function(){
+        if(usuarioLimpo()!==pedido) return;
+        usuarioLivre=null;
+        dica.textContent="Não consegui conferir agora. Confira sua internet.";
+        dica.style.color="#b3261e"; pintar();
+      });
+    },450);
+  }
+  campoNome.addEventListener("input",function(){ erro.textContent=""; pintar(); });
+  campoUsuario.addEventListener("input",function(){
+    erro.textContent="";
+    var pos=campoUsuario.selectionStart;
+    campoUsuario.value=campoUsuario.value.replace(/^@/,"").toLowerCase().replace(/[^a-z0-9_.]/g,"");
+    try{ campoUsuario.setSelectionRange(pos,pos); }catch(e){}
+    conferirUsuario();
+  });
+
+  function token(){ try{ return JSON.parse(localStorage.getItem("conta-token")); }catch(e){ return null; } }
+  async function renovar(){
+    var tk=token(); if(!tk) throw new Error("sem-token");
+    var r=await fetch(URL_SB+"/auth/v1/token?grant_type=refresh_token",{method:"POST",
+      headers:{apikey:CHAVE,"Content-Type":"application/json"},
+      body:JSON.stringify({refresh_token:tk.r})});
+    if(!r.ok) throw new Error("sessao-expirada");
+    var d=await r.json();
+    localStorage.setItem("conta-token",JSON.stringify({a:d.access_token,r:d.refresh_token,id:sessao.id}));
+    return d.access_token;
+  }
+  async function gravarNaConta(dados,jaRenovou){
+    var tk=token(); if(!tk) throw new Error("sem-token");
+    var r=await fetch(URL_SB+"/auth/v1/user",{method:"PUT",
+      headers:{apikey:CHAVE,Authorization:"Bearer "+tk.a,"Content-Type":"application/json"},
+      body:JSON.stringify({data:dados})});
+    if(r.status===401 && !jaRenovou){ await renovar(); return gravarNaConta(dados,true); }
+    if(!r.ok){
+      var d={}; try{ d=await r.json(); }catch(e){}
+      throw new Error(d.error_code||d.code||d.msg||("http-"+r.status));
+    }
+    return r.json();
+  }
+  salvar.onclick=async function(){
+    if(salvar.disabled) return;
+    var nome=campoNome.value.trim(), usuario=usuarioLimpo();
+    salvar.disabled=true; salvar.textContent="Salvando…"; erro.textContent="";
+    try{
+      if(usuario!==(sessao.usuario||"")){
+        var livre=await fetch(URL_SB+"/rest/v1/rpc/usuario_livre",{method:"POST",
+          headers:{apikey:CHAVE,"Content-Type":"application/json"},
+          body:JSON.stringify({nome_usuario:usuario})}).then(function(r){ return r.json(); });
+        if(!livre) throw new Error("usuario-em-uso");
+      }
+      await gravarNaConta({nome:nome,usuario:usuario,avatar:selecionado});
+      sessao.nome=nome; sessao.usuario=usuario; sessao.avatar=selecionado;
+      localStorage.setItem("conta-sessao",JSON.stringify(sessao));
+      try{ sessionStorage.setItem("perfil-salvo","1"); }catch(e){}
+      location.reload();
+    }catch(e){
+      salvar.textContent="Salvar perfil";
+      erro.textContent=e.message==="usuario-em-uso"
+        ? "Esse @usuário acabou de ser pego por outra pessoa. Tente outro."
+        : "Não consegui salvar agora. Confira sua internet e tente de novo.";
+      pintar();
+    }
+  };
+
+  function abrir(){
+    selecionado=sessao.avatar||"lila";
+    campoNome.value=sessao.nome||"";
+    campoUsuario.value=sessao.usuario||"";
+    usuarioLivre=true; dica.textContent=""; erro.textContent="";
+    salvar.textContent="Salvar perfil";
+    pintar();
+    tela.hidden=false;
+    tela.scrollTop=0;
+    document.body.style.overflow="hidden";
+  }
+  function fechar(){
+    tela.hidden=true;
+    document.body.style.overflow="";
+  }
+  el("perfil-voltar").onclick=fechar;
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape" && !tela.hidden) fechar();
+  });
+  window.abrirPerfil=abrir;
+
+  /* Clicar na foto do topo abre o perfil. Se a pessoa já escolheu
+     um avatar, ele fica no lugar da Lila animada; sem escolha,
+     continua a Lila de pelúcia animada de antes. */
+  function prepararTopo(){
+    var topo=document.querySelector(".topo-lila");
+    if(!topo) return;
+    topo.setAttribute("role","button");
+    topo.setAttribute("tabindex","0");
+    topo.setAttribute("aria-label","Meu perfil: editar nome, usuário e avatar");
+    topo.title="Meu perfil";
+    if(sessao.avatar && topo.dataset.avatarAplicado!==sessao.avatar){
+      topo.dataset.avatarAplicado=sessao.avatar;
+      topo.dataset.pelucia="avatar";
+      topo.innerHTML="";
+      var img=document.createElement("img");
+      img.className="perfil-topo-img"; img.src=caminho(sessao.avatar);
+      img.alt="Avatar "+nomeAvatar(sessao.avatar);
+      img.onerror=function(){ topo.removeAttribute("data-avatar-aplicado"); };
+      topo.appendChild(img);
+    }
+  }
+  document.addEventListener("click",function(e){
+    if(e.target.closest && e.target.closest(".topo-lila")) abrir();
+  });
+  document.addEventListener("keydown",function(e){
+    if((e.key==="Enter"||e.key===" ") && document.activeElement &&
+       document.activeElement.classList.contains("topo-lila")){
+      e.preventDefault(); abrir();
+    }
+  });
+  prepararTopo();
+  setInterval(prepararTopo,600);
+
+  /* Atalho também no Mais, para quem procurar por lá. */
+  var mais=document.getElementById("screen-mais");
+  if(mais && !document.getElementById("btn-meu-perfil")){
+    var btn=document.createElement("button");
+    btn.type="button"; btn.id="btn-meu-perfil"; btn.className="btn";
+    btn.style.marginTop="14px";
+    btn.textContent="Meu perfil (nome, @usuário e avatar)";
+    btn.onclick=abrir;
+    mais.appendChild(btn);
+  }
+
+  try{
+    if(sessionStorage.getItem("perfil-salvo")){
+      sessionStorage.removeItem("perfil-salvo");
+      setTimeout(function(){ if(window.toast) toast("Perfil salvo!"); },700);
+    }
+  }catch(e){}
 })();
 </script>
 </body>
