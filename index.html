@@ -9325,10 +9325,27 @@ async function amigos(){
     var rel=await api("seguindo?or=(quem.eq."+eu.id+",alvo.eq."+eu.id+")&limit=1000");
     var sigo={},segue={};rel.forEach(function(x){if(x.quem===eu.id)sigo[x.alvo]=1;else segue[x.quem]=1;});
     var ids=Object.keys(Object.assign({},sigo,segue));
-    var l=q?await api("rank_perfis?nome=ilike."+encodeURIComponent("*"+q+"*")+"&user_id=neq."+eu.id+"&limit=20"):ids.length?await api("rank_perfis?user_id=in.("+ids.join(",")+")&order=nome"):[];
+    var r=await Promise.all(q?[api("rank_perfis?nome=ilike."+encodeURIComponent("*"+q+"*")+"&user_id=neq."+eu.id+"&limit=20")]:
+      [ids.length?api("rank_perfis?user_id=in.("+ids.join(",")+")&order=nome"):[],
+       api("rank_perfis?user_id=neq."+eu.id+"&limit=200"),
+       api("rank_xp?select=plano,user_id&limit=1000")]);
     if(minha!==vez)return;
-    el.innerHTML=l.length?l.map(function(u){var id=u.user_id,st=sigo[id]&&segue[id]?"Amigos":segue[id]?"Segue você":sigo[id]?"Você segue":"";
-      return '<div class="rk-l"><div class="rk-a">'+foto(u)+'</div><span class="nm">'+esc(u.nome)+'<small class="am-st">'+st+'</small></span><button type="button" class="am-btn'+(sigo[id]?" sigo":"")+'" data-id="'+id+'">'+(sigo[id]?"Deixar de seguir":"Seguir")+'</button></div>';}).join(""):'<div class="rk-p"><p>'+(q?"Ninguém encontrado com esse nome.":"Busque um amigo pelo nome para começar a seguir.")+'</p></div>';
+    var botao=function(id){return '<button type="button" class="am-btn'+(sigo[id]?" sigo":"")+'" data-id="'+id+'">'+(sigo[id]?"Seguindo":segue[id]?"Seguir de volta":"Seguir")+'</button>';};
+    var linha=function(u){var id=u.user_id,st=sigo[id]&&segue[id]?"Vocês são amigos":segue[id]?"Segue você":sigo[id]?"Você segue":"";
+      return '<div class="am-linha"><div class="rk-a">'+foto(u)+'</div><span class="am-nome"><b>'+esc(u.nome)+'</b><small>'+st+'</small></span>'+botao(id)+'</div>';};
+    var secao=function(titulo,lista){return lista.length?'<h3 class="am-tit">'+titulo+' <em>'+lista.length+'</em></h3><div class="am-grupo">'+lista.map(linha).join("")+'</div>':"";};
+    var vazio=function(t,x){return '<div class="am-vazio"><b>'+t+'</b><span>'+x+'</span></div>';};
+    if(q)el.innerHTML=r[0].length?'<div class="am-grupo">'+r[0].map(linha).join("")+'</div>':vazio("Ninguém encontrado","Confira a grafia do nome.");
+    else{
+      var meus={},junto={};root.plans.forEach(function(p){meus[chave(p)]=1;});
+      r[2].forEach(function(x){if(meus[x.plano])junto[x.user_id]=1;});
+      var sug=r[1].filter(function(u){return !sigo[u.user_id]&&!segue[u.user_id];}).sort(function(a,b){return (junto[b.user_id]||0)-(junto[a.user_id]||0);}).slice(0,12);
+      var de=function(a,b){return r[0].filter(function(u){return !!sigo[u.user_id]===a&&!!segue[u.user_id]===b;});};
+      var html=secao("Querem ser seus amigos",de(false,true))+
+        (sug.length?'<h3 class="am-tit">Sugestões para você</h3><div class="am-sug">'+sug.map(function(u){return '<div class="am-card"><div class="rk-a">'+foto(u)+'</div><b>'+esc(u.nome)+'</b><small>'+(junto[u.user_id]?"No mesmo plano":"Novo para você")+'</small>'+botao(u.user_id)+'</div>';}).join("")+'</div>':"")+
+        secao("Seus amigos",de(true,true))+secao("Você segue",de(true,false));
+      el.innerHTML=html||vazio("Ainda não há sugestões","Busque alguém pelo nome para começar a seguir.");
+    }
     el.querySelectorAll("[data-id]").forEach(function(b){b.onclick=async function(){b.disabled=true;var id=b.dataset.id;
       try{if(sigo[id])await api("seguindo?quem=eq."+eu.id+"&alvo=eq."+id,null,"DELETE");else await api("seguindo",{quem:eu.id,alvo:id});amigos();}
       catch(e){b.disabled=false;toast("Não foi possível agora.");}};});
@@ -9356,6 +9373,17 @@ if(v){
 #vz button.rk-entrar span{flex:1}#vz button.rk-entrar i{font-style:normal;font-size:28px;color:var(--brand)}
 #vz button:not(.rk-entrar){background:#fff;color:#2b0f1d;border:1px solid #2b0f1d1a;box-shadow:none}
 .rk-ou{text-align:center;color:var(--muted);margin:22px 0 0;font-size:13px}
+#am-busca{border-radius:999px;padding-left:20px;min-height:50px}
+.am-tit{margin:20px 4px 10px;font-size:16px}.am-tit em{font-style:normal;font-weight:600;color:var(--muted)}
+.am-grupo{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:4px 14px;margin-top:8px}
+.am-linha{display:flex;align-items:center;gap:12px;padding:12px 0}.am-linha+.am-linha{border-top:1px solid var(--line)}
+.am-nome{flex:1;min-width:0}.am-nome b,.am-card b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.am-nome small,.am-card small{display:block;font-size:12.5px;color:var(--muted)}
+.am-sug{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 14px;scrollbar-width:none}
+.am-card{flex:none;width:144px;box-sizing:border-box;scroll-snap-align:start;text-align:center;background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:16px 10px 12px}
+#rk-amigos .rk-a{flex:none;width:46px;height:46px}#rk-amigos .am-card .rk-a{width:64px;height:64px;margin:0 auto 10px}
+#rk-amigos .am-btn{min-height:38px;border-radius:999px;cursor:pointer}#rk-amigos .am-card .am-btn{width:100%;margin-top:10px;padding:8px 4px;font-size:13.5px}
+#rk-amigos .am-btn.sigo{background:var(--line2);color:var(--brand)}
+.am-vazio{text-align:center;padding:40px 20px}.am-vazio b{display:block;margin-bottom:4px}.am-vazio span{color:var(--muted);font-size:14px}
 .rk-busca{width:100%;margin:12px 0 14px;border-radius:14px}
 #rk-comunidade .rk-vis{background:var(--card);border-radius:24px;padding:18px 12px 12px;margin:0 0 18px;box-shadow:var(--shadow)}
 .rk-vis h3{margin:0 6px;font-size:18px}.rk-vis>p{margin:2px 6px 14px;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
