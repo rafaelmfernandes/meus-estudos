@@ -11063,6 +11063,11 @@ document.addEventListener("DOMContentLoaded",function(){
 #vz button svg{flex:none;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #vz button b{display:block;font-size:16px}
 #vz button small{display:block;font-weight:400;font-size:13px;opacity:.8}
+/* celular: o topo colorido vai até a borda da tela e o conteúdo começa abaixo da câmera */
+@media (max-width:700px){
+#vz{padding-top:0;animation:none}
+#vz .vz-topo{margin:0 -16px;border-radius:0 0 32px 32px;padding-top:calc(env(safe-area-inset-top,0px) + 24px)}
+}
 </style>
 <script>
 (function(){
