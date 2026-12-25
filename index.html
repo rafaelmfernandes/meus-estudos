@@ -10020,5 +10020,104 @@ html,body{overscroll-behavior-y:contain}
   pintar();
 })();
 </script>
+<style>
+/* ---------- cronograma no computador ---------- */
+#cron-pc{display:none}
+@media(min-width:1100px){
+  body #screen-cronograma.screen{max-width:1320px;font-family:Nunito,var(--font-sans)}
+  #view-semanas{display:none!important}
+  #view-semanas:not(.hidden)~#cron-pc{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;align-items:start;margin-top:12px}
+  .cp-card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:16px}
+  .cp-resumo{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .cp-resumo b{display:block;font-size:28px;color:var(--brand)}.cp-resumo span{font-size:13px;color:var(--muted)}
+  .cp-nav{display:flex;align-items:center;gap:10px;margin-bottom:12px}.cp-nav h3{flex:1;margin:0;font-size:18px}
+  #cron-pc button{font-family:inherit;cursor:pointer}
+  .cp-nav button{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--brand);font-weight:800;padding:8px 14px}
+  .cp-nav button:disabled{opacity:.4;cursor:default}
+  .cp-semana{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+  .cp-dia{display:flex;flex-direction:column;gap:8px;min-height:300px;padding:8px;border-radius:16px;background:var(--line2)}
+  .cp-dia.hoje{outline:2px solid var(--brand)}
+  .cp-dia>header{text-align:center;font-size:11px;font-weight:800;text-transform:uppercase;color:var(--muted)}.cp-dia>header b{display:block;font-size:20px;color:var(--ink)}
+  .cp-item{padding:10px 8px;border-radius:12px;background:var(--card);border-top:4px solid;box-shadow:0 3px 10px #0000000f;overflow-wrap:anywhere}
+  .cp-item b{display:block;font-size:13px;line-height:1.3}.cp-item small{display:block;margin:3px 0 8px;font-size:11.5px;color:var(--muted)}
+  .cp-item.feito{opacity:.6}.cp-item.feito b{text-decoration:line-through}
+  .cp-item>div{display:flex;align-items:center;justify-content:space-between;gap:4px}.cp-item input{width:18px;height:18px;accent-color:var(--brand)}
+  .cp-item button{border:0;border-radius:99px;background:var(--line2);color:var(--brand);font-size:11.5px;font-weight:800;padding:5px 9px}
+  #cron-pc .cp-add{margin-top:auto;border:1px dashed var(--line);border-radius:10px;background:none;color:var(--muted);padding:6px;font-size:18px}
+  .cp-lado{display:flex;flex-direction:column;gap:14px}.cp-lado h4{margin:0 0 10px;font-size:15px}
+  .cp-tema{margin-bottom:10px;font-size:13px}.cp-tema>div{display:flex;justify-content:space-between;gap:8px}.cp-tema i{display:block;height:7px;margin-top:5px;border-radius:9px;background:var(--line2);overflow:hidden}.cp-tema i u{display:block;height:100%}
+  #cron-pc .cp-linha{display:flex;justify-content:space-between;gap:8px;width:100%;padding:8px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-size:13px;color:var(--ink)}
+  .cp-linha span:last-child{white-space:nowrap;color:var(--muted)}.cp-vazio{font-size:13px;color:var(--muted)}
+}
+</style>
+<script>
+(function(){
+  var vista=document.getElementById("view-semanas");if(!vista)return;
+  var c=document.createElement("div");c.id="cron-pc";vista.parentNode.appendChild(c);
+  var desvio=0,planoVisto=null;
+  var soma=function(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x;};
+  var tema=function(i){return DISC[i.disc]||{name:"",color:"var(--brand)"};};
+  var linha=function(i){return '<button type="button" class="cp-linha" data-act="study" data-id="'+esc(i.id)+'"><span>'+esc(i.title)+'</span><span>'+fmtShort(i.date)+'</span></button>';};
+  function pintar(){
+    if(planoVisto!==state.id){planoVisto=state.id;desvio=0;}
+    var t=todayISO(),hoje=parseISO(t),ini=soma(hoje,-hoje.getDay()+desvio*7),dias=[0,1,2,3,4,5,6].map(function(n){return toISO(soma(ini,n));});
+    var todos=sortedItems(),estudos=countable(),sem=estudos.filter(function(i){return i.date>=dias[0]&&i.date<=dias[6];});
+    var atras=estudos.filter(function(i){return !i.done&&i.date<t;}),prox=estudos.filter(function(i){return !i.done&&i.date>=t;}).slice(0,4);
+    var min=sem.reduce(function(a,i){return a+(+i.min||0);},0),falta=Math.max(0,Math.round((parseISO(state.examDate)-hoje)/864e5));
+    var num=function(v,r,k){return '<div class="cp-num'+(k?" "+k:"")+'"><b>'+v+'</b><span>'+r+'</span></div>';};
+    var temas={};estudos.forEach(function(i){var x=temas[i.disc]||(temas[i.disc]={n:0,f:0,d:tema(i)});x.n++;if(i.done)x.f++;});
+    c.innerHTML='<div class="cp-resumo">'+num(sem.filter(function(i){return i.done;}).length+"/"+sem.length,"feitos na semana")+num(min?fmtDur(min):"0h","planejadas na semana")+num(atras.length,"atrasados",atras.length?"alerta":"")+num(falta,"dias para o fim")+'</div>'+
+      '<div class="cp-card"><div class="cp-nav"><h3>'+fmtShort(dias[0])+' a '+fmtShort(dias[6])+'</h3><button type="button" data-s="-1">‹ Anterior</button><button type="button" data-s="0">Hoje</button><button type="button" data-s="1">Próxima ›</button></div><div class="cp-semana">'+
+      dias.map(function(d,n){return '<div class="cp-dia'+(d===t?" hoje":"")+'"><header>'+["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"][n]+'<b>'+parseISO(d).getDate()+'</b></header>'+
+        todos.filter(function(i){return i.date===d;}).map(function(i){var x=tema(i),folga=i.type==="descanso";
+          return '<article class="cp-item'+(i.done?" feito":i.date<t&&!folga?" atrasado":"")+'" style="border-top-color:'+esc(x.color)+'"><b>'+esc(i.title)+'</b><small>'+[x.name===i.title?"":esc(x.name),+i.min?fmtDur(+i.min):""].filter(Boolean).join(" · ")+'</small>'+
+            (folga?"":'<div><input type="checkbox" data-act="toggle" data-id="'+esc(i.id)+'" aria-label="Concluir '+esc(i.title)+'"'+(i.done?" checked":"")+'><button type="button" data-act="study" data-id="'+esc(i.id)+'">Estudar</button></div>')+'</article>';}).join("")+
+        '<button type="button" class="cp-add" data-act="add-day" data-date="'+d+'" aria-label="Adicionar estudo">+</button></div>';}).join("")+'</div></div>'+
+      '<aside class="cp-lado"><div class="cp-card"><h4>Progresso por tema</h4>'+Object.keys(temas).map(function(k){var x=temas[k];return '<div class="cp-tema"><div><span>'+esc(x.d.name||"Geral")+'</span><b>'+x.f+'/'+x.n+'</b></div><i><u style="width:'+Math.round(x.f/x.n*100)+'%;background:'+esc(x.d.color)+'"></u></i></div>';}).join("")+'</div>'+
+      '<div class="cp-card"><h4>Próximos estudos</h4>'+(prox.map(linha).join("")||'<p class="cp-vazio">Nada pendente.</p>')+'</div>'+
+      (atras.length?'<div class="cp-card"><h4>Para recuperar</h4>'+atras.slice(0,4).map(linha).join("")+'</div>':"")+'</aside>';
+    c.querySelectorAll("[data-s]").forEach(function(b){b.onclick=function(){var v=+b.dataset.s;desvio=v?desvio+v:0;pintar();};});
+  }
+  new MutationObserver(pintar).observe(vista,{childList:true,subtree:true});
+  pintar();
+})();
+</script>
+<style>
+/* ---------- cronograma no computador: acabamento ---------- */
+@media(min-width:1100px){
+  body #screen-cronograma.screen.active{display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-content:start;align-items:start}
+  body #screen-cronograma.active>*{grid-column:1/-1;min-width:0}
+  body #screen-cronograma .cron-head{grid-row:1}
+  body #screen-cronograma #btn-goto-today{display:none}
+  body #screen-cronograma .toolbar{grid-row:2;grid-column:1;margin:14px 0 0}
+  body #screen-cronograma .tools{gap:10px}
+  body #screen-cronograma .search{display:flex;align-items:center;gap:10px;flex:0 1 440px;min-height:48px;padding:0 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+  body #screen-cronograma .search:focus-within{border-color:var(--brand);outline:2px solid var(--brand);outline-offset:-1px}
+  body #screen-cronograma .search>.ico-slot{display:inline-flex!important;position:static;transform:none;width:18px;height:18px;color:var(--muted)}
+  body #screen-cronograma .search input{flex:1;min-width:0;padding:0;outline:0;font-family:inherit}
+  body #screen-cronograma .filtros-btn{min-height:48px;background:var(--card);border:1px solid var(--line);border-radius:14px;font-family:inherit;cursor:pointer}
+  body #screen-cronograma .filtros-btn[aria-expanded="true"]{background:var(--brand);color:var(--card)}
+  body #screen-cronograma.filtros-abertos .tabs button,body #screen-cronograma.filtros-abertos .pills button{flex:0 0 auto;padding:8px 18px}
+  body #screen-cronograma.filtros-abertos #filter-disc{flex:0 0 260px;width:260px}
+  body #screen-cronograma.active>#btn-add{grid-row:2;grid-column:2;position:static;width:auto;height:48px;margin:14px 0 0;padding:0 20px;gap:8px;border:0;border-radius:14px;background:var(--brand);color:var(--card);font:800 14px Nunito,var(--font-sans);box-shadow:var(--shadow)}
+  body #screen-cronograma #btn-add::before{font-size:22px;font-weight:500}
+  body #screen-cronograma #btn-add::after{content:"Adicionar estudo";font-size:14px}
+  body #screen-cronograma #view-semanas:not(.hidden)~#cron-pc{margin-top:18px}
+  #cron-pc .cp-resumo{gap:0;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px 0}
+  #cron-pc .cp-num{display:flex;align-items:baseline;gap:10px;padding:0 22px}
+  #cron-pc .cp-num+.cp-num{border-left:1px solid var(--line)}
+  #cron-pc .cp-num.alerta b{color:#d0453b}
+  #cron-pc .cp-dia{min-height:340px;background:transparent;border:1px solid var(--line);border-radius:14px}
+  #cron-pc .cp-dia.hoje{outline:0;border:2px solid var(--brand);background:var(--line2)}
+  #cron-pc .cp-dia>header{text-transform:none;font-size:12px}
+  #cron-pc .cp-item{border:1px solid var(--line);border-top-width:4px}
+  #cron-pc .cp-item.atrasado small::after{content:"Atrasado";display:block;color:#d0453b;font-weight:800}
+  #cron-pc .cp-item>div button{flex:1;min-height:32px;margin-left:6px}
+  #cron-pc .cp-item>div button:hover,#cron-pc .cp-dia.hoje .cp-item:not(.feito)>div button{background:var(--brand);color:var(--card)}
+  #cron-pc .cp-add{border-color:transparent}
+  #cron-pc .cp-dia:hover .cp-add,#cron-pc .cp-add:focus-visible{border-color:var(--brand);color:var(--brand)}
+  #cron-pc .cp-nav button:not(:disabled):hover,#cron-pc .cp-linha:hover{background:var(--line2)}
+}
+</style>
 </body>
 </html>
