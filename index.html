@@ -5983,7 +5983,7 @@ LESSONS["simulado"]=L("Simulado: como fazer e corrigir",[
  "- Separe o tempo total e faça **cronometrado, sem consulta** e sem pausas fora do combinado.\n"+
  "- Use questões no formato da prova: Específicos, Português, RLM e Realidade, nas quantidades e pesos do seu plano.\n"+
  "- Deixe celular longe, água por perto e material de rascunho à mão.\n"+
- "- Comece pela disciplina em que se sente mais segura e **não trave** numa questão só: marque e volte depois.",
+ "- Comece pela disciplina em que tem mais segurança e **não trave** numa questão só: marque e volte depois.",
  "Simulado é treino de prova: tempo, silêncio e estratégia contam tanto quanto o conteúdo."],
 ["Durante e depois",
  "- Controle o tempo por blocos: se uma questão passar de poucos minutos sem caminho, pule e retorne no fim.\n"+
@@ -6189,9 +6189,11 @@ async function carregarAula(sessao, title, discName){
     console.warn("material:",e.message);
     if(study!==sessao) return;
     content.innerHTML='<div class="study-card" style="text-align:center">'+mascotSVG("sad")+
-      '<h3>A Lila ainda está preparando</h3><p>Toque para continuar de onde ela parou — nada do que já foi criado se perde.</p>'+
+      (localStorage.getItem(chave+":parcial")
+        ?'<h3>A criação parou no meio</h3><p>Uma parte ficou salva. Toque em Continuar para pedir o restante.</p>'
+        :'<h3>Não consegui criar o material</h3><p>Nada foi salvo ainda. Confira sua internet e tente de novo.</p>')+
       '<p><small>Detalhe: '+esc(String(e.message).slice(0,300))+'</small></p>'+
-      '<button type="button" class="btn" id="aula-tentar">Continuar</button></div>';
+      '<button type="button" class="btn" id="aula-tentar">'+(localStorage.getItem(chave+":parcial")?"Continuar":"Tentar de novo")+'</button></div>';
     document.getElementById("aula-tentar").onclick=function(){ carregarAula(sessao,title,discName); };
   }
 }
@@ -6483,6 +6485,14 @@ function renderStudy(){
   study.dir=null;
 
   if(study.phase==="material"){
+    if(window.matchMedia("(min-width:1100px)").matches && lesson.pages.length>1 && lesson!==LESSONS["simulado"]){
+      var juntas=lesson.pages.map(function(p,i){
+        return (i && p[0]!=="Continuação" ? "**"+p[0]+"**\n\n" : "")+p[1];
+      }).join("\n\n");
+      var dicas=lesson.pages.map(function(p){return p[2];}).filter(Boolean).join("\n");
+      lesson=study.lesson=Object.assign({},lesson,{pages:[[lesson.pages[0][0],juntas,dicas]]});
+      study.page=0;
+    }
     var totalPages=lesson.pages.length;
     renderStudySegments(study.page,totalPages+(lesson.noQuiz?0:lesson.quiz.length));
     phaseEl.innerHTML="<strong>"+ico("book")+"Material</strong><span>Página "+
@@ -6502,7 +6512,7 @@ function renderStudy(){
     studyNav(study.page===0?"Sair":"Voltar", nextLabel);
     next.disabled=false;
     setStudyLila("idle", study.page===0
-      ? "Oi, Rose! Vamos ler juntas?"
+      ? "Oi, Rose! Vamos ler?"
       : pickMsg(LILA_READ, study.page));
     return;
   }
@@ -10119,5 +10129,212 @@ html,body{overscroll-behavior-y:contain}
   #cron-pc .cp-nav button:not(:disabled):hover,#cron-pc .cp-linha:hover{background:var(--line2)}
 }
 </style>
+<style>
+/* ---------- leitura no computador ---------- */
+#leitura-lado{display:none}
+@media(min-width:1100px){
+  #study-overlay.pc .study-head-in,#study-overlay.pc .study-lila-in,#study-overlay.pc .study-body-in,#study-overlay.pc .study-foot-in{max-width:1100px!important}
+  #study-overlay.pc #study-mascot,#study-overlay.pc #study-mascot>*{width:64px;height:64px}
+  #study-overlay.pc .speech{flex:0 1 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 18px}
+  #study-overlay.pc #study-content{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+  #study-overlay.pc #leitura-lado{display:flex;flex-direction:column;gap:14px;position:sticky;top:0}
+  .ll-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+  .ll-card h4{margin:0 0 10px;font-size:16px;color:var(--brand)}
+  .ll-card p{margin:0;font-size:13.5px;color:var(--muted)}
+  .ll-linha{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+  .ll-card label{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:14px;cursor:pointer}
+  .ll-card input{width:18px;height:18px;accent-color:var(--brand)}
+  .ll-card input:checked+span{text-decoration:line-through;color:var(--muted)}
+  #study-overlay.pc .study-card ul{list-style:none;padding:0;counter-reset:dica}
+  #study-overlay.pc .study-card li{counter-increment:dica;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px 14px 58px;margin-bottom:10px}
+  #study-overlay.pc .study-card li::before{content:counter(dica);position:absolute;left:16px;top:13px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--line2);color:var(--brand);font-size:13px;font-weight:800}
+  #study-overlay.pc.com-lista .study-card li.ll-oculto{display:none}
+  #study-overlay.pc .study-foot-in{justify-content:space-between}
+  #study-overlay.pc #study-next{flex:0 0 280px}
+  #study-overlay.pc #study-back{flex:0 0 auto}
+}
+@media(min-width:1100px){
+  body.study-open.ler-pc .bottom-nav{visibility:visible}
+  body.ler-pc #study-overlay.open{left:var(--menu-larg,236px)!important}
+  #study-overlay.pc #study-content{grid-template-columns:minmax(0,1fr) clamp(260px,24vw,320px)}
+  #study-overlay.pc #leitura-lado{max-height:calc(100dvh - 240px);overflow-y:auto}
+  #study-overlay.pc .ll-card{flex:none}
+  #study-overlay.pc .study-card{max-width:72ch}
+  #study-overlay.pc #study-body .ia-mais{display:none}
+  #study-overlay.pc .ll-sub{margin-top:28px;font-size:19px;scroll-margin-top:12px}
+  .ll-ia{width:100%;margin-top:12px;min-height:44px;border:2px solid var(--line);border-radius:999px;background:var(--card);color:var(--brand);font:800 14px Nunito,var(--font-sans);cursor:pointer}
+  .ll-indice button{display:block;width:100%;text-align:left;border:0;border-left:3px solid var(--line);background:none;padding:8px 10px;color:var(--muted);font:600 13.5px/1.35 Nunito,var(--font-sans);cursor:pointer}
+  .ll-indice button.aqui{border-left-color:var(--brand);color:var(--brand);font-weight:800}
+}
+</style>
+<script>
+(function(){
+  var o=document.getElementById("study-overlay"),c=document.getElementById("study-content");
+  if(!o||!c)return;
+  var marcados={};
+  function pintar(){
+    var lendo=!!study&&study.phase==="material";
+    var gerando=lendo&&study.lesson.pages[0][0]==="Criando o material";
+    document.body.classList.toggle("ler-pc",lendo);
+    o.classList.toggle("gerando",gerando);
+    if(gerando){o.classList.remove("pc","com-lista");return;}
+    o.classList.toggle("pc",lendo);
+    if(!lendo||!c.querySelector(".study-card")||c.querySelector("#leitura-lado"))return;
+    var les=study.lesson,total=les.pages.length,h="",lista=false;
+    var linha=function(a,b){return '<div class="ll-linha"><span>'+esc(a)+'</span><b>'+esc(String(b))+'</b></div>';};
+    if(les===LESSONS["simulado"]){
+      var discs=Object.keys(DISC).map(function(k){return DISC[k];}).filter(function(d){return +d.questions>0;});
+      var n=discs.reduce(function(a,d){return a+(+d.questions);},0);
+      h+='<div class="ll-card"><h4>Sua prova</h4>'+(n?discs.map(function(d){return linha(d.short||d.name,d.questions+(d.weight?" × peso "+d.weight:""));}).join("")+linha("Total",n+" questões"):"<p>Informe questões e pesos no seu plano para vê-los aqui.</p>")+'</div>';
+      if(study.page===0){
+        lista=true;
+        h+='<div class="ll-card"><h4>Antes de iniciar</h4>'+["Celular longe","Água por perto","Rascunho à mão"].map(function(t,i){return '<label><input type="checkbox" data-ll="'+i+'"'+(marcados[i]?" checked":"")+'><span>'+t+'</span></label>';}).join("")+'</div>';
+        c.querySelectorAll(".study-card li").forEach(function(li){if(/Deixe celular longe/.test(li.textContent))li.classList.add("ll-oculto");});
+      }
+    }
+    o.classList.toggle("com-lista",lista);
+    var subs=[];
+    if(total===1&&les!==LESSONS["simulado"]){
+      c.querySelectorAll(".study-card p").forEach(function(p){
+        var f=p.firstElementChild;
+        if(f&&f.tagName==="STRONG"&&p.childNodes.length===1&&!p.classList.contains("study-note")){p.classList.add("ll-sub");subs.push(p);}
+      });
+      var palavras=c.querySelector(".study-card").textContent.split(/\s+/).length,q=les.noQuiz?0:les.quiz.length;
+      h+='<div class="ll-card"><h4>'+esc(document.getElementById("study-title").textContent)+'</h4><p>'+esc(document.getElementById("study-disc").textContent)+'</p>'+
+        linha("Leitura",Math.max(1,Math.round(palavras/200))+" min")+(q?linha("Depois","perguntas: "+q):"")+
+        '<button type="button" class="ll-ia">Aprofundar com IA</button></div>';
+      if(subs.length>1)h+='<nav class="ll-card ll-indice" aria-label="Neste resumo"><h4>Neste resumo</h4>'+subs.map(function(p,i){return '<button type="button" data-sub="'+i+'">'+esc(p.textContent)+'</button>';}).join("")+'</nav>';
+    }else h+='<div class="ll-card"><h4>Etapa '+(study.page+1)+' de '+total+'</h4>'+les.pages.map(function(pg,i){return linha(pg[0],i<study.page?"✓":i===study.page?"agora":"");}).join("")+'</div>';
+    var a=document.createElement("aside");a.id="leitura-lado";a.innerHTML=h;
+    a.onclick=function(e){
+      var b=e.target.closest("button");if(!b)return;
+      if(b.className==="ll-ia"){document.querySelector("#study-body .ia-mais").click();return;}
+      subs[+b.dataset.sub].scrollIntoView({behavior:reducedMotion()?"auto":"smooth",block:"start"});
+    };
+    area.onscroll=function(){
+      var atual=0,topo=area.getBoundingClientRect().top+90;
+      subs.forEach(function(p,i){if(p.getBoundingClientRect().top<=topo)atual=i;});
+      a.querySelectorAll("[data-sub]").forEach(function(b,i){b.classList.toggle("aqui",i===atual);});
+    };
+    a.onchange=function(e){marcados[e.target.dataset.ll]=e.target.checked;};
+    c.appendChild(a);
+    area.onscroll();
+  }
+  var area=document.getElementById("study-body"),menu=document.querySelector(".bottom-nav");
+  /* menu do computador: sai do estudo e abre a área escolhida */
+  menu.addEventListener("click",function(e){
+    var b=e.target.closest(".nav-btn");
+    if(!b||!study||!document.body.classList.contains("ler-pc"))return;
+    e.preventDefault();e.stopImmediatePropagation();
+    function ir(){closeStudy();b.click();}
+    if(o.classList.contains("gerando"))askConfirm("Quer sair do estudo?","O material ainda está sendo criado.","Sair",ir);
+    else ir();
+  },true);
+  if(window.ResizeObserver)new ResizeObserver(function(){if(menu.offsetWidth)document.body.style.setProperty("--menu-larg",menu.offsetWidth+"px");}).observe(menu,{box:"border-box"});
+  new MutationObserver(pintar).observe(c,{childList:true});
+  pintar();
+})();
+</script>
+<style>
+/* ---------- criando o material (computador) ---------- */
+@media(min-width:1100px){
+  #study-overlay.gerando .study-lila,#study-overlay.gerando .ia-mais,#study-overlay.gerando #study-next,#study-overlay.gerando .study-segments{display:none!important}
+  #study-overlay.gerando .study-body{display:flex;flex-direction:column}
+  #study-overlay.gerando .study-body-in{width:100%;max-width:920px;margin:auto}
+  #study-overlay.gerando .study-card:has(.montando){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:48px;align-content:center;justify-items:center;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);padding:40px}
+  #study-overlay.gerando .study-card:has(.montando)>*{grid-column:1;margin-left:0;margin-right:0}
+  #study-overlay.gerando .study-card>.montando{grid-column:2;grid-row:1/span 3;width:100%;align-self:center}
+  #study-overlay.gerando .montando ol{margin-top:0}
+  #study-overlay.gerando .study-card h3{justify-content:center;font-size:22px}
+}
+</style>
+<style>
+@media(min-width:1100px){
+  #study-overlay.gerando .study-card:has(#aula-tentar){max-width:560px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);padding:32px}
+  #study-overlay.gerando .study-card:has(#aula-tentar) svg{max-height:180px}
+}
+</style>
+<style>
+/* ---------- perguntas no computador ---------- */
+#quiz-lado{display:none}
+@media(min-width:1100px){
+  body.study-open.quiz-pc .bottom-nav{visibility:visible}
+  body.quiz-pc #study-overlay.open{left:var(--menu-larg,236px)!important}
+  #study-overlay.qpc .study-head-in,#study-overlay.qpc .study-lila-in,#study-overlay.qpc .study-body-in,#study-overlay.qpc .study-foot-in{max-width:1180px!important}
+  #study-overlay.qpc #study-content{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+  #study-overlay.qpc #quiz-lado{display:flex;flex-direction:column;gap:14px}
+  #quiz-lado .ql{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+  #quiz-lado h4{margin:0 0 10px;font-size:16px;color:var(--brand)}
+  #quiz-lado p{margin:0 0 6px;font-size:13.5px;color:var(--muted)}
+  #quiz-lado .ql-l{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+  .ql-mapa{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:10px}
+  .ql-mapa button{height:42px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:800 14px Nunito,var(--font-sans);cursor:pointer}
+  .ql-mapa button.ok{background:#e2f5ea;border-color:#2f9e65;color:#17603b}
+  .ql-mapa button.no{background:#fde8e6;border-color:#d0453b;color:#8f231c}
+  .ql-mapa button.aqui{outline:3px solid var(--brand);outline-offset:2px}
+  .ql-mapa button:disabled{opacity:.45;cursor:default}
+  #quiz-lado summary{cursor:pointer;font-weight:800;color:var(--brand)}
+  #quiz-lado details div{font-size:13.5px;margin-top:10px}
+}
+</style>
+<script>
+(function(){
+  var o=document.getElementById("study-overlay"),c=document.getElementById("study-content"),menu=document.querySelector(".bottom-nav");
+  if(!o||!c||!menu)return;
+  var aberto=false;
+  function linha(a,b){return '<div class="ql-l"><span>'+a+'</span><b>'+esc(String(b))+'</b></div>';}
+  function pintar(){
+    var q=!!study&&study.phase==="quiz";
+    o.classList.toggle("qpc",q);
+    document.body.classList.toggle("quiz-pc",q);
+    if(!q||!c.querySelector(".study-card")||c.querySelector("#quiz-lado"))return;
+    var les=study.lesson,qs=les.quiz,r=study.answers,feitas=0,certas=0,soma=0,prox=-1;
+    var mapa=qs.map(function(p,i){
+      var cls="",estado="não respondida";
+      if(r[i]!=null){
+        feitas++;soma+=(r.used&&r.used[i])||0;
+        if(r[i]===p[2]){certas++;cls="ok";estado="certa";}else{cls="no";estado="errada";}
+      }else if(prox<0)prox=i;
+      var livre=r[i]!=null||i===prox;
+      return '<button type="button" data-q="'+i+'" class="'+cls+(i===study.qIndex?" aqui":"")+'" aria-label="Questão '+(i+1)+', '+estado+'"'+(livre?"":" disabled")+'>'+(i+1)+'</button>';
+    }).join("");
+    var alvo=studyTarget(),melhor=alvo&&alvo.quizBest;
+    var dias=(document.getElementById("cd-num")||{}).textContent||"";
+    var dicas=les.pages.map(function(p){return p[2];}).filter(Boolean).join("\n");
+    var h='<div class="ql"><h4>Questão '+(study.qIndex+1)+' de '+qs.length+'</h4><div class="ql-mapa">'+mapa+'</div><p>Toque num número já respondido para rever a explicação.</p></div>'+
+      '<div class="ql"><h4>Seu placar nesta rodada</h4>'+linha("Acertos",certas)+linha("Erros",feitas-certas)+linha("Faltam",qs.length-feitas)+
+        linha("Aproveitamento",feitas?Math.round(certas/feitas*100)+"%":"–")+linha("Tempo médio",feitas?mmss(Math.round(soma/feitas)):"–")+
+        (melhor?linha("Seu recorde",melhor.score+"/"+melhor.total):"")+'</div>'+
+      '<div class="ql"><h4>'+esc(document.getElementById("study-title").textContent)+'</h4><p>'+esc(document.getElementById("study-disc").textContent)+'</p>'+
+        (/^\d+$/.test(dias.trim())?linha("Dias para a prova",dias.trim()):"")+linha("Banca",bancaName(state))+'</div>'+
+      (dicas?'<div class="ql"><details'+(aberto?" open":"")+'><summary>Lembretes do material</summary><div>'+richText(dicas)+'</div></details></div>':"")+
+      '<div class="ql"><h4>Atalhos do teclado</h4>'+linha("Marcar alternativa","A a E")+linha("Avançar","Enter")+'</div>';
+    var a=document.createElement("aside");a.id="quiz-lado";a.innerHTML=h;
+    a.onclick=function(e){
+      var b=e.target.closest("[data-q]");
+      if(b){study.qIndex=+b.dataset.q;renderStudy();}
+    };
+    var d=a.querySelector("details");
+    if(d)d.ontoggle=function(){aberto=d.open;};
+    c.appendChild(a);
+  }
+  new MutationObserver(pintar).observe(c,{childList:true});
+  menu.addEventListener("click",function(e){
+    var b=e.target.closest(".nav-btn");
+    if(!b||!study||!document.body.classList.contains("quiz-pc"))return;
+    e.preventDefault();e.stopImmediatePropagation();
+    askConfirm("Quer sair das perguntas?","As respostas desta rodada ainda não foram finalizadas.","Sair",function(){closeStudy();b.click();});
+  },true);
+  document.addEventListener("keydown",function(e){
+    if(!study||study.phase!=="quiz"||!o.classList.contains("open")||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return;
+    if(document.getElementById("overlay-confirm").classList.contains("open")||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+    var k=e.key.toLowerCase(),ops=c.querySelectorAll("[data-study-opt]"),i=-1;
+    ops.forEach(function(b,n){if(b.querySelector(".letter").textContent.toLowerCase()===k)i=n;});
+    if(i>=0&&!ops[i].disabled){e.preventDefault();ops[i].click();}
+    else if(k==="enter"&&e.target.tagName!=="BUTTON"){var n=document.getElementById("study-next");if(!n.disabled)n.click();}
+  });
+  pintar();
+})();
+</script>
 </body>
 </html>
