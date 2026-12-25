@@ -9744,5 +9744,69 @@ html,body{overscroll-behavior-y:contain}
   addEventListener("touchcancel",function(){d=0;soltar();});
 })();
 </script>
+<style>
+/* ---------- tablet e computador ---------- */
+@media(min-width:700px){
+  #det,#soc-folha,#xp-folha{margin:auto;max-width:520px;border-radius:28px;max-height:88vh}
+  #soc-folha{height:640px}
+  .xp-hero{border-radius:0 0 28px 28px}.d-puxa,.soc-puxa{visibility:hidden}
+}
+@media(min-width:700px) and (max-width:899px){
+  body{background-color:var(--bg)}
+  .wrap{max-width:760px;margin-left:auto;margin-right:auto}
+  #rk-comunidade,#rk-amigos .am-grupo{column-gap:14px}
+}
+@media(min-width:900px){
+  .wrap{box-sizing:border-box;width:calc(100% - 236px);max-width:none;margin:0 0 0 236px;padding:28px clamp(24px,3vw,48px) 64px}
+  .wrap>.screen{max-width:760px;margin-left:auto;margin-right:auto}
+  #screen-cronograma.screen,#screen-edital.screen,#screen-progresso.screen,#screen-mais.screen,#screen-simulados.screen{max-width:1160px}
+  #screen-simulados.active{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:18px;align-items:start}
+  #screen-simulados>:not(.card){grid-column:1/-1}#screen-simulados>.card{margin:0}
+  .card,.rk-item,.am-card,.shortcut{transition:box-shadow .2s ease,transform .2s ease}
+  .shortcut:hover,.rk-item:hover,.am-card:hover{transform:translateY(-2px);box-shadow:0 12px 28px #6d1f451f}
+}
+@media(min-width:1100px){
+  #screen-inicio.screen{max-width:1200px}
+  #screen-inicio.active{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:24px;align-items:start}
+  #screen-inicio>*{grid-column:1/-1;min-width:0}
+  #screen-inicio>.hero{grid-column:1;grid-row:1/span 3}
+  #screen-inicio>#missao{grid-column:2;grid-row:1;margin-top:92px}
+  #screen-inicio>.rk-atalhos{grid-column:2;grid-row:2}
+  #screen-inicio>.h-note{grid-row:4}
+}
+</style>
+<style>
+/* ---------- painel de computador ---------- */
+@media(min-width:1100px){
+  #screen-inicio.screen{max-width:1240px}
+  #screen-inicio.active{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto auto auto auto 1fr;gap:20px;align-items:start}
+  #screen-inicio>.hero,#screen-inicio>.hero>.topo{display:contents}
+  #screen-inicio .topo>*,#screen-inicio>#missao,#screen-inicio>.rk-atalhos{margin:0!important}
+  #screen-inicio .topo-ola{grid-column:1;grid-row:1;align-self:center}
+  #screen-inicio #tp{grid-column:2;grid-row:1;align-self:center}
+  #screen-inicio .topo-ola .topo-xp{margin-left:auto}
+  #screen-inicio .topo-card{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) 380px;column-gap:48px;row-gap:10px;align-content:center;padding:28px 32px;border:1px solid var(--line);border-radius:24px;background:var(--card);box-shadow:var(--shadow)}
+  #screen-inicio .topo-quem{grid-column:1;grid-row:1}#screen-inicio .topo-quem strong{font-size:30px;line-height:1.2}
+  #screen-inicio .topo-nivel{grid-column:1;grid-row:2;align-self:end}
+  #screen-inicio .topo-barra{grid-column:1;grid-row:3}
+  #screen-inicio .topo-prova{grid-column:2;grid-row:1/span 3;margin:0;border-radius:20px;padding:20px 24px}
+  #screen-inicio .topo-gente{grid-column:1/-1;grid-row:4}
+  #screen-inicio>#missao{grid-column:1;grid-row:3/span 3;padding:28px;width:100%;max-width:none;box-sizing:border-box;justify-self:stretch}
+  #screen-inicio #mission-title{font-size:26px}
+  #screen-inicio #btn-trocar{align-self:center}
+  #screen-inicio .topo-seq{grid-column:2;grid-row:3}
+  #screen-inicio>.rk-atalhos{grid-column:2;grid-row:4;display:flex;flex-direction:column;gap:10px}
+  #screen-inicio>.rk-atalhos>button{display:grid;grid-template-columns:44px 1fr;column-gap:14px;align-items:center;text-align:left;min-height:0;padding:14px 18px;width:100%}
+  #screen-inicio>.rk-atalhos>button>svg{grid-column:1;grid-row:1/span 2;width:34px;height:34px;margin:0}
+  #screen-inicio>.rk-atalhos>button>:not(svg){grid-column:2;margin:0}
+  #screen-inicio>.h-note{display:none}
+}
+@media(min-width:1100px){
+  body #screen-inicio .topo-card{display:grid!important;grid-template-columns:minmax(0,1fr) 380px!important}
+  body #screen-inicio .topo-card>.topo-prova{grid-column:2!important;grid-row:1/span 3!important;align-self:center}
+  body #screen-inicio .topo-card>:is(.topo-quem,.topo-nivel,.topo-barra){grid-column:1!important}
+  body #screen-inicio>#missao{width:100%!important;margin:0!important;padding:0!important;inset:auto;transform:none}
+}
+</style>
 </body>
 </html>
