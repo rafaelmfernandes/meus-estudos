@@ -2012,7 +2012,7 @@ html,body,body *{touch-action:manipulation}
 <div class="rk-atalhos"><button type="button" data-rk="ranking"><svg class="rk-ic" viewBox="0 0 32 32" aria-hidden="true"><path fill="#f6c453" d="M8 5l4 3h8l4-3v9a8 8 0 01-16 0z"/><path fill="none" stroke="#e39a2d" stroke-width="2.5" d="M8 9H4c0 5 2 7 5 7m15-7h4c0 5-2 7-5 7"/><circle cx="13" cy="13" r="2" fill="#4a3200"/><circle cx="19" cy="13" r="2" fill="#4a3200"/><path fill="#e39a2d" d="M14 22h4v4h4v3H10v-3h4z"/></svg><b>Ranking</b><small>Veja sua posição</small></button><button type="button" data-rk="comunidade"><svg class="rk-ic" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10" r="6" fill="#f6c453"/><path fill="currentColor" d="M2 14q8-2 13 4v11q-6-4-13-3zm28 0q-8-2-13 4v11q6-4 13-3z"/></svg><b>Planos</b><small>Estude em grupo</small></button><button type="button" data-rk="amigos"><svg class="rk-ic" viewBox="0 0 32 32" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="currentColor"/><circle cx="23" cy="13" r="5" fill="#f6c453"/><path fill="currentColor" d="M1 28a10 9 0 0120 0z"/><path fill="#f6c453" d="M22 28a12 12 0 00-4-8 8 8 0 0113 8z"/></svg><b>Amigos</b><small>Seguir pessoas</small></button></div>
     <nav class="shortcuts" aria-label="Atalhos">
       <button type="button" class="shortcut" data-goto="simulados"><span class="sc-ico gold"><span class="ico-slot" data-ico="quiz" aria-hidden="true"></span></span><span class="sc-txt"><strong>Simulado da banca</strong><small>Prova completa</small></span><span class="ico-slot" data-ico="arrowRight" aria-hidden="true"></span></button>
-      <button type="button" class="shortcut" data-goto="caderno"><span class="sc-ico rose"><span class="ico-slot" data-ico="notebook" aria-hidden="true"></span></span><span class="sc-txt"><strong>Caderno de erros</strong><small>Erro vira ponto</small></span><span class="ico-slot" data-ico="arrowRight" aria-hidden="true"></span></button>
+      <button type="button" class="shortcut" data-goto="caderno"><span class="sc-ico rose"><span class="ico-slot" data-ico="notebook" aria-hidden="true"></span></span><span class="sc-txt"><strong>Meu caderno</strong><small>Anotações e erros</small></span><span class="ico-slot" data-ico="arrowRight" aria-hidden="true"></span></button>
       <button type="button" class="shortcut" data-goto="guia"><span class="sc-ico mint"><span class="ico-slot" data-ico="compass" aria-hidden="true"></span></span><span class="sc-txt"><strong>Guia de estudos</strong><small>Método e pontos</small></span><span class="ico-slot" data-ico="arrowRight" aria-hidden="true"></span></button>
       <button type="button" class="shortcut" data-goto="edital"><span class="sc-ico"><span class="ico-slot" data-ico="checklist" aria-hidden="true"></span></span><span class="sc-txt"><strong>Edital</strong><small>Tópicos do edital</small></span><span class="ico-slot" data-ico="arrowRight" aria-hidden="true"></span></button>
     </nav>
@@ -2298,11 +2298,12 @@ html,body,body *{touch-action:manipulation}
   </section>
 
   <section class="screen" id="screen-caderno" data-screen="caderno" aria-label="Caderno de erros">
-    <div class="panel-head"><button type="button" class="back-btn" data-back aria-label="Voltar"><span class="ico-slot" data-ico="arrowLeft" aria-hidden="true"></span></button><div class="panel-head-txt"><h2>Caderno de erros</h2><p>Anote cada erro e a regra certa. Reler nas revisões é o jeito mais rápido de transformar erro em ponto.</p></div></div>
+    <div class="panel-head"><button type="button" class="back-btn" data-back aria-label="Voltar"><span class="ico-slot" data-ico="arrowLeft" aria-hidden="true"></span></button><div class="panel-head-txt"><h2>Meu caderno</h2><p>O que você anotou enquanto estudava e o que errou, num lugar só para revisar.</p></div></div>
     <!-- ===== Caderno de erros ===== -->
       <section class="card tool-card" id="caderno-erros" aria-labelledby="err-title">
         
         
+        <details class="cad-novo"><summary>+ Anotar um erro</summary>
         <form class="tool-form" id="form-error">
           <div class="field-row">
             <div class="field"><label for="e-date">Data</label><input class="input" type="date" id="e-date" required /></div>
@@ -2312,7 +2313,7 @@ html,body,body *{touch-action:manipulation}
           <div class="field"><label for="e-wrong">O que eu errei</label><textarea class="input" id="e-wrong" required placeholder="Ex.: confundi a idade de início da educação infantil obrigatória"></textarea></div>
           <div class="field"><label for="e-right">Regra / resposta certa</label><textarea class="input" id="e-right" placeholder="Ex.: obrigatória a partir dos 4 anos (pré-escola)"></textarea></div>
           <button type="submit" class="btn primary" style="justify-content:center;min-height:52px"><span class="ico-slot " data-ico="notebook" aria-hidden="true"></span>Adicionar ao caderno</button>
-        </form>
+        </form></details>
         <div class="pills" id="err-filter" role="group" aria-label="Filtrar erros por disciplina" style="margin-top:18px"></div>
         <div id="err-list"></div>
       </section>
@@ -10424,8 +10425,20 @@ html,body{overscroll-behavior-y:contain}
 .nb-circulo{position:relative;white-space:nowrap}
 .nb-circulo svg{position:absolute;left:-7px;top:-5px;width:calc(100% + 14px);height:calc(100% + 10px);overflow:visible;pointer-events:none}
 .nb-circulo path{fill:none;stroke:#e0443e;stroke-width:2;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:1000;animation:nbRisca .9s ease-out both}
-#nb-caderno{margin-bottom:14px}#nb-caderno h3{margin:0 0 12px}#nb-caderno h4{margin:0 0 6px;font-size:14px}
-.nb-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.cad-abas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.cad-abas button{border:2px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);font:inherit;text-align:left;padding:12px 14px;cursor:pointer}
+.cad-abas button.on{border-color:var(--brand);color:var(--brand);box-shadow:inset 0 -3px 0 var(--brand)}
+.cad-abas strong{display:block;font-size:15px}.cad-abas small{font-size:12.5px;color:var(--muted)}
+#screen-caderno.ver-notas #caderno-erros,#screen-caderno:not(.ver-notas) #nb-caderno{display:none}
+#nb-caderno{display:flex;flex-direction:column;gap:14px}#nb-caderno>*{margin:0}#nb-caderno [hidden]{display:none}
+#nb-caderno h3{margin:0;font-size:18px;color:var(--brand)}#nb-caderno h4{margin:14px 0 6px;font-size:13px}
+.nb-nota,.nb-ajuda{padding:18px}.nb-info{margin:4px 0 12px;font-size:13px;color:var(--muted)}
+.nb-ajuda ol{margin:10px 0 0;padding-left:20px;font-size:14px;line-height:1.6}
+.nb-trechos{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.nb-trechos li{font-size:13.5px;padding:6px 10px;border-left:4px solid #f0c419;background:#ffe06633;border-radius:6px}
+.nb-trechos li.circulo{border-color:#e0443e;background:#e0443e14}
+.nb-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.cad-novo summary{cursor:pointer;font-weight:800;color:var(--brand);padding:8px 0}.cad-novo[open] summary{margin-bottom:10px}
 @keyframes nbSobe{from{opacity:0;transform:translateY(6px)}}
 @keyframes nbPinta{from{background-size:0 70%}}
 @keyframes nbRisca{from{stroke-dashoffset:1000}to{stroke-dashoffset:0}}
@@ -10435,7 +10448,7 @@ html,body{overscroll-behavior-y:contain}
 (function(){
 var K="bloco-anotacoes",area=document.getElementById("study-body");if(!area)return;
 function todos(){try{return JSON.parse(localStorage.getItem(K))||{};}catch(e){return {};}}
-function mudar(n,f){var d=todos(),x=d[n]||{texto:"",marcas:[]};f(x);d[n]=x;try{localStorage.setItem(K,JSON.stringify(d));return true;}catch(e){return false;}}
+function mudar(n,f){var d=todos(),x=d[n]||{texto:"",marcas:[]};f(x);x.data=Date.now();if(document.getElementById("study-overlay").classList.contains("open")&&nome()===n)x.disc=document.getElementById("study-disc").textContent;d[n]=x;try{localStorage.setItem(K,JSON.stringify(d));return true;}catch(e){return false;}}
 function nome(){return document.getElementById("study-title").textContent;}
 function folha(n){var w=document.createElement("div"),t=document.createElement("textarea"),s=document.createElement("small");
   t.className="nb-folha";t.value=(todos()[n]||{}).texto||"";t.placeholder="Escreva com suas palavras";t.setAttribute("aria-label","Anotações de "+n);s.className="nb-ok";s.setAttribute("aria-live","polite");
@@ -10444,9 +10457,10 @@ function envolver(no,ini,txt,tipo,n){
   var r=document.createRange();r.setStart(no,ini);r.setEnd(no,ini+txt.length);
   var m=document.createElement(tipo==="circulo"?"span":"mark");m.className="nb-m nb-"+tipo;m.title="Clique para apagar";r.surroundContents(m);
   if(tipo==="circulo")m.insertAdjacentHTML("beforeend",'<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1000" d="M14 7C40-2 96 1 98 19S70 40 44 39 1 33 2 20 20 3 66 4"/></svg>');
-  m.onclick=function(){mudar(n,function(x){x.marcas=x.marcas.filter(function(k){return !(k.t===txt&&k.tipo===tipo);});});m.querySelectorAll("svg").forEach(function(s){s.remove();});m.replaceWith(document.createTextNode(m.textContent));card().normalize();};
+  m.onclick=function(){mudar(n,function(x){x.marcas=x.marcas.filter(function(k){return !(k.t===txt&&k.tipo===tipo);});semLinha(x,txt);});var f=bloco&&bloco.querySelector(".nb-folha");if(f)f.value=(todos()[n]||{}).texto||"";m.querySelectorAll("svg").forEach(function(s){s.remove();});m.replaceWith(document.createTextNode(m.textContent));card().normalize();};
 }
 function card(){return area.querySelector(".study-card");}
+function semLinha(x,t){var l=(x.texto||"").split("\n"),i=l.indexOf("• "+t);if(i>=0){l.splice(i,1);x.texto=l.join("\n");}}
 var bloco=null,POS="bloco-posicao";
 function posicao(){try{return JSON.parse(localStorage.getItem(POS));}catch(e){return null;}}
 function mover(x,y){if(!bloco||!bloco.offsetWidth)return;
@@ -10500,18 +10514,167 @@ barra.onclick=function(e){
   else{mudar(n,function(x){x.marcas.push({t:s.t,tipo:t,antes:s.no.data.slice(Math.max(0,s.i-20),s.i)});});envolver(s.no,s.i,s.t,t,n);getSelection().removeAllRanges();}
   barra.hidden=true;
 };
-var tela=document.getElementById("screen-caderno");
-function listar(){
-  var old=document.getElementById("nb-caderno");if(old)old.remove();
-  var d=todos(),nomes=Object.keys(d).filter(function(n){return d[n].texto||d[n].marcas.length;});if(nomes.indexOf("Anotações livres")<0)nomes.unshift("Anotações livres");
-  var sec=document.createElement("section");sec.id="nb-caderno";sec.className="card tool-card";sec.innerHTML='<h3>Meu bloco de anotações</h3><div class="nb-grade"></div>';
-  nomes.forEach(function(n){var a=document.createElement("article"),h=document.createElement("h4");h.textContent=n;a.append(h,folha(n));
-    var m=((d[n]||{}).marcas||[]).map(function(k){return k.t;});if(m.length){var p=document.createElement("span");p.className="nb-dica";p.textContent="Trechos destacados: "+m.join("; ");a.appendChild(p);}
-    sec.lastChild.appendChild(a);});
-  tela.insertBefore(sec,document.getElementById("caderno-erros"));
+var tela=document.getElementById("screen-caderno"),LIVRE="Anotações livres";
+if(!tela)return;
+var erros=document.getElementById("caderno-erros"),abas=document.createElement("div"),sec=document.createElement("section"),busca="";
+abas.className="cad-abas";abas.setAttribute("role","group");abas.setAttribute("aria-label","Partes do caderno");
+abas.innerHTML='<button type="button" data-aba="notas"><strong>Minhas anotações</strong><small></small></button><button type="button" data-aba="erros"><strong>Caderno de erros</strong><small></small></button>';
+sec.id="nb-caderno";
+tela.insertBefore(abas,erros);tela.insertBefore(sec,erros);
+function aba(q){tela.classList.toggle("ver-notas",q==="notas");abas.querySelectorAll("button").forEach(function(b){var on=b.dataset.aba===q;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);});}
+abas.onclick=function(e){var b=e.target.closest("button");if(b)aba(b.dataset.aba);};
+function assunto(n){
+  var listas=[["topic",state.topics],["item",state.items]];
+  for(var i=0;i<listas.length;i++){var t=(listas[i][1]||[]).filter(function(x){var c=x.title.indexOf(":");return (c>0?x.title.slice(0,c):x.title)===n;})[0];
+    if(t)return {kind:listas[i][0],id:t.id,disc:(DISC[t.disc]||DISC.out).name};}
+  return null;
 }
-var ativa=false;
-if(tela){new MutationObserver(function(){var a=tela.classList.contains("active");if(a&&!ativa)listar();ativa=a;}).observe(tela,{attributes:true,attributeFilter:["class"]});if(tela.classList.contains("active"))listar();}
+function temNota(x){return !!x&&!!((x.texto||"").trim()||(x.marcas||[]).length);}
+function nomes(d){return Object.keys(d).filter(function(n){return n!==LIVRE&&temNota(d[n]);}).sort(function(a,b){return (d[b].data||0)-(d[a].data||0);});}
+function contar(){
+  var d=todos(),n=nomes(d).length,m=(state.errors||[]).length,t=abas.querySelectorAll("small");
+  t[0].textContent=n?n+(n===1?" assunto anotado":" assuntos anotados"):"Nenhum assunto ainda";
+  t[1].textContent=m?m+(m===1?" erro para revisar":" erros para revisar"):"Nenhum erro ainda";
+}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e;}
+function cartao(n,x){
+  var a=el("article","card nb-nota"),alvo=n===LIVRE?null:assunto(n),marcas=x.marcas||[];
+  var info=n===LIVRE?"Para o que não é de um assunto específico":[x.disc||(alvo&&alvo.disc),x.data?"Anotado em "+new Date(x.data).toLocaleDateString("pt-BR"):""].filter(Boolean).join(" · ");
+  a.append(el("h3","",n),el("p","nb-info",info),folha(n));
+  if(marcas.length){a.appendChild(el("h4","",marcas.length===1?"Trecho que você destacou":"Trechos que você destacou"));
+    var ul=el("ul","nb-trechos");marcas.forEach(function(k,i){var li=el("li",k.tipo),x=el("button","nb-apagar","Apagar");x.type="button";x.setAttribute("aria-label","Apagar o trecho "+k.t);x.onclick=function(){mudar(n,function(v){v.marcas.splice(i,1);semLinha(v,k.t);});listar();};li.append(el("span","",k.t),x);ul.appendChild(li);});a.appendChild(ul);}
+  var acoes=el("div","nb-acoes");
+  if(alvo){var abrir=el("button","btn primary","Reler o resumo");abrir.type="button";abrir.onclick=function(){openStudy(alvo.kind,alvo.id);};acoes.appendChild(abrir);}
+  if(n!==LIVRE){var del=el("button","btn","Excluir");del.type="button";var armado=false;
+    del.onclick=function(){if(!armado){armado=true;del.textContent="Excluir mesmo? Toque de novo";setTimeout(function(){armado=false;del.textContent="Excluir";},4000);return;}
+      var d=todos();delete d[n];try{localStorage.setItem(K,JSON.stringify(d));}catch(e){}listar();};acoes.appendChild(del);}
+  if(acoes.childNodes.length)a.appendChild(acoes);
+  a.dataset.busca=(n+" "+info+" "+marcas.map(function(k){return k.t;}).join(" ")).toLowerCase();
+  return a;
+}
+function filtrar(){
+  var q=busca.toLowerCase(),achou=0;
+  sec.querySelectorAll(".nb-nota").forEach(function(a){var ok=!q||(a.dataset.busca+" "+a.querySelector("textarea").value.toLowerCase()).indexOf(q)>=0;a.hidden=!ok;if(ok)achou++;});
+  var v=sec.querySelector(".nb-nada");if(v)v.hidden=achou>0;
+}
+function listar(){
+  var d=todos(),ns=nomes(d);sec.textContent="";
+  var ajuda=el("div","card nb-ajuda");
+  ajuda.innerHTML='<h3>Como anotar enquanto estuda</h3><ol><li>Abra um assunto e leia o resumo (no computador).</li><li>Clique no <b>+</b> do <b>Meu bloco</b> para escrever, ou selecione um trecho e escolha <b>Circular</b>, <b>Marcar</b> ou <b>Anotar</b>.</li><li>A anotação aparece aqui sozinha, com o título do assunto.</li></ol>';
+  sec.appendChild(ajuda);
+  if(ns.length>1){var i=el("input","input nb-busca");i.type="search";i.placeholder="Buscar nas anotações";i.setAttribute("aria-label",i.placeholder);i.value=busca;i.oninput=function(){busca=i.value;filtrar();};sec.appendChild(i);}else busca="";
+  ns.forEach(function(n){sec.appendChild(cartao(n,d[n]));});
+  var nada=el("p","empty nb-nada","Nada encontrado com essa busca.");nada.hidden=true;sec.appendChild(nada);
+  sec.appendChild(cartao(LIVRE,d[LIVRE]||{}));
+  contar();filtrar();
+}
+var lista=document.getElementById("err-list");if(lista)new MutationObserver(contar).observe(lista,{childList:true});
+var ativa=false,estudo=document.getElementById("study-overlay"),estudando=false;
+function entrou(){var a=tela.classList.contains("active");if(a&&!ativa){aba("notas");listar();}ativa=a;}
+new MutationObserver(entrou).observe(tela,{attributes:true,attributeFilter:["class"]});
+new MutationObserver(function(){var a=estudo.classList.contains("open");if(!a&&estudando&&ativa)listar();estudando=a;}).observe(estudo,{attributes:true,attributeFilter:["class"]});
+aba("notas");entrou();
+})();
+</script>
+<style>
+/* canetas do bloco + extras do caderno */
+.nb-canetas{display:flex;gap:8px;margin-bottom:8px}
+.nb-trechos li{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.nb-apagar{flex:none;border:0;border-radius:8px;background:none;color:var(--muted);font:inherit;font-size:12.5px;font-weight:700;padding:4px 8px;cursor:pointer}
+.nb-apagar:hover,.nb-apagar:focus-visible{background:var(--line);color:var(--ink)}
+.nb-canetas button{min-width:0;flex:1;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:700;padding:8px;cursor:pointer}
+.nb-canetas button[aria-pressed="true"]{border-color:var(--brand);box-shadow:inset 0 -3px 0 var(--brand)}
+body.com-caneta #study-body .study-card{cursor:crosshair}
+#nb-extra{display:flex;flex-direction:column;gap:14px}
+#nb-extra .card{margin:0;padding:18px}
+#nb-extra h3{margin:0 0 10px;font-size:18px;color:var(--brand)}
+.nbx-num{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.nbx-num strong{display:block;font-size:26px;color:var(--brand)}.nbx-num small{color:var(--muted)}
+@media(min-width:1100px){
+ #screen-caderno.active{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px 24px;align-content:start;align-items:start;box-sizing:border-box;width:100%;max-width:1240px;margin-inline:auto}
+ #screen-caderno.active>*{grid-column:1;margin:0;min-width:0}
+ #screen-caderno.active{grid-template-rows:auto auto 1fr}
+ #screen-caderno.active>.panel-head{grid-column:1/-1}
+ #screen-caderno.active>#nb-extra{grid-column:2;grid-row:2/span 2}
+}
+.nbx-linha{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+</style>
+<script>
+(function(){
+var overlay=document.getElementById("study-overlay"),area=document.getElementById("study-body");
+if(!overlay||!area)return;
+var caneta="";
+function pintarBotoes(){
+  document.body.classList.toggle("com-caneta",!!caneta);
+  overlay.querySelectorAll(".nb-canetas button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.c===caneta);});
+}
+function montar(){
+  var card=overlay.querySelector(".nb-card");
+  if(!card){if(caneta){caneta="";document.body.classList.remove("com-caneta");}return;}
+  if(card.querySelector(".nb-canetas"))return;
+  var d=document.createElement("div");d.className="nb-canetas";
+  d.innerHTML='<button type="button" data-c="circulo">✏️ Circular</button><button type="button" data-c="marca">🖍️ Marca-texto</button><button type="button" data-c="borracha">🧽 Borracha</button>';
+  d.onclick=function(e){
+    var b=e.target.closest("button");if(!b)return;
+    caneta=caneta===b.dataset.c?"":b.dataset.c;pintarBotoes();
+  };
+  card.insertBefore(d,card.lastChild);
+  var dica=card.querySelector(".nb-dica");
+  if(dica)dica.textContent="Escolha uma caneta e arraste sobre o trecho. Errou? Pegue a borracha e clique ou arraste sobre o destaque.";
+  pintarBotoes();
+}
+new MutationObserver(montar).observe(overlay,{childList:true,subtree:true});
+area.addEventListener("mouseup",function(){
+  if(!caneta)return;
+  setTimeout(function(){
+    if(caneta==="borracha"){
+      var s=getSelection();
+      if(s.rangeCount&&!s.isCollapsed){var f=s.getRangeAt(0);area.querySelectorAll(".nb-m").forEach(function(m){if(f.intersectsNode(m))m.click();});s.removeAllRanges();}
+      return;
+    }
+    var barra=document.getElementById("nb-barra"),card=overlay.querySelector(".nb-card");
+    if(!barra||barra.hidden||!card)return;
+    var txt=String(getSelection()).trim();
+    /* o círculo não quebra linha, então trecho longo vira marca-texto */
+    var tipo=caneta==="circulo"&&txt.length>60?"marca":caneta;
+    barra.querySelector('[data-t="'+tipo+'"]').click();
+    var corpo=card.lastChild,folha=card.querySelector(".nb-folha");
+    if(corpo.hidden)card.querySelector(".nb-topo button").click();
+    folha.value+=(folha.value?"\n":"")+"• "+txt;folha.oninput();
+  },0);
+});
+
+var tela=document.getElementById("screen-caderno"),sec=document.getElementById("nb-caderno");
+if(!tela||!sec)return;
+var extra=document.createElement("div");extra.id="nb-extra";
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function preencher(){
+  var notas={};try{notas=JSON.parse(localStorage.getItem("bloco-anotacoes"))||{};}catch(e){}
+  var assuntos=0,trechos=0;
+  Object.keys(notas).forEach(function(n){var x=notas[n],m=(x.marcas||[]).length;trechos+=m;if(n!=="Anotações livres"&&(m||(x.texto||"").trim()))assuntos++;});
+  extra.textContent="";
+  var r=el("div","card"),g=el("div","nbx-num");
+  [[assuntos,"assuntos anotados"],[trechos,"trechos destacados"],[(state.errors||[]).length,"erros para revisar"]].forEach(function(p){
+    var c=el("div");c.append(el("strong","",p[0]),el("small","",p[1]));g.appendChild(c);
+  });
+  r.append(el("h3","","Seu caderno até agora"),g);extra.appendChild(r);
+  var prox=(state.topics||[]).filter(function(t){return !t.done&&!notas[t.title.split(":")[0]];}).slice(0,3);
+  if(prox.length){
+    var p=el("div","card");p.appendChild(el("h3","","Próximos assuntos para anotar"));
+    prox.forEach(function(t){
+      var l=el("div","nbx-linha"),b=el("button","btn","Estudar");b.type="button";b.onclick=function(){openStudy("topic",t.id);};
+      l.append(el("span","",t.title.split(":")[0]),b);p.appendChild(l);
+    });
+    extra.appendChild(p);
+  }
+}
+function colocar(){
+  if(!tela.classList.contains("active"))return;
+  preencher();if(extra.parentNode!==tela)tela.appendChild(extra);
+}
+new MutationObserver(colocar).observe(tela,{attributes:true,attributeFilter:["class"]});
+new MutationObserver(colocar).observe(sec,{childList:true});
+colocar();
 })();
 </script>
 </body>
