@@ -7831,20 +7831,23 @@ document.addEventListener("DOMContentLoaded",function(){
   }
   var tela=document.getElementById("screen-mais"), box=document.createElement("div");
   box.className="edital-card"; box.style.marginTop="14px";
-  box.innerHTML='<h3>Adicionar prova ou edital</h3>'+
-   '<p>Prova em PDF:<br><input type="file" id="pv-pdf" accept="application/pdf"></p>'+
-   '<p>Gabarito definitivo (ex.: 1A 2C 3X, com X nas anuladas):<br><textarea id="pv-gab" rows="3" style="width:100%"></textarea></p>'+
-   '<div id="pv-disc"></div><button type="button" class="btn" id="pv-ok">Adicionar prova</button>'+
-   '<div id="pv-msg" role="status" style="margin:8px 0"></div><div id="pv-lista"></div><hr>'+
-   '<p>Edital em PDF (mostra o conteúdo para copiar os assuntos):<br><input type="file" id="pv-ed" accept="application/pdf"></p>'+
-   '<textarea id="pv-edt" rows="8" style="width:100%" hidden></textarea>';
+  box.innerHTML='<h3>Treinar com uma prova antiga</h3><p class="mx-sub">As questões entram nos seus simulados.</p>'+
+   '<ol class="mx-passos">'+
+   '<li><label for="pv-pdf"><b>Envie a prova</b><small>Arquivo PDF</small></label><input type="file" id="pv-pdf" class="mx-arq" accept="application/pdf"></li>'+
+   '<li><label for="pv-gab"><b>Cole o gabarito definitivo</b><small>Número e letra de cada questão. Use X nas anuladas.</small></label><textarea id="pv-gab" rows="3" placeholder="1A 2C 3X 4B"></textarea><small id="pv-cont" aria-live="polite"></small></li>'+
+   '<li><b>Confira as matérias</b><small>Em quais questões da prova cai cada uma?</small><div id="pv-disc"></div></li></ol>'+
+   '<button type="button" class="btn primary mx-acao" id="pv-ok">Adicionar prova</button>'+
+   '<div id="pv-msg" role="status"></div><div id="pv-lista"></div>'+
+   '<details class="mx-edital"><summary>Copiar os assuntos do edital</summary>'+
+   '<label for="pv-ed"><small>Envie o edital em PDF e o conteúdo programático aparece aqui.</small></label><input type="file" id="pv-ed" class="mx-arq" accept="application/pdf">'+
+   '<textarea id="pv-edt" rows="8" aria-label="Conteúdo do edital" hidden></textarea></details>';
   tela.appendChild(box);
   function $(id){return document.getElementById(id);}
   function pinta(){
     var ini=1;
-    $("pv-disc").innerHTML="<p>Confira em quais números cai cada matéria:</p>"+state.disciplines.map(function(d){
+    $("pv-disc").innerHTML=state.disciplines.map(function(d){
       var q=d.questions||0, de=q?ini:"", ate=q?ini+q-1:""; ini+=q;
-      return '<p data-k="'+d.key+'"><span></span> de <input type="number" style="width:64px" value="'+de+'"> até <input type="number" style="width:64px" value="'+ate+'"></p>';
+      return '<p data-k="'+d.key+'"><span></span><label>da <input type="number" inputmode="numeric" min="1" value="'+de+'"></label><label>até <input type="number" inputmode="numeric" min="1" value="'+ate+'"></label></p>';
     }).join("");
     $("pv-disc").querySelectorAll("p[data-k] span").forEach(function(s,i){s.textContent=state.disciplines[i].name;});
     var l=$("pv-lista"); l.textContent="";
@@ -7854,6 +7857,10 @@ document.addEventListener("DOMContentLoaded",function(){
   }
   new MutationObserver(function(){ if(tela.classList.contains("active")) pinta(); }).observe(tela,{attributes:true,attributeFilter:["class"]});
   pinta();
+  $("pv-gab").oninput=function(){
+    var v={}; this.value.toUpperCase().replace(/(\d+)\s*[-.:)]?\s*([A-EX])\b/g,function(_,n){v[+n]=1;});
+    var t=Object.keys(v).length; $("pv-cont").textContent=t?t+(t>1?" respostas reconhecidas":" resposta reconhecida"):"";
+  };
   $("pv-ok").onclick=async function(){
     var f=$("pv-pdf").files[0], msg=$("pv-msg"), gab={};
     $("pv-gab").value.toUpperCase().replace(/(\d+)\s*[-.:)]?\s*([A-EX])\b/g,function(_,n,l){gab[+n]=l;});
@@ -7884,10 +7891,11 @@ document.addEventListener("DOMContentLoaded",function(){
   var URL_IA="https://peckvwvsijmknuliplbv.supabase.co/functions/v1/estudos-ia";
   var CHAVE="sb_publishable_yTbTERabKSjUchIyb6BrYg_WcvbZ86U";
   var box=document.createElement("div"); box.className="edital-card"; box.style.marginTop="14px";
-  box.innerHTML='<h3>Estudar a partir de um PDF</h3><p>A inteligência artificial pode errar: confira no PDF. Não envie documentos pessoais.</p>'+
-      '<p><input type="file" id="ia-pdf" accept="application/pdf"></p>'+
-   '<p>Nível: <select id="ia-niv"><option value="igual ao de prova de concurso">de prova (difícil)</option></select></p>'+
-   '<button type="button" class="btn" id="ia-ok">Criar estudo</button><div id="ia-msg" role="status" style="margin:8px 0"></div><div id="ia-res"></div>';
+  box.innerHTML='<h3>Estudar a partir de um PDF</h3><p class="mx-sub">Envie uma apostila ou material e receba um resumo com perguntas de nível de prova.</p>'+
+   '<input type="file" id="ia-pdf" class="mx-arq" accept="application/pdf" aria-label="PDF para estudar">'+
+   '<small>Até 10 MB. Não envie documentos pessoais. A inteligência artificial pode errar, então confira no PDF.</small>'+
+   '<select id="ia-niv" hidden><option value="igual ao de prova de concurso">de prova (difícil)</option></select>'+
+   '<button type="button" class="btn primary mx-acao" id="ia-ok">Criar estudo</button><div id="ia-msg" role="status"></div><div id="ia-res"></div>';
   document.getElementById("screen-mais").appendChild(box);
   function $(id){return document.getElementById(id);}
   function el(tag,texto,pai){var e=document.createElement(tag);e.textContent=texto;pai.appendChild(e);return e;}
@@ -10758,6 +10766,67 @@ novo("h3","vz-t2","Como você quer começar?");
 novo("h3","vz-t4","Montar o seu plano leva três passos");
 novo("h3","vz-t6","O que você vai encontrar aqui");
 novo("div","vz-rec",[["Cronograma","Veja o que estudar em cada dia e marque o que já fez."],["Simulados","Treine com questões e descubra o que precisa reforçar."],["Meu caderno","Suas anotações, marcações e erros num lugar só."],["Ranking e amigos","Ganhe XP, mantenha a sequência e estude junto."]].map(function(x){return "<span><b>"+x[0]+"</b>"+x[1]+"</span>";}).join(""));
+})();
+</script>
+<style>
+#screen-mais .edital-card{box-sizing:border-box;width:100%;min-width:0;padding:24px}
+.mx-dupla{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px;width:100%}
+#screen-mais .mx-dupla>.edital-card{margin:0!important}
+@media(min-width:900px){
+ .mx-passos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr;column-gap:32px}
+ .mx-passos>li:nth-child(3){grid-column:2;grid-row:1/3}
+ #screen-mais #pv-ok{width:auto;min-width:280px}
+ .mx-dupla{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mx-dupla:has(#ia-res:not(:empty)){grid-template-columns:minmax(0,1fr)}
+}
+#screen-mais h3{margin:0 0 4px}
+#screen-mais .mx-sub{margin:0 0 20px;color:var(--muted)}
+#screen-mais small{display:block;color:var(--muted);font-size:13px;font-weight:400;line-height:1.45;margin:2px 0 8px}
+.mx-passos{list-style:none;counter-reset:p;margin:0;padding:0}
+.mx-passos>li{counter-increment:p;position:relative;padding:0 0 24px 42px;min-width:0}
+.mx-passos>li::before{content:counter(p);position:absolute;left:0;top:-3px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--brand);color:#fff;font-weight:800;font-size:14px}
+.mx-passos b{display:block}
+.mx-arq{box-sizing:border-box;width:100%;min-width:0;padding:12px;border:2px dashed var(--line);border-radius:14px;font:inherit;font-size:14px;color:var(--muted);cursor:pointer;margin-bottom:8px}
+.mx-arq::file-selector-button{font:inherit;font-weight:700;margin-right:12px;padding:9px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+#screen-mais textarea,#pv-disc input{box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:16px}
+#screen-mais textarea{width:100%;padding:12px;resize:vertical}
+#pv-disc p{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;margin:0;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+#pv-disc label{display:flex;align-items:center;gap:6px;color:var(--muted)}
+#pv-disc input{width:68px;height:44px;text-align:center}
+#screen-mais .mx-acao{width:100%;min-height:48px}
+#pv-msg,#ia-msg{margin:10px 0}#pv-msg:empty,#ia-msg:empty{margin:0}
+#pv-lista .btn{width:100%;margin-top:8px;white-space:normal}
+.mx-edital{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.mx-edital summary{cursor:pointer;font-weight:700;padding:6px 0}
+#mx-conta .mx-botoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+#screen-mais #mx-conta .btn{width:100%;margin:0!important;min-height:48px;white-space:normal}
+@media(max-width:560px){
+ #screen-mais .edital-card{padding:18px 14px}
+ .mx-passos>li{padding-left:0}
+ .mx-passos>li::before{position:static;float:left;margin:-3px 10px 0 0}
+ #pv-disc{clear:both}
+ #pv-disc p{grid-template-columns:auto auto;justify-content:start}
+ #pv-disc span{grid-column:1/-1}
+ #mx-conta .mx-botoes{grid-template-columns:1fr}
+}
+</style>
+<script>
+(function(){
+  var tela=document.getElementById("screen-mais"); if(!tela) return;
+  var c=document.createElement("div"); c.id="mx-conta"; c.className="edital-card"; c.style.marginTop="14px";
+  c.innerHTML='<h3>Sua conta e seu plano</h3><div class="mx-botoes"></div>';
+  var area=c.lastChild;
+  var dupla=document.createElement("div"); dupla.className="mx-dupla";
+  var ia=document.getElementById("ia-ok"); if(ia) dupla.appendChild(ia.closest(".edital-card"));
+  tela.appendChild(dupla);
+  function juntar(){
+    var soltos=tela.querySelectorAll(":scope > button.btn"); if(!soltos.length) return;
+    soltos.forEach(function(b){ area.appendChild(b); });
+    /* apagar e sair ficam por último */
+    area.querySelectorAll("button").forEach(function(b){ if(/Sair da conta/.test(b.textContent)) b.style.order=1; if(/Começar do zero|Apagar todo/.test(b.textContent)){ b.style.order=2; b.style.color="#c0392b"; } });
+    dupla.appendChild(c);
+  }
+  new MutationObserver(juntar).observe(tela,{childList:true}); juntar();
 })();
 </script>
 </body>
