@@ -10677,5 +10677,51 @@ new MutationObserver(colocar).observe(sec,{childList:true});
 colocar();
 })();
 </script>
+<style>
+/* ---------- Meu perfil no computador ---------- */
+#perfil-painel{display:none}
+@media(min-width:1100px){
+  #perfil{left:84px;padding-left:32px;padding-right:32px}
+  body.menu-aberto #perfil{left:236px}
+  #perfil .perfil-caixa{max-width:1240px;display:grid;grid-template-columns:380px minmax(0,1fr);gap:20px 24px;align-items:start}
+  #perfil .perfil-topo{grid-column:1/-1}
+  #perfil .perfil-cartao{margin:0}
+  #perfil-painel{display:grid;grid-template-columns:1fr 1fr;gap:20px;text-align:left}
+}
+.pp{background:#fff;border:1px solid #f0dde6;border-radius:24px;padding:22px;box-shadow:0 14px 34px #7b285014}
+.pp.larga{grid-column:1/-1}.pp h3{margin:0 0 12px;font-size:18px;color:#7d1745}
+.pp p{margin:8px 0 0;font-size:14px;color:#8a6272}.pp strong{font-size:30px;color:#4a1530}
+.pp-barra{height:12px;margin-top:12px;border-radius:9px;background:#f9ebf1;overflow:hidden}.pp-barra i{display:block;height:100%;background:#e39a2d}
+.pp-semana{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;text-align:center;font-size:13px;color:#8a6272}
+.pp-semana b{display:grid;place-items:center;height:44px;margin-bottom:6px;border-radius:14px;background:#f9ebf1;color:#7d1745}
+.pp-semana .sim b{background:#f6c453;color:#5a3a08}
+.pp ul{list-style:none;margin:0;padding:0}.pp li{padding:10px 0;border-top:1px solid #f0dde6;font-weight:700}
+.pp button{margin-top:14px;min-height:42px;padding:0 18px;border:0;border-radius:999px;background:#f9ebf1;color:#7d1745;font:inherit;font-weight:800;cursor:pointer}
+</style>
+<script>
+(function(){
+var tela=document.getElementById("perfil");if(!tela)return;
+var p=document.createElement("div");p.id="perfil-painel";tela.querySelector(".perfil-caixa").appendChild(p);
+function esc2(t){var d=document.createElement("div");d.textContent=t;return d.innerHTML;}
+function preencher(){
+  var n=levelInfo(root.game.xp||0),seq=streakDays(),temas=state.topics||[],feitos=temas.filter(function(t){return t.done;}).length,
+      pct=temas.length?Math.round(feitos/temas.length*100):0,erros=(state.errors||[]).length,hoje=todayISO(),semana="",ativos=0;
+  for(var i=6;i>=0;i--){var d=addDays(hoje,-i),ok=!!root.game.days[d],dt=new Date(d+"T12:00:00");if(ok)ativos++;
+    semana+='<div class="'+(ok?"sim":"")+'"><b>'+(ok?"✓":dt.getDate())+'</b>'+(i?dt.toLocaleDateString("pt-BR",{weekday:"short"}).replace(".",""):"hoje")+'</div>';}
+  p.innerHTML=
+   '<div class="pp"><h3>Seu nível</h3><strong>Nível '+n.level+'</strong><p>'+n.title+'</p><div class="pp-barra"><i style="width:'+n.pct+'%"></i></div><p>'+n.into+' de '+n.need+' XP para o próximo nível</p></div>'+
+   '<div class="pp"><h3>Sequência</h3><strong>🔥 '+seq+(seq===1?" dia":" dias")+'</strong><p>'+(root.game.days[hoje]?"Você já estudou hoje.":"Estude hoje para manter a sequência.")+'</p><p>'+(root.game.xp||0)+' XP no total</p></div>'+
+   '<div class="pp larga"><h3>Seus últimos 7 dias</h3><div class="pp-semana">'+semana+'</div><p>Você estudou em '+ativos+' de 7 dias.</p></div>'+
+   '<div class="pp"><h3>Progresso do plano</h3><strong>'+pct+'%</strong><div class="pp-barra"><i style="width:'+pct+'%"></i></div><p>'+feitos+' de '+temas.length+' tópicos concluídos</p></div>'+
+   '<div class="pp"><h3>Para revisar</h3><strong>'+erros+'</strong><p>'+(erros===1?"erro no caderno":"erros no caderno")+'</p><button type="button" data-ir="caderno">Abrir meu caderno</button></div>'+
+   '<div class="pp larga"><h3>Meus planos</h3><ul>'+(root.plans||[]).filter(function(x){return !x.builtin||!document.body.classList.contains("sem-plano");}).map(function(x){return "<li>"+esc2(x.name||"Plano de estudos")+"</li>";}).join("")+'</ul></div>';
+}
+function fechar(){if(!tela.hidden)document.getElementById("perfil-voltar").click();}
+p.onclick=function(e){if(e.target.dataset.ir){fechar();showScreen(e.target.dataset.ir);}};
+document.addEventListener("click",function(e){if(e.target.closest(".bottom-nav .nav-btn"))fechar();},true);
+new MutationObserver(function(){if(!tela.hidden)preencher();}).observe(tela,{attributes:true,attributeFilter:["hidden"]});
+if(!tela.hidden)preencher();
+})();
+</script>
 </body>
 </html>
