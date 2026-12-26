@@ -3211,6 +3211,7 @@ function sanitizePlan(data, seen){
     builtin: !!isAgente,
     name: (typeof data.name==="string" && data.name.trim()) ? data.name.slice(0,120) : meta.name,
     equipe: !!data.equipe,
+    material: (Array.isArray(data.material)?data.material:[]).filter(function(q){return q&&typeof q.e==="string"&&Array.isArray(q.o)&&q.o[q.c]!==undefined;}).slice(0,200),
     org: typeof data.org==="string" ? data.org.slice(0,160) : (meta.org||""),
     examDate: /^\d{4}-\d{2}-\d{2}$/.test(String(data.examDate||"")) ? String(data.examDate) : (meta.examDate||todayISO()),
     subtitle: typeof data.subtitle==="string" ? data.subtitle.slice(0,300) : (meta.subtitle||""),
@@ -5872,6 +5873,7 @@ function finishNewPlan(){
   root.plans.push(plan);
   closeWizard();
   switchPlan(plan.id,true);
+  if(window.abrirMaterial) window.abrirMaterial();
   var studyCount=plan.items.filter(function(i){return i.type!=="descanso";}).length;
   toast(ehEquipe(plan)?"Desafio criado: "+studyCount+" estudos montados até "+fmtShort(plan.examDate)+". Bom estudo!":"Plano criado: "+studyCount+" estudos montados até a prova de "+fmtShort(plan.examDate)+", com exercícios no estilo "+bancaName(plan)+". Bom estudo!");
   scrollToEl(document.getElementById("missao"));
@@ -8774,6 +8776,7 @@ document.addEventListener("DOMContentLoaded",function(){
     var todos=ativos();
     grupo("Seus planos","",todos.filter(function(p){return !compartilhado(p);}));
     grupo("Compartilhados com você","Criados por outra pessoa. Não contam no seu limite.",todos.filter(compartilhado));
+    item("novo",svg('<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>',18)+"Material do plano atual",function(){window.abrirMaterial();});
     item("novo",svg('<path d="M12 5v14M5 12h14"/>',18)+"Criar novo plano",function(){document.getElementById("btn-new-plan").click();});
     item("fim","Fechar");
     tela.showModal();
@@ -11153,6 +11156,7 @@ body #screen-cronograma .item.open .actions>.action-btn:focus-visible{outline:2p
 html.rose-plus .topo-lila{overflow:visible!important;box-shadow:0 0 0 3px #e8b83a!important}
 html.rose-plus .topo-lila .perfil-topo-img{border-radius:50%}
 html.rose-plus .topo-lila::before{content:"";position:absolute;z-index:2;top:-5px;right:-5px;width:25px;height:25px;border:2px solid #fff;border-radius:50%;background:#e8b83a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M3 8l4 4 5-7 5 7 4-4-2 11H5z'/%3E%3C/svg%3E") center/15px no-repeat}
+#plan-step0{max-height:88dvh;overflow:auto}
 dialog.rv{box-sizing:border-box;position:fixed;inset:auto 0 0 0;margin:0 auto;width:100%;max-width:440px;max-height:92dvh;overflow:auto;border:0;border-radius:24px 24px 0 0;padding:0 24px calc(20px + env(safe-area-inset-bottom,0px));background:var(--card,#fff);color:var(--text,#1c2b22);text-align:left;box-shadow:0 24px 70px #0006;animation:rv-sobe .36s cubic-bezier(.2,.9,.25,1)}
 @media (min-width:640px){dialog.rv{inset:0;margin:auto;height:fit-content;border-radius:24px}}
 dialog.rv::backdrop{background:#07140dad;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -11310,6 +11314,206 @@ dialog.rv::backdrop{background:#07140dad;-webkit-backdrop-filter:blur(6px);backd
   setTimeout(conferir,1500);
   setInterval(aplicar,1500);
   document.addEventListener("visibilitychange",function(){ if(!document.hidden) conferir(); });
+})();
+</script>
+<style>
+#mat{box-sizing:border-box;width:min(520px,94vw);max-height:90dvh;overflow:auto;border:0;border-radius:24px;padding:22px;background:var(--card,#fff);color:var(--text,#1c2b22)}
+#mat::backdrop{background:#07140dad}#mat h2{margin:0 0 6px;font-size:21px}#mat p{font-size:14px;line-height:1.55}
+#mat input[type=file]{width:100%;margin-bottom:6px}
+#mat .roda{width:54px;height:54px;margin:6px auto 18px;border-radius:50%;border:5px solid #2e9d6433;border-top-color:var(--brand,#1f7a45);animation:mat-gira .9s linear infinite}
+@keyframes mat-gira{to{transform:rotate(360deg)}}
+#mat .passo{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:14.5px;opacity:.45}
+#mat .passo::before{content:"";box-sizing:border-box;flex:none;width:20px;height:20px;border:2px solid currentColor;border-radius:50%}
+#mat .passo.agora{opacity:1;font-weight:800}#mat .passo.agora::before{border-color:#e8b83a;background:#e8b83a33}
+#mat .passo.feito{opacity:.85}#mat .passo.feito::before{content:"✓";display:grid;place-items:center;border:0;background:var(--brand,#1f7a45);color:#fff;font-size:12px}
+@media (prefers-reduced-motion:reduce){#mat .roda{animation:none}}
+#mat .campo{display:block;font-weight:700;margin-bottom:10px}
+#mat .campo input:not([type=checkbox]){box-sizing:border-box;width:100%;margin-top:5px;padding:11px;border:1px solid var(--line,#ddd);border-radius:11px;background:transparent;color:inherit;font:inherit}
+#mat .campo input[type=checkbox]{margin-left:8px}
+#mat button{display:block;width:100%;min-height:48px;margin-top:8px;padding:10px 14px;border:1.5px solid var(--line,#ddd);border-radius:13px;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+#mat button.ok{border-color:var(--brand,#1f7a45);background:var(--brand,#1f7a45);color:#fff}#mat button:disabled{opacity:.6}
+#mat button.certa{opacity:1;border-color:#1f7a45;background:#2e9d6430}#mat button.errada{opacity:1;border-color:#c92a2a;background:#c92a2a24}
+#mat fieldset{margin:0 0 10px;border:1px solid var(--line,#ddd);border-radius:14px}#mat legend{font-size:14px;font-weight:700}
+#mat label{display:flex;gap:8px;padding:6px 0;font-size:14px}
+/* folha que sobe de baixo */
+#mat{position:fixed;inset:auto 0 0 0;margin:0 auto;width:100%;max-width:480px;max-height:92dvh;border-radius:28px 28px 0 0;padding:10px 22px calc(22px + env(safe-area-inset-bottom,0px))}
+#mat[open]{animation:mat-sobe .38s cubic-bezier(.2,.9,.25,1)}
+@keyframes mat-sobe{from{transform:translateY(100%)}}
+#mat::before{content:"";display:block;width:42px;height:5px;margin:0 auto 16px;border-radius:9px;background:var(--line,#ddd)}
+#mat h2{display:flex;align-items:center;gap:12px;font-size:20px}
+#mat h2::before{content:"";flex:none;width:44px;height:44px;border-radius:14px;background:#e8b83a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7'/%3E%3C/svg%3E") center/23px no-repeat}
+#mat p{opacity:.78}
+#mat .campo{font-size:13px;margin-bottom:12px}
+#mat .campo input:not([type=checkbox]){min-height:50px;font-size:16px;font-weight:400;border-radius:14px}
+#mat .campo:has(input[type=checkbox]){display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:12px;padding:14px;border:1px solid var(--line,#ddd);border-radius:14px;font-size:14px;cursor:pointer}
+#mat .campo input[type=checkbox]{flex:none;width:22px;height:22px;margin:0;accent-color:var(--brand,#1f7a45)}
+#mat button{min-height:52px;border-radius:16px}
+#mat button.op{border-color:var(--brand,#1f7a45);color:var(--brand,#1f7a45)}
+#mat button.op.pri{background:var(--brand,#1f7a45);color:#fff}
+#mat button:disabled:not(.certa):not(.errada){opacity:.4;cursor:default}
+@media (prefers-reduced-motion:reduce){#mat[open]{animation:none}}
+</style>
+<script>
+(function(){
+  function lerQuestoes(t){
+    var qs=[],q=null,alvo=null,gab={},noGab=false,m;
+    t.split("\n").forEach(function(l){
+      l=l.trim(); if(!l) return;
+      if(/^gabarito\b[^:]*:?\s*$/i.test(l)){noGab=true;return;}
+      if((m=l.match(/^(?:resposta|gabarito|alternativa correta)(?:\s+correta)?\s*[:\-]\s*\(?([A-E])\b/i))&&q){q.c="ABCDE".indexOf(m[1].toUpperCase());alvo=null;return;}
+      if(noGab){var re=/(\d{1,3})\s*[\-.):]?\s*\(?([A-E])\b/gi,x;while((x=re.exec(l)))gab[+x[1]]="ABCDE".indexOf(x[2].toUpperCase());return;}
+      if((m=l.match(/^(?:quest[ãa]o\s*(\d{1,3})\b\s*[.):\-–]?|(\d{1,3})\s*[.)])\s*(.*)$/i))){q={n:+(m[1]||m[2]),e:m[3],o:[],c:-1};qs.push(q);alvo="e";return;}
+      if(q&&(m=l.match(/^(\*\s*)?\(?([A-Ea-e])\s*[).]\s*(.*)$/))){
+        var txt=m[3],certa=!!m[1];
+        if(/(\(correta\)|[✓✔✅]|\*)\s*$/i.test(txt)){certa=true;txt=txt.replace(/\s*(\(correta\)|[✓✔✅]|\*)\s*$/i,"");}
+        q.o.push(txt);if(certa)q.c=q.o.length-1;alvo="o";return;
+      }
+      if(!q) return;
+      if(alvo==="e") q.e+=" "+l; else if(alvo==="o") q.o[q.o.length-1]+=" "+l;
+    });
+    return qs.filter(function(x){if(x.c<0&&gab[x.n]!==undefined)x.c=gab[x.n];if(x.c>=x.o.length)x.c=-1;return x.e&&x.o.length>1;});
+  }
+  var d=document.createElement("dialog");d.id="mat";document.body.appendChild(d);
+  function el(tag,texto,pai,classe){var e=document.createElement(tag);if(texto)e.textContent=texto;if(classe)e.className=classe;(pai||d).appendChild(e);return e;}
+  function bt(texto,fn,classe,pai){var b=el("button",texto,pai,classe);b.type="button";b.onclick=fn;return b;}
+  function topo(t,sub){d.textContent="";el("h2",t);if(sub)el("p",sub);if(!d.open)d.showModal();}
+  function dono(){return String(state.id).indexOf("com_")!==0&&!state.builtin;}
+  var novo=null;
+  function inicio(){
+    novo=null;
+    var n=(state.material||[]).length;
+    topo("Material do plano",state.name);
+    if(n) bt("Responder "+n+" questões",estudar,"ok");
+    if(dono()){
+      el("p",n?"Enviar outro PDF substitui as questões atuais.":"Envie um PDF para criar as questões deste plano (até 10 MB).");
+      var f=el("input");f.type="file";f.accept="application/pdf";f.setAttribute("aria-label","PDF do material");
+      var msg;
+      bt("Usar as questões do meu PDF",function(){enviar(f,msg,false);},"op pri");
+      bt("Criar questões com IA",function(){enviar(f,msg,true);},"op");
+      msg=el("p");msg.setAttribute("role","status");
+    }else if(!n) el("p","Quem criou o plano ainda não adicionou material.");
+    bt(n?"Fechar":"Agora não",function(){d.close();});
+  }
+  async function enviar(f,msg,comIA){
+    var a=f.files[0],plano=state.id;
+    if(!a){msg.textContent="Escolha o PDF.";return;}
+    if(a.size>10*1024*1024){msg.textContent="O PDF precisa ter até 10 MB.";return;}
+    var botoes=d.querySelectorAll("button.op");botoes.forEach(function(b){b.disabled=true;});
+    msg.textContent=comIA?"Criando as questões. Pode demorar alguns minutos…":"Lendo o PDF…";
+    try{
+      var qs;
+      if(comIA){
+        var b64=await new Promise(function(ok,no){var l=new FileReader();l.onload=function(){ok(l.result.split(",")[1]);};l.onerror=no;l.readAsDataURL(a);});
+        var r=await fetch("https://peckvwvsijmknuliplbv.supabase.co/functions/v1/estudos-ia",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_yTbTERabKSjUchIyb6BrYg_WcvbZ86U",Authorization:await window.roseAuth()},body:JSON.stringify({pdf:b64,nivel:"igual ao de prova de concurso"})});
+        var j=await r.json();if(!r.ok||!j.assuntos)throw 0;
+        qs=[];j.assuntos.forEach(function(s){s.perguntas.forEach(function(p){qs.push({e:p.enunciado,o:p.alternativas,c:p.correta,x:p.explicacao||""});});});
+      }else qs=lerQuestoes(await window.lerPDF(a));
+      if(!d.open||state.id!==plano)return;
+      if(!qs.length){msg.textContent="Não encontrei questões. Use números (1.) e alternativas (A), (B)… em linhas separadas. PDF escaneado não é lido.";}
+      else return conferir(qs.slice(0,200),plano);
+    }catch(e){msg.textContent="Não consegui processar o PDF agora. Tente de novo.";}
+    botoes.forEach(function(b){b.disabled=false;});
+  }
+  function conferir(qs,plano){
+    topo("Confira as respostas");
+    var aviso=el("p"),ok;
+    function pintar(){var f=qs.filter(function(q){return !(q.c>=0);}).length;aviso.textContent=qs.length+" questões. "+(f?"Marque a resposta certa de "+f+".":"Todas têm resposta marcada.");ok.disabled=!!f;}
+    qs.forEach(function(q,i){
+      var bloco=el("fieldset");el("legend",(i+1)+". "+q.e,bloco);
+      q.o.forEach(function(t,k){var l=el("label","",bloco),r=el("input","",l);r.type="radio";r.name="mat"+i;r.checked=q.c===k;r.onchange=function(){q.c=k;pintar();};el("span",t,l);});
+    });
+    ok=bt("Salvar no plano",function(){
+      if(novo){criar(qs,this);return;}
+      if(state.id!==plano){d.close();return;}
+      state.material=qs.map(function(q){return {e:q.e,o:q.o,c:q.c,x:q.x||""};});save();inicio();toast("Material salvo no plano.");
+    },"ok");
+    bt("Cancelar",function(){if(novo)d.close();else inicio();});pintar();
+  }
+  function estudar(){
+    var qs=state.material,i=0,acertos=0;
+    (function passo(){
+      var q=qs[i];
+      if(!q){topo("Você acertou "+acertos+" de "+qs.length);bt("Voltar",inicio,"ok");return;}
+      topo("Questão "+(i+1)+" de "+qs.length,q.e);
+      var ops=q.o.map(function(t,k){return bt(t,function(){
+        ops.forEach(function(b){b.disabled=true;});ops[q.c].classList.add("certa");
+        if(k===q.c)acertos++;else ops[k].classList.add("errada");
+        if(q.x)el("p",q.x);
+        bt("Continuar",function(){i++;passo();},"ok");
+      },"op");});
+      bt("Sair",function(){d.close();});
+    })();
+  }
+  function campo(rotulo,tipo){var l=el("label",rotulo,null,"campo"),i=el("input","",l);i.type=tipo;return i;}
+  var pick=document.createElement("input"),vez=0;pick.type="file";pick.accept="application/pdf";pick.hidden=true;document.body.appendChild(pick);
+  d.addEventListener("close",function(){vez++;});
+  function novoPorPDF(){pick.value="";pick.click();} /* abre o seletor no próprio toque */
+  pick.onchange=async function(){
+    var a=pick.files[0];if(!a)return;
+    var proprios=root.plans.filter(function(p){return !p.builtin&&!p.archived&&String(p.id).indexOf("com_")!==0;}).length;
+    if(proprios>=1&&await roseRpc("eh_plus")===false){toast("No Grátis você tem 1 plano por vez. No Plus, quantos quiser.");showScreen("plus",{top:true});return;}
+    if(a.size>10*1024*1024){toast("O PDF precisa ter até 10 MB.");return;}
+    novo={};
+    topo("Lendo o seu PDF",a.name);var minha=++vez;
+    var passos=["Abrindo o arquivo","Lendo as páginas","A IA está identificando o assunto","Preenchendo o plano"];
+    el("div","",null,"roda");
+    var itens=passos.map(function(t){return el("div",t,null,"passo");});
+    function passo(n){itens.forEach(function(x,i){x.className="passo"+(i<n?" feito":i===n?" agora":"");});}
+    var minhas=[],daIA=[],titulos=[],pronto=false;
+    function atual(){return minha===vez&&d.open;}
+    function formulario(){
+      if(pronto||!atual())return;pronto=true;
+      topo("Confira o seu plano",titulos.length?"Assuntos encontrados: "+titulos.slice(0,5).join(", ")+".":a.name);
+      var nome=campo("Nome do plano","text");nome.value=(titulos[0]||a.name.replace(/\.pdf$/i,"").replace(/[_-]+/g," ")).slice(0,120);
+      var org=campo("Empresa, equipe ou órgão (opcional)","text"),data=campo("Data da prova ou do fim do desafio","date");
+      var eq=campo("É um desafio para minha equipe ou empresa","checkbox"),msg;
+      function ir(qs){
+        if(!nome.value.trim()||!(data.value>todayISO())){msg.textContent="Preencha o nome e uma data futura.";return;}
+        novo={name:nome.value.trim().slice(0,120),org:org.value.trim(),date:data.value,eq:eq.checked};
+        conferir(qs.slice(0,200),state.id);
+      }
+      var b1=bt("Usar as questões do meu PDF ("+minhas.length+")",function(){ir(minhas);},"op pri");b1.disabled=!minhas.length;
+      var b2=bt("Criar questões com IA"+(daIA.length?" ("+daIA.length+")":""),function(){ir(daIA);},"op");b2.disabled=!daIA.length;
+      msg=el("p",daIA.length?"":"Sem questões da IA desta vez. Para criar com ela, cancele, envie o PDF de novo e espere a leitura terminar.");msg.setAttribute("role","status");
+      bt("Cancelar",function(){d.close();});
+    }
+    passo(0);
+    try{
+      var b64=await new Promise(function(ok,no){var l=new FileReader();l.onload=function(){ok(l.result.split(",")[1]);};l.onerror=no;l.readAsDataURL(a);});
+      passo(1);
+      try{minhas=lerQuestoes(await window.lerPDF(a));}catch(e){}
+      if(!atual())return;
+      passo(2);
+      if(minhas.length)bt("Continuar sem esperar a IA",formulario);
+      var r=await fetch("https://peckvwvsijmknuliplbv.supabase.co/functions/v1/estudos-ia",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_yTbTERabKSjUchIyb6BrYg_WcvbZ86U",Authorization:await window.roseAuth()},body:JSON.stringify({pdf:b64,nivel:"igual ao de prova de concurso"})});
+      var j=await r.json();if(!r.ok||!j.assuntos)throw 0;
+      j.assuntos.forEach(function(s){titulos.push(s.titulo);s.perguntas.forEach(function(p){daIA.push({e:p.enunciado,o:p.alternativas,c:p.correta,x:p.explicacao||""});});});
+      if(!pronto&&atual()){passo(3);await new Promise(function(ok){setTimeout(ok,600);});}
+    }catch(e){}
+    formulario();
+  };
+  async function criar(qs,botao){
+    botao.disabled=true;
+    var aviso=await window.roseLiberaPlano();
+    if(aviso){d.close();toast(aviso);showScreen("plus",{top:true});return;}
+    var partes=[];for(var i=0;i<qs.length;i+=10)partes.push(novo.name+": parte "+(partes.length+1));
+    var plan=buildPlan({name:novo.name,org:novo.org,examDate:novo.date,banca:"naosei",bancaName:"",hoursPerDay:1,weekdays:[1,2,3,4,5],simDay:5},
+      [{key:"geral",name:"Material do PDF",short:"PDF",color:PALETTE[0],questions:qs.length,weight:1,topics:partes}]);
+    plan.equipe=novo.eq;
+    plan.material=qs.map(function(q){return {e:q.e,o:q.o,c:q.c,x:q.x||""};});
+    root.plans.push(plan);switchPlan(plan.id,true);inicio();toast("Plano criado com as questões do PDF.");
+  }
+  var arq=document.querySelector('#plan-step0 [data-t="arquivo"]');
+  if(arq){
+    var svg=function(d){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';};
+    var cartao=function(botao,icone,titulo,texto){botao.className="np-op";botao.innerHTML='<i>'+svg(icone)+'</i><span class="np-txt"><b>'+titulo+'</b><span>'+texto+'</span></span><em>'+svg('<path d="m9 6 6 6-6 6"/>')+'</em>';};
+    var b=document.createElement("button");b.type="button";b.dataset.t="pdf";
+    cartao(b,'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>',"A partir de um PDF","Use as questões do seu material ou crie com IA.");
+    cartao(arq,'<rect x="4" y="5" width="16" height="16" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/>',"Já tenho o cronograma pronto","Envie o arquivo e comece a estudar por ele.");
+    b.onclick=function(e){e.stopPropagation();closeWizard();novoPorPDF();};
+    arq.before(b);
+  }
+  window.abrirMaterial=inicio;
 })();
 </script>
 </body>
