@@ -11854,5 +11854,45 @@ body.lendo-pdf::after{display:none!important}
 /* tela baixa: a lista de assuntos tem prioridade */
 @media(min-width:1100px) and (max-height:760px){#leitura aside .lt-card:first-child{display:none}}
 </style>
+<style>
+/* ---------- proteção das perguntas e do simulado ---------- */
+.prova,.prova *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none}
+.prova input,.prova textarea{-webkit-user-select:text!important;user-select:text!important}
+body.fora-da-prova .prova .study-body{filter:blur(18px);pointer-events:none}
+body.fora-da-prova .prova::after{content:"Pergunta escondida. Clique aqui para continuar.";position:absolute;inset:0;z-index:200;display:grid;place-items:center;padding:24px;text-align:center;font-weight:800;font-size:18px;color:var(--ink)}
+@media print{body:has(.prova){display:none!important}}
+</style>
+<script>
+(function(){
+  var est=document.getElementById("study-overlay"),sim=document.getElementById("sim-overlay");
+  if(!est||!sim) return;
+  function marcar(){
+    est.classList.toggle("prova",est.classList.contains("open")&&!!study&&study.phase==="quiz");
+    sim.classList.toggle("prova",sim.classList.contains("open"));
+    if(!emProva()) document.body.classList.remove("fora-da-prova");
+  }
+  function emProva(){return !!document.querySelector(".study-overlay.prova");}
+  var obs=new MutationObserver(marcar);
+  [est,sim].forEach(function(o){obs.observe(o,{attributes:true,attributeFilter:["class"]});});
+  obs.observe(document.getElementById("study-content"),{childList:true});
+  /* copiar, recortar, menu do botão direito, arrastar e selecionar */
+  ["copy","cut","contextmenu","dragstart","selectstart"].forEach(function(t){
+    document.addEventListener(t,function(e){
+      var alvo=e.target.closest?e.target:e.target.parentElement;
+      if(emProva()&&!(alvo&&alvo.closest("input,textarea"))) e.preventDefault();
+    },true);
+  });
+  document.addEventListener("keydown",function(e){
+    if(emProva()&&(e.ctrlKey||e.metaKey)&&/^[acpsux]$/i.test(e.key)&&!e.target.closest("input,textarea")) e.preventDefault();
+  },true);
+  /* saiu da janela ou trocou de app: a pergunta some */
+  function sair(){ if(emProva()){ getSelection().removeAllRanges(); document.body.classList.add("fora-da-prova"); } }
+  function voltar(){ document.body.classList.remove("fora-da-prova"); }
+  window.addEventListener("blur",sair);
+  window.addEventListener("focus",voltar);
+  document.addEventListener("visibilitychange",function(){ if(document.hidden) sair(); });
+  document.addEventListener("pointerdown",voltar,true);
+})();
+</script>
 </body>
 </html>
