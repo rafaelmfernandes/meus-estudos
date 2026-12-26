@@ -11149,6 +11149,10 @@ body #screen-cronograma .item.open .actions>.action-btn:focus-visible{outline:2p
 #pixm .cod{margin-bottom:12px;padding:12px;border:1px dashed var(--line,#ccc);border-radius:12px;font:12px/1.5 ui-monospace,monospace;word-break:break-all;text-align:left;user-select:all}
 #pixm button{display:block;width:100%;min-height:48px;margin-top:8px;border:0;border-radius:13px;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
 #pixm button.ok{background:var(--brand,#1f7a45);color:#fff}
+/* selo Plus: aro dourado e coroa no avatar */
+html.rose-plus .topo-lila{overflow:visible!important;box-shadow:0 0 0 3px #e8b83a!important}
+html.rose-plus .topo-lila .perfil-topo-img{border-radius:50%}
+html.rose-plus .topo-lila::before{content:"";position:absolute;z-index:2;top:-5px;right:-5px;width:25px;height:25px;border:2px solid #fff;border-radius:50%;background:#e8b83a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M3 8l4 4 5-7 5 7 4-4-2 11H5z'/%3E%3C/svg%3E") center/15px no-repeat}
 dialog.rv{box-sizing:border-box;position:fixed;inset:auto 0 0 0;margin:0 auto;width:100%;max-width:440px;max-height:92dvh;overflow:auto;border:0;border-radius:24px 24px 0 0;padding:0 24px calc(20px + env(safe-area-inset-bottom,0px));background:var(--card,#fff);color:var(--text,#1c2b22);text-align:left;box-shadow:0 24px 70px #0006;animation:rv-sobe .36s cubic-bezier(.2,.9,.25,1)}
 @media (min-width:640px){dialog.rv{inset:0;margin:auto;height:fit-content;border-radius:24px}}
 dialog.rv::backdrop{background:#07140dad;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -11239,10 +11243,15 @@ dialog.rv::backdrop{background:#07140dad;-webkit-backdrop-filter:blur(6px);backd
     var plus=await roseRpc("eh_plus");
     if(plus===null) return; /* não deu para conferir: mantém como estava */
     semPlus=plus===false;
+    selo();
     if(!semPlus){ vencido=null; fechar(); guardar(); return; }
     vencido=await roseRpc("meu_plus_vencido",{});
     escolha=await roseRpc("plano_do_gratis",{})||escolha;
     guardar(); aplicar(); renderPlanChrome(); avisar();
+  }
+  function selo(){
+    document.documentElement.classList.toggle("rose-plus",!semPlus);
+    var a=document.querySelector(".topo-lila"); if(a) a.title=semPlus?"":"Usuário Plus";
   }
   /* com 1 plano só não há o que escolher: apenas avisa, uma vez por vencimento */
   function avisar(){
@@ -11296,7 +11305,7 @@ dialog.rv::backdrop{background:#07140dad;-webkit-backdrop-filter:blur(6px);backd
   /* guarda a situação no aparelho: o aviso volta na hora ao reabrir, mesmo sem internet */
   function chaveLocal(){ try{ return "rose-venc:"+JSON.parse(localStorage.getItem("conta-token")).id; }catch(e){ return null; } }
   function guardar(){ var k=chaveLocal(); if(k) localStorage.setItem(k,JSON.stringify({s:semPlus,v:vencido,e:escolha})); }
-  try{ var g=JSON.parse(localStorage.getItem(chaveLocal())); if(g){ semPlus=g.s; vencido=g.v; escolha=g.e; } }catch(e){}
+  try{ var g=JSON.parse(localStorage.getItem(chaveLocal())); if(g){ semPlus=g.s; vencido=g.v; escolha=g.e; if(g.s===false) selo(); } }catch(e){}
   setTimeout(aplicar,0);
   setTimeout(conferir,1500);
   setInterval(aplicar,1500);
