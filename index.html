@@ -11444,7 +11444,7 @@ dialog.rv::backdrop{background:#07140dad;-webkit-backdrop-filter:blur(6px);backd
       var qs;estudoLido=[];
       if(comIA){
         var b64=await new Promise(function(ok,no){var l=new FileReader();l.onload=function(){ok(l.result.split(",")[1]);};l.onerror=no;l.readAsDataURL(a);});
-        var r=await fetch("https://peckvwvsijmknuliplbv.supabase.co/functions/v1/estudos-ia",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_yTbTERabKSjUchIyb6BrYg_WcvbZ86U",Authorization:await window.roseAuth()},body:JSON.stringify({pdf:b64,nivel:"igual ao de prova de concurso"})});
+        var r=await fetch("https://peckvwvsijmknuliplbv.supabase.co/functions/v1/estudos-ia",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_yTbTERabKSjUchIyb6BrYg_WcvbZ86U",Authorization:await window.roseAuth()},body:JSON.stringify({pdf:b64,nivel:"igual ao de prova de concurso",tema:state.name})});
         var j=await r.json();if(!r.ok||!j.assuntos)throw 0;
         estudoLido=resumos(j);qs=[];j.assuntos.forEach(function(s){s.perguntas.forEach(function(p){qs.push({e:p.enunciado,o:p.alternativas,c:p.correta,x:p.explicacao||""});});});
       }else qs=lerQuestoes(await window.lerPDF(a));
@@ -11541,7 +11541,7 @@ dialog.rv::backdrop{background:#07140dad;-webkit-backdrop-filter:blur(6px);backd
     function pedirIA(){
       if(!r0.pedido)r0.pedido=(async function(){
         var b64=await new Promise(function(ok,no){var l=new FileReader();l.onload=function(){ok(l.result.split(",")[1]);};l.onerror=no;l.readAsDataURL(a);});
-        var r=await fetch("https://peckvwvsijmknuliplbv.supabase.co/functions/v1/estudos-ia",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_yTbTERabKSjUchIyb6BrYg_WcvbZ86U",Authorization:await window.roseAuth()},body:JSON.stringify({pdf:b64,nivel:"igual ao de prova de concurso"})});
+        var r=await fetch("https://peckvwvsijmknuliplbv.supabase.co/functions/v1/estudos-ia",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_yTbTERabKSjUchIyb6BrYg_WcvbZ86U",Authorization:await window.roseAuth()},body:JSON.stringify({pdf:b64,nivel:"igual ao de prova de concurso",tema:r0.doPDF||a.name})});
         var j=await r.json().catch(function(){return {};});
         if(!r.ok||!j.assuntos){console.warn("estudos-ia",r.status,j);throw new Error("erro "+r.status);}
         var qs=[],nomes=[];
