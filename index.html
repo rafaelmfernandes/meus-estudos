@@ -3212,6 +3212,7 @@ function sanitizePlan(data, seen){
     name: (typeof data.name==="string" && data.name.trim()) ? data.name.slice(0,120) : meta.name,
     equipe: !!data.equipe,
     material: (Array.isArray(data.material)?data.material:[]).filter(function(q){return q&&typeof q.e==="string"&&Array.isArray(q.o)&&q.o[q.c]!==undefined;}).slice(0,200),
+    estudo: (Array.isArray(data.estudo)?data.estudo:[]).filter(function(a){return a&&typeof a.r==="string";}).slice(0,12).map(function(a){return {t:String(a.t||"").slice(0,200),r:a.r.slice(0,6000),c:String(a.c||"").slice(0,2000)};}),
     org: typeof data.org==="string" ? data.org.slice(0,160) : (meta.org||""),
     examDate: /^\d{4}-\d{2}-\d{2}$/.test(String(data.examDate||"")) ? String(data.examDate) : (meta.examDate||todayISO()),
     subtitle: typeof data.subtitle==="string" ? data.subtitle.slice(0,300) : (meta.subtitle||""),
@@ -5879,10 +5880,10 @@ function finishNewPlan(){
   scrollToEl(document.getElementById("missao"));
 }
 /* Uma só conferência para todos os caminhos que criam plano. Devolve o aviso, ou "" se pode. */
-window.roseLiberaPlano=async function(){
+window.roseLiberaPlano=async function(chave){
   var proprios=root.plans.filter(function(p){return !p.builtin&&!p.archived&&String(p.id).indexOf("com_")!==0;}).length;
   if(proprios>=1 && await roseRpc("eh_plus")===false) return "No Grátis você tem 1 plano por vez. No Plus, quantos quiser.";
-  if(await roseRpc("usar",{p_recurso:"edital",p_chave:uid()})===false) return "Você já usou sua montagem grátis. No Plus, monte quantos planos quiser.";
+  if(await roseRpc("usar",{p_recurso:"edital",p_chave:chave||uid()})===false) return "Você já usou sua montagem grátis. No Plus, monte quantos planos quiser.";
   return "";
 };
 function criarSePuder(botao){
@@ -6246,12 +6247,25 @@ function studyTarget(){
   var list = study.kind==="item" ? state.items : state.topics;
   return list.filter(function(x){ return x.id===study.id; })[0] || null;
 }
+/* plano criado de um PDF: a aula sai do que já foi lido, sem chamar a IA de novo */
+function aulaDoPDF(title){
+  var qs=state.material||[], est=state.estudo||[];
+  if(!qs.length) return null;
+  var m=String(title).match(/parte\s+(\d+)/i), ini=m?(+m[1]-1)*10:0;
+  if(ini>=qs.length) ini=0;
+  var parte=qs.slice(ini,ini+(m?10:20));
+  var porAssunto=qs.length/(est.length||1);
+  var assuntos=est.slice(Math.floor(ini/porAssunto),Math.ceil((ini+parte.length)/porAssunto));
+  var resumo=assuntos.map(function(a){return "**"+a.t+"**\n\n"+a.r+(a.c?"\n\n**Complemento da IA (não está no PDF)**\n\n"+a.c:"");}).join("\n\n");
+  return aulaDaIA(title,{resumo:resumo||"Este plano não tem resumo guardado. Para recuperar, toque em Trocar, depois em Material do plano atual, e envie o mesmo PDF em Criar questões com IA.",
+    questoes:parte.map(function(q){return {enunciado:q.e,alternativas:q.o,correta:q.c,explicacao:q.x};})});
+}
 function openStudy(kind, id){
   var list = kind==="item" ? state.items : state.topics;
   var target=list.filter(function(x){ return x.id===id; })[0];
   if(!target) return;
   var disc=DISC[target.disc]||DISC.out;
-  var fixa=lessonFor(target.title, disc.name, target.type);
+  var fixa=aulaDoPDF(target.title)||lessonFor(target.title, disc.name, target.type);
   var lesson=fixa || L(target.title, [["Criando o material","Aguarde."]], [], {noQuiz:true});
   study={ kind:kind, id:id, lesson:lesson, phase:"material", page:0,
           qIndex:0, answers:[], startedQuiz:false, errorsAdded:false,
@@ -11393,15 +11407,30 @@ dialog.rv::backdrop{background:#07140dad;-webkit-backdrop-filter:blur(6px);backd
     novo=null;
     var n=(state.material||[]).length;
     topo("Material do plano",state.name);
-    if(n) bt("Responder "+n+" questões",estudar,"ok");
-    if(state.estudo&&state.estudo.length) bt("Ler o conteúdo do PDF",ler,"op");
+    var temResumo=!!(state.estudo&&state.estudo.length);
+    if(n){
+      var ok=el("div","",null,"salvo");el("i","✓",ok);
+      var t=el("span","",ok);el("b","Seu material já está salvo",t);
+      el("small",n+" questões"+(temResumo?" e o resumo":"")+" no plano. Não precisa enviar o PDF de novo.",t);
+      bt("Estudar a missão de hoje",function(){d.close();openTodayStudy();},"ok");
+    }
+    if(temResumo) bt("Ler o conteúdo do PDF",ler,"op");
     if(dono()){
-      el("p",n?"Enviar outro PDF substitui as questões atuais.":"Envie um PDF para criar as questões deste plano (até 10 MB).");
-      var f=el("input");f.type="file";f.accept="application/pdf";f.setAttribute("aria-label","PDF do material");
+      var envio=el("div");
+      if(n){
+        var abrirEnvio=bt("Trocar o PDF",function(){envio.hidden=false;abrirEnvio.hidden=true;},"troca");
+        envio.hidden=temResumo;abrirEnvio.hidden=!temResumo;
+      }
+      el("p",!n?"Envie um PDF para criar as questões deste plano (até 10 MB).":temResumo?"O novo PDF substitui as questões e o resumo atuais.":"O resumo deste plano não foi guardado. Para recuperar, envie o mesmo PDF e toque em Criar questões com IA.",envio);
+      var caixa=el("label","",envio,"arq");
+      el("i","",caixa).innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>';
+      var txt=el("span","",caixa),tit=el("b","Escolher PDF",txt),sub=el("small","Toque para selecionar · até 10 MB",txt);
+      var f=el("input","",caixa);f.type="file";f.accept="application/pdf";f.setAttribute("aria-label","PDF do material");
+      f.onchange=function(){var a=f.files[0];caixa.classList.toggle("ok",!!a);tit.textContent=a?a.name:"Escolher PDF";sub.textContent=a?(a.size<1048576?Math.ceil(a.size/1024)+" KB":(a.size/1048576).toFixed(1).replace(".",",")+" MB")+" · toque para trocar":"Toque para selecionar · até 10 MB";if(msg)msg.textContent="";};
       var msg;
-      bt("Usar as questões do meu PDF",function(){enviar(f,msg,false);},"op pri");
-      bt("Criar questões com IA",function(){enviar(f,msg,true);},"op");
-      msg=el("p");msg.setAttribute("role","status");
+      bt("Usar as questões do meu PDF",function(){enviar(f,msg,false);},"op pri",envio);
+      bt("Criar questões com IA",function(){enviar(f,msg,true);},"op",envio);
+      msg=el("p","",envio);msg.setAttribute("role","status");
     }else if(!n) el("p","Quem criou o plano ainda não adicionou material.");
     bt(n?"Fechar":"Agora não",function(){d.close();});
   }
@@ -11425,7 +11454,20 @@ dialog.rv::backdrop{background:#07140dad;-webkit-backdrop-filter:blur(6px);backd
     }catch(e){msg.textContent="Não consegui processar o PDF agora. Tente de novo.";}
     botoes.forEach(function(b){b.disabled=false;});
   }
+  function guardado(){
+    topo("Tudo pronto!",(state.material||[]).length+" questões guardadas no seu plano. Para estudar, toque na missão de hoje.");
+    bt("Ir para o início",function(){d.close();showScreen("inicio",{top:true});},"ok");
+    if(state.estudo&&state.estudo.length) bt("Ler o conteúdo do PDF",ler,"op");
+    bt("Fechar",function(){d.close();});
+  }
+  function gravar(qs,plano,botao){
+    if(novo){criar(qs,botao);return;}
+    if(state.id!==plano){d.close();return;}
+    state.material=qs.map(function(q){return {e:q.e,o:q.o,c:q.c,x:q.x||""};});state.estudo=estudoLido;save();guardado();
+  }
   function conferir(qs,plano){
+    /* com todas as respostas definidas, guarda direto: quem vai estudar não vê o gabarito antes */
+    if(qs.every(function(q){return q.c>=0;})){topo("Guardando as questões…");bt("Fechar",function(){d.close();});gravar(qs,plano,{});return;}
     topo("Confira as respostas");
     var aviso=el("p"),ok;
     function pintar(){var f=qs.filter(function(q){return !(q.c>=0);}).length;aviso.textContent=qs.length+" questões. "+(f?"Marque a resposta certa de "+f+".":"Todas têm resposta marcada.");ok.disabled=!!f;}
@@ -11433,27 +11475,8 @@ dialog.rv::backdrop{background:#07140dad;-webkit-backdrop-filter:blur(6px);backd
       var bloco=el("fieldset");el("legend",(i+1)+". "+q.e,bloco);
       q.o.forEach(function(t,k){var l=el("label","",bloco),r=el("input","",l);r.type="radio";r.name="mat"+i;r.checked=q.c===k;r.onchange=function(){q.c=k;pintar();};el("span",t,l);});
     });
-    ok=bt("Salvar no plano",function(){
-      if(novo){criar(qs,this);return;}
-      if(state.id!==plano){d.close();return;}
-      state.material=qs.map(function(q){return {e:q.e,o:q.o,c:q.c,x:q.x||""};});state.estudo=estudoLido;save();inicio();toast("Material salvo no plano.");
-    },"ok");
+    ok=bt("Salvar no plano",function(){gravar(qs,plano,this);},"ok");
     bt("Cancelar",function(){if(novo)d.close();else inicio();});pintar();
-  }
-  function estudar(){
-    var qs=state.material,i=0,acertos=0;
-    (function passo(){
-      var q=qs[i];
-      if(!q){topo("Você acertou "+acertos+" de "+qs.length);bt("Voltar",inicio,"ok");return;}
-      topo("Questão "+(i+1)+" de "+qs.length,q.e);
-      var ops=q.o.map(function(t,k){return bt(t,function(){
-        ops.forEach(function(b){b.disabled=true;});ops[q.c].classList.add("certa");
-        if(k===q.c)acertos++;else ops[k].classList.add("errada");
-        if(q.x)el("p",q.x);
-        bt("Continuar",function(){i++;passo();},"ok");
-      },"op");});
-      bt("Sair",function(){d.close();});
-    })();
   }
   /* nome do plano: primeiro o que está escrito no começo do PDF, depois a IA, por último o nome do arquivo */
   function tituloPDF(t){
@@ -11576,7 +11599,10 @@ dialog.rv::backdrop{background:#07140dad;-webkit-backdrop-filter:blur(6px);backd
   }
   async function criar(qs,botao){
     botao.disabled=true;
-    var aviso=await window.roseLiberaPlano();
+    /* o mesmo PDF usa sempre a mesma chave: repetir não gasta outra montagem grátis */
+    var chave;
+    try{var h=await crypto.subtle.digest("SHA-256",await R.arquivo.arrayBuffer());chave="pdf:"+Array.from(new Uint8Array(h),function(b){return b.toString(16).padStart(2,"0");}).join("");}catch(e){}
+    var aviso=await window.roseLiberaPlano(chave);
     if(aviso){d.close();toast(aviso);showScreen("plus",{top:true});return;}
     var partes=[];for(var i=0;i<qs.length;i+=10)partes.push(novo.name+": parte "+(partes.length+1));
     var plan=buildPlan({name:novo.name,org:novo.org,examDate:novo.date,banca:"naosei",bancaName:"",hoursPerDay:1,weekdays:[1,2,3,4,5],simDay:5},
@@ -11584,7 +11610,7 @@ dialog.rv::backdrop{background:#07140dad;-webkit-backdrop-filter:blur(6px);backd
     plan.equipe=novo.eq;
     plan.estudo=novo.estudo||[];
     plan.material=qs.map(function(q){return {e:q.e,o:q.o,c:q.c,x:q.x||""};});
-    root.plans.push(plan);apagarR();switchPlan(plan.id,true);inicio();toast("Plano criado com as questões do PDF.");
+    root.plans.push(plan);apagarR();switchPlan(plan.id,true);guardado();toast("Plano criado com as questões do PDF.");
   }
   var arq=document.querySelector('#plan-step0 [data-t="arquivo"]');
   if(arq){
@@ -11639,5 +11665,29 @@ dialog.rv::backdrop{background:#07140dad;-webkit-backdrop-filter:blur(6px);backd
   },true);
 })();
 </script>
+<style>
+/* "Meu bloco" só no computador: celular e tablet não mostram, mesmo deitados */
+@media (max-width:1023px),(hover:none),(pointer:coarse){#study-overlay .nb-card{display:none!important}}
+</style>
+<style>
+/* cartão de envio do PDF */
+#mat label.arq{position:relative;display:flex;align-items:center;gap:14px;margin:4px 0 10px;padding:16px;border:2px dashed var(--brand,#1f7a45);border-radius:18px;background:#2e9d6410;cursor:pointer;transition:background .2s,transform .12s}
+#mat label.arq:hover{background:#2e9d641f}#mat label.arq:active{transform:scale(.98)}
+#mat label.arq:focus-within{outline:3px solid #e8b83a;outline-offset:2px}
+#mat label.arq.ok{border-style:solid}
+#mat label.arq i{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--brand,#1f7a45);color:#fff}
+#mat label.arq svg{width:24px;height:24px}
+#mat label.arq span{min-width:0;display:grid;gap:2px}
+#mat label.arq b{font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mat label.arq small{font-size:12.5px;opacity:.7}
+#mat label.arq input[type=file]{position:absolute;width:1px;height:1px;margin:0;opacity:0}
+</style>
+<style>
+#mat [hidden]{display:none!important}
+#mat .salvo{display:flex;align-items:center;gap:12px;margin:4px 0 6px;padding:14px 16px;border-radius:16px;background:#2e9d641f}
+#mat .salvo i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--brand,#1f7a45);color:#fff;font-style:normal;font-weight:800}
+#mat .salvo span{display:grid;gap:2px}#mat .salvo b{font-size:15px}#mat .salvo small{font-size:13px;line-height:1.45;opacity:.8}
+#mat button.troca{border:0;text-decoration:underline;font-size:14px;opacity:.8}
+</style>
 </body>
 </html>
