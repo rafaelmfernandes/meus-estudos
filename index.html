@@ -11378,12 +11378,23 @@ dialog.rv::backdrop{background:#07140dad;-webkit-backdrop-filter:blur(6px);backd
   function bt(texto,fn,classe,pai){var b=el("button",texto,pai,classe);b.type="button";b.onclick=fn;return b;}
   function topo(t,sub){d.textContent="";el("h2",t);if(sub)el("p",sub);if(!d.open)d.showModal();}
   function dono(){return String(state.id).indexOf("com_")!==0&&!state.builtin;}
-  var novo=null;
+  var novo=null,estudoLido=[];
+  function resumos(j){return j.assuntos.map(function(s){return {t:s.titulo,r:s.resumo||"",c:s.complemento||""};});}
+  function ler(){
+    topo("Conteúdo do PDF",state.name);
+    state.estudo.forEach(function(s){
+      var b=el("details");el("summary",s.t,b).style.fontWeight="700";
+      el("p",s.r,b).style.whiteSpace="pre-line";
+      if(s.c){el("p","Complemento da IA (não está no PDF, confira):",b).style.fontWeight="700";el("p",s.c,b);}
+    });
+    bt("Voltar",inicio,"ok");
+  }
   function inicio(){
     novo=null;
     var n=(state.material||[]).length;
     topo("Material do plano",state.name);
     if(n) bt("Responder "+n+" questões",estudar,"ok");
+    if(state.estudo&&state.estudo.length) bt("Ler o conteúdo do PDF",ler,"op");
     if(dono()){
       el("p",n?"Enviar outro PDF substitui as questões atuais.":"Envie um PDF para criar as questões deste plano (até 10 MB).");
       var f=el("input");f.type="file";f.accept="application/pdf";f.setAttribute("aria-label","PDF do material");
@@ -11401,12 +11412,12 @@ dialog.rv::backdrop{background:#07140dad;-webkit-backdrop-filter:blur(6px);backd
     var botoes=d.querySelectorAll("button.op");botoes.forEach(function(b){b.disabled=true;});
     msg.textContent=comIA?"Criando as questões. Pode demorar alguns minutos…":"Lendo o PDF…";
     try{
-      var qs;
+      var qs;estudoLido=[];
       if(comIA){
         var b64=await new Promise(function(ok,no){var l=new FileReader();l.onload=function(){ok(l.result.split(",")[1]);};l.onerror=no;l.readAsDataURL(a);});
         var r=await fetch("https://peckvwvsijmknuliplbv.supabase.co/functions/v1/estudos-ia",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_yTbTERabKSjUchIyb6BrYg_WcvbZ86U",Authorization:await window.roseAuth()},body:JSON.stringify({pdf:b64,nivel:"igual ao de prova de concurso"})});
         var j=await r.json();if(!r.ok||!j.assuntos)throw 0;
-        qs=[];j.assuntos.forEach(function(s){s.perguntas.forEach(function(p){qs.push({e:p.enunciado,o:p.alternativas,c:p.correta,x:p.explicacao||""});});});
+        estudoLido=resumos(j);qs=[];j.assuntos.forEach(function(s){s.perguntas.forEach(function(p){qs.push({e:p.enunciado,o:p.alternativas,c:p.correta,x:p.explicacao||""});});});
       }else qs=lerQuestoes(await window.lerPDF(a));
       if(!d.open||state.id!==plano)return;
       if(!qs.length){msg.textContent="Não encontrei questões. Use números (1.) e alternativas (A), (B)… em linhas separadas. PDF escaneado não é lido.";}
@@ -11425,7 +11436,7 @@ dialog.rv::backdrop{background:#07140dad;-webkit-backdrop-filter:blur(6px);backd
     ok=bt("Salvar no plano",function(){
       if(novo){criar(qs,this);return;}
       if(state.id!==plano){d.close();return;}
-      state.material=qs.map(function(q){return {e:q.e,o:q.o,c:q.c,x:q.x||""};});save();inicio();toast("Material salvo no plano.");
+      state.material=qs.map(function(q){return {e:q.e,o:q.o,c:q.c,x:q.x||""};});state.estudo=estudoLido;save();inicio();toast("Material salvo no plano.");
     },"ok");
     bt("Cancelar",function(){if(novo)d.close();else inicio();});pintar();
   }
@@ -11444,6 +11455,20 @@ dialog.rv::backdrop{background:#07140dad;-webkit-backdrop-filter:blur(6px);backd
       bt("Sair",function(){d.close();});
     })();
   }
+  /* nome do plano: primeiro o que está escrito no começo do PDF, depois a IA, por último o nome do arquivo */
+  function tituloPDF(t){
+    var ini=t.slice(0,2000).replace(/\s+/g," ");
+    var obra=ini.match(/(Estatuto d[aoe]s? |Código (de |do |da )?|Lei Orgânica |Constituição )[A-Za-zÀ-ú ]{3,60}/i);
+    var lei=ini.match(/\bLei( Complementar)?( Federal)?\s*(n\s*[º°o.]{0,2}\s*)?\d{1,2}\.?\d{3}(\s*\/\s*\d{2,4})?/i);
+    obra=obra?obra[0].replace(/\s+(Lei|LEI|Art|ART)\b.*$/,"").trim():"";
+    if(obra&&obra===obra.toUpperCase())obra=obra.toLowerCase().replace(/(^| )([a-zà-ú])(?=[a-zà-ú]{2})/g,function(_,a,l){return a+l.toUpperCase();});
+    lei=lei?lei[0].replace(/^LEI/,"Lei").replace(/FEDERAL/,"Federal").replace(/COMPLEMENTAR/,"Complementar"):"";
+    return [obra,lei].filter(Boolean).join(" - ");
+  }
+  function tituloArquivo(n){
+    var t=n.replace(/\.pdf$/i,"").replace(/[_-]+/g," ").replace(/\b(\d{1,2}) (\d{3})\b/g,"$1.$2").replace(/\beca\b/i,"ECA").trim();
+    return t.charAt(0).toUpperCase()+t.slice(1);
+  }
   function campo(rotulo,tipo){var l=el("label",rotulo,null,"campo"),i=el("input","",l);i.type=tipo;return i;}
   var pick=document.createElement("input"),vez=0;pick.type="file";pick.accept="application/pdf";pick.hidden=true;document.body.appendChild(pick);
   d.addEventListener("close",function(){vez++;});
@@ -11459,35 +11484,57 @@ dialog.rv::backdrop{background:#07140dad;-webkit-backdrop-filter:blur(6px);backd
     el("div","",null,"roda");
     var itens=passos.map(function(t){return el("div",t,null,"passo");});
     function passo(n){itens.forEach(function(x,i){x.className="passo"+(i<n?" feito":i===n?" agora":"");});}
-    var minhas=[],daIA=[],titulos=[],pronto=false;
+    var minhas=[],daIA=[],titulos=[],pronto=false,doPDF="",b64="",pedido=null,estudoIA=[];
     function atual(){return minha===vez&&d.open;}
+    /* um pedido por vez; se falhar, o próximo toque tenta de novo */
+    function pedirIA(){
+      if(!pedido)pedido=(async function(){
+        var r=await fetch("https://peckvwvsijmknuliplbv.supabase.co/functions/v1/estudos-ia",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_yTbTERabKSjUchIyb6BrYg_WcvbZ86U",Authorization:await window.roseAuth()},body:JSON.stringify({pdf:b64,nivel:"igual ao de prova de concurso"})});
+        var j=await r.json().catch(function(){return {};});
+        if(!r.ok||!j.assuntos){console.warn("estudos-ia",r.status,j);throw new Error("erro "+r.status);}
+        var qs=[],nomes=[];
+        j.assuntos.forEach(function(s){nomes.push(s.titulo);s.perguntas.forEach(function(p){qs.push({e:p.enunciado,o:p.alternativas,c:p.correta,x:p.explicacao||""});});});
+        if(!qs.length)throw new Error("sem questões");
+        titulos=nomes;daIA=qs;estudoIA=resumos(j);
+      })().catch(function(e){pedido=null;console.warn(e);throw e;});
+      return pedido;
+    }
     function formulario(){
       if(pronto||!atual())return;pronto=true;
       topo("Confira o seu plano",titulos.length?"Assuntos encontrados: "+titulos.slice(0,5).join(", ")+".":a.name);
-      var nome=campo("Nome do plano","text");nome.value=(titulos[0]||a.name.replace(/\.pdf$/i,"").replace(/[_-]+/g," ")).slice(0,120);
+      var nome=campo("Nome do plano","text");nome.value=(doPDF||titulos[0]||tituloArquivo(a.name)).slice(0,120);
       var org=campo("Empresa, equipe ou órgão (opcional)","text"),data=campo("Data da prova ou do fim do desafio","date");
       var eq=campo("É um desafio para minha equipe ou empresa","checkbox"),msg;
+      function valido(){
+        if(nome.value.trim()&&data.value>todayISO())return true;
+        msg.textContent="Preencha o nome e uma data futura.";return false;
+      }
       function ir(qs){
-        if(!nome.value.trim()||!(data.value>todayISO())){msg.textContent="Preencha o nome e uma data futura.";return;}
-        novo={name:nome.value.trim().slice(0,120),org:org.value.trim(),date:data.value,eq:eq.checked};
+        if(!valido())return;
+        novo={name:nome.value.trim().slice(0,120),org:org.value.trim(),date:data.value,eq:eq.checked,estudo:estudoIA};
         conferir(qs.slice(0,200),state.id);
       }
       var b1=bt("Usar as questões do meu PDF ("+minhas.length+")",function(){ir(minhas);},"op pri");b1.disabled=!minhas.length;
-      var b2=bt("Criar questões com IA"+(daIA.length?" ("+daIA.length+")":""),function(){ir(daIA);},"op");b2.disabled=!daIA.length;
-      msg=el("p",daIA.length?"":"Sem questões da IA desta vez. Para criar com ela, cancele, envie o PDF de novo e espere a leitura terminar.");msg.setAttribute("role","status");
+      var b2=bt("Criar questões com IA"+(daIA.length?" ("+daIA.length+")":""),async function(){
+        if(!valido())return;
+        if(daIA.length){ir(daIA);return;}
+        var tela=msg;b1.disabled=b2.disabled=true;tela.textContent="Criando as questões. Pode demorar alguns minutos…";
+        try{await pedirIA();if(atual()&&tela.isConnected)ir(daIA);}
+        catch(e){tela.textContent="A IA não conseguiu criar as questões ("+e.message+"). Toque de novo para tentar.";}
+        b1.disabled=!minhas.length;b2.disabled=false;
+      },"op");
+      msg=el("p");msg.setAttribute("role","status");
       bt("Cancelar",function(){d.close();});
     }
     passo(0);
     try{
-      var b64=await new Promise(function(ok,no){var l=new FileReader();l.onload=function(){ok(l.result.split(",")[1]);};l.onerror=no;l.readAsDataURL(a);});
+      b64=await new Promise(function(ok,no){var l=new FileReader();l.onload=function(){ok(l.result.split(",")[1]);};l.onerror=no;l.readAsDataURL(a);});
       passo(1);
-      try{minhas=lerQuestoes(await window.lerPDF(a));}catch(e){}
+      try{var texto=await window.lerPDF(a);doPDF=tituloPDF(texto);minhas=lerQuestoes(texto);}catch(e){console.warn(e);}
       if(!atual())return;
       passo(2);
       if(minhas.length)bt("Continuar sem esperar a IA",formulario);
-      var r=await fetch("https://peckvwvsijmknuliplbv.supabase.co/functions/v1/estudos-ia",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_yTbTERabKSjUchIyb6BrYg_WcvbZ86U",Authorization:await window.roseAuth()},body:JSON.stringify({pdf:b64,nivel:"igual ao de prova de concurso"})});
-      var j=await r.json();if(!r.ok||!j.assuntos)throw 0;
-      j.assuntos.forEach(function(s){titulos.push(s.titulo);s.perguntas.forEach(function(p){daIA.push({e:p.enunciado,o:p.alternativas,c:p.correta,x:p.explicacao||""});});});
+      await pedirIA();
       if(!pronto&&atual()){passo(3);await new Promise(function(ok){setTimeout(ok,600);});}
     }catch(e){}
     formulario();
@@ -11500,6 +11547,7 @@ dialog.rv::backdrop{background:#07140dad;-webkit-backdrop-filter:blur(6px);backd
     var plan=buildPlan({name:novo.name,org:novo.org,examDate:novo.date,banca:"naosei",bancaName:"",hoursPerDay:1,weekdays:[1,2,3,4,5],simDay:5},
       [{key:"geral",name:"Material do PDF",short:"PDF",color:PALETTE[0],questions:qs.length,weight:1,topics:partes}]);
     plan.equipe=novo.eq;
+    plan.estudo=novo.estudo||[];
     plan.material=qs.map(function(q){return {e:q.e,o:q.o,c:q.c,x:q.x||""};});
     root.plans.push(plan);switchPlan(plan.id,true);inicio();toast("Plano criado com as questões do PDF.");
   }
@@ -11514,6 +11562,46 @@ dialog.rv::backdrop{background:#07140dad;-webkit-backdrop-filter:blur(6px);backd
     arq.before(b);
   }
   window.abrirMaterial=inicio;
+})();
+</script>
+<script>
+/* tocar fora fecha a janela, que desce antes de sumir */
+(function(){
+  var SEL=".overlay.open,.video-modal",ocupado=new WeakSet(),livre=false,comecouFora=false;
+  function fora(e){
+    var t=e.target;
+    if(t instanceof HTMLDialogElement&&t.open){var r=t.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom?t:null;}
+    if(t.matches&&t.matches(SEL))return t;
+    if(t.matches&&t.matches(".vm-fundo"))return t.parentNode;
+    return null;
+  }
+  /* arrastar de dentro para fora (ao selecionar texto) não fecha */
+  window.addEventListener("pointerdown",function(e){comecouFora=!!fora(e);},true);
+  window.addEventListener("click",function(e){
+    if(livre)return;
+    var m=fora(e);if(!m)return;
+    e.stopImmediatePropagation();e.preventDefault();
+    /* a escolha obrigatória do plano continua aberta */
+    if(!comecouFora||ocupado.has(m)||m.dataset.escolha==="1")return;
+    ocupado.add(m);
+    var dialogo=m instanceof HTMLDialogElement,alvo=e.target;
+    var folha=dialogo?m:m.querySelector(".modal,.vm-caixa");
+    var tempo=matchMedia("(prefers-reduced-motion: reduce)").matches?0:280;
+    var op={duration:tempo,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"};
+    var anims=[folha.animate([{transform:"translateY(0)"},{transform:"translateY(100vh)"}],op)];
+    if(!dialogo)anims.push(m.animate([{opacity:1},{opacity:0}],op));
+    setTimeout(function(){
+      livre=true;
+      try{
+        if(!dialogo)alvo.click(); /* usa o fechamento que a janela já tem */
+        else if(m.classList.contains("rv")){var b=Array.from(m.querySelectorAll("button")).find(function(x){return /^(Fechar|Continuar no Grátis|Agora não|Cancelar)$/.test(x.textContent.trim());});if(b)b.click();else m.remove();}
+        else if(m.open&&m.dispatchEvent(new Event("cancel",{cancelable:true}))&&m.open)m.close();
+      }finally{
+        livre=false;ocupado.delete(m);
+        anims.forEach(function(a){a.cancel();});
+      }
+    },tempo);
+  },true);
 })();
 </script>
 </body>
