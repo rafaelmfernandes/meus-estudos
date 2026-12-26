@@ -12121,6 +12121,13 @@ body.fora-da-prova .prova::after{content:"Pergunta escondida. Clique aqui para c
 .soc-treme{animation:socT .09s linear 9}
 @keyframes socT{25%{transform:translate(-9px,4px)}75%{transform:translate(9px,-4px)}}
 @media(prefers-reduced-motion:reduce){.soc-treme{animation:none}}
+#soc-eu button.soc-fr,#soc-dlg button.soc-fr{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:66px;padding:10px 12px;border:2px solid transparent;border-radius:18px;background:linear-gradient(120deg,var(--f),var(--g));color:var(--c);text-align:left;font-family:inherit;cursor:pointer}
+#soc-dlg button.soc-fr[aria-pressed=true]{border-color:var(--c)}
+.soc-fr .soc-art{width:40px;height:40px;flex:none}.soc-art .v{fill:#fff;stroke:none}
+.soc-fr span{flex:1;display:grid;gap:3px}.soc-fr b{font-size:15px;line-height:1.25}.soc-fr small{font-size:12px;font-weight:500;color:#5f4a55}
+.soc-fr em{font-style:normal;font-size:12px;font-weight:700;background:#fff;border-radius:99px;padding:6px 10px}
+.soc-f0{--c:#7b2f9e;--f:#f3e6fa;--g:#fce9f4}.soc-f1{--c:#1d7a53;--f:#e3f5ea;--g:#f2f9df}.soc-f2{--c:#87502a;--f:#f6e9de;--g:#fdf4e6}.soc-f3{--c:#c2410c;--f:#ffe9da;--g:#fff3d6}.soc-f4{--c:#1f5fae;--f:#e4effc;--g:#e9f8fa}
+#soc-dlg{max-height:85vh;overflow:auto}#soc-dlg p{margin:0 0 4px;font-size:13px;color:#6d4a5c}
 </style>
 <script>
 (function(){
@@ -12207,6 +12214,21 @@ async function tocar(id,tipo,b){
   catch(e){aviso(e===409?"Você já mandou esse hoje.":"Não foi possível enviar.");}
   b.disabled=false;
 }
+var FA=[
+'<path d="M24 5c9 6 11 16 6 27H18C13 21 15 11 24 5z"/><circle cx="24" cy="18" r="4" class="v"/><path d="m18 26-7 9 8-1m11-8 7 9-8-1M21 36l3 8 3-8"/>',
+'<path d="M24 43V23"/><path d="M24 27C13 28 8 21 8 13c10-1 16 5 16 14zm0-6c0-10 6-15 16-15 1 9-5 16-16 15z"/><path d="M14 43h20"/>',
+'<path d="M8 20h26v9a13 13 0 0 1-26 0zm26 3h3a6 6 0 0 1 0 12h-5"/><path d="M15 13q-3-4 0-8m9 8q-3-4 0-8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
+'<path d="M25 4c2 9 14 13 13 25a14 14 0 0 1-28 0c0-7 4-10 6-14 2 3 3 5 6 6 3-4 4-10 3-17z"/><path class="v" d="M24 27c6 6 7 14 0 14s-6-8 0-14z"/>',
+'<circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="24" cy="24" r="10" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="24" cy="24" r="3"/><path d="m26 22 15-15" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>'],
+FS=["Para quem já se vê aprovado","Constância é o seu segredo","Movido a cafeína","Dia de virar o jogo","Sem distração no caminho"];
+function arte(n){return '<svg class="soc-art" viewBox="0 0 48 48" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round">'+FA[n]+'</svg>';}
+function frases(depois){
+  dlg.textContent="";el("h3","Escolha sua frase",dlg);el("p","Seus amigos vão ver abaixo do seu nome.",dlg);
+  FR.forEach(function(t,n){var o=el("button","",dlg);o.type="button";o.className="soc-fr soc-f"+n;o.setAttribute("aria-pressed",meu.frase===n);
+    o.innerHTML=arte(n)+'<span><b></b><small></small></span>';o.querySelector("b").textContent=t;o.querySelector("small").textContent=FS[n];
+    o.onclick=function(){meu.frase=n;dlg.close();depois();salvar();};});
+  el("button","Fechar",dlg).onclick=function(){dlg.close();};dlg.showModal();
+}
 function salvar(){publicar().catch(function(){aviso("Não foi possível salvar.");});}
 function cartao(){
   var alvo=document.getElementById("rk-amigos");if(!alvo||document.getElementById("soc-eu"))return;
@@ -12214,9 +12236,9 @@ function cartao(){
   var g=el("div","",c);g.className="soc-st";g.setAttribute("role","group");g.setAttribute("aria-label","Seu status");
   ST.forEach(function(t,n){var b=el("button","",g);b.type="button";b.className="soc-s"+n;b.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true">'+ARTE[n]+'</svg>';el("b",t,b);el("small",SUB[n],b);b.setAttribute("aria-pressed",meu.status===n);
     b.onclick=function(){meu.status=n;g.querySelectorAll("button").forEach(function(o,k){o.setAttribute("aria-pressed",k===n);});salvar();};});
-  var f=el("div","",c);f.className="soc-fr";
-  var s=el("select","",f);s.setAttribute("aria-label","Sua frase");FR.forEach(function(t,n){el("option",t,s).value=n;});s.value=meu.frase;com(f,"frase");
-  s.onchange=function(){meu.frase=+s.value;salvar();};
+  var f=el("button","",c);f.type="button";f.setAttribute("aria-haspopup","dialog");
+  function mostra(){var n=meu.frase;f.className="soc-fr soc-f"+n;f.innerHTML=arte(n)+'<span><small>Sua frase</small><b></b></span><em>Trocar</em>';f.querySelector("b").textContent=FR[n];}
+  mostra();f.onclick=function(){frases(mostra);};
   var l=el("label","Esconder que estou online e o que estudo",c);l.className="soc-op";
   var x=el("input","",l);x.type="checkbox";x.setAttribute("role","switch");x.checked=meu.oculto;
   x.onchange=function(){meu.oculto=x.checked;salvar();};
