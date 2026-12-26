@@ -1715,8 +1715,8 @@
 #screen-cronograma .item .note,#screen-cronograma .item .quiz-badge,#screen-cronograma .item .actions{display:none}
 #screen-cronograma .item.open .note{display:block}
 #screen-cronograma .item.open .actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-#screen-cronograma .more-btn{display:block;flex:none;width:36px;height:36px;border:0;border-radius:50%;background:var(--rose-soft);color:var(--brand);font-size:22px;line-height:1;cursor:pointer}
-#screen-cronograma .item.open .more-btn{transform:rotate(90deg)}
+#screen-cronograma .more-btn{display:block;flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--rose-soft);color:var(--brand);font-size:22px;line-height:1;cursor:pointer}
+#screen-cronograma .item.open .more-btn{background:var(--brand);color:var(--card)}
 #screen-cronograma #btn-add{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;width:max-content;flex:none;margin:16px 0 0 auto;border-radius:999px;padding:13px 20px;font-weight:800}
 }
 
@@ -4182,14 +4182,14 @@ function itemHTML(item, showDate){
     (item.note?'<div class="note">'+esc(item.note)+'</div>':"")+
     '<div class="actions">'+
       '<button type="button" class="action-btn study-btn" data-act="study" data-id="'+esc(item.id)+
-        '" aria-label="Estudar agora: '+esc(item.title)+'">'+ico("book")+"Estudar agora</button>"+
+        '" aria-label="Estudar agora: '+esc(item.title)+'">'+ico("book")+'<span class="rot">Estudar<span class="extra"> agora</span></span></button>'+
       (item.type!=="descanso"
-        ? '<button type="button" class="action-btn" data-act="review" data-id="'+esc(item.id)+'" title="Criar uma revisão deste assunto daqui a 7 dias" aria-label="Agendar revisão de '+esc(item.title)+' em 7 dias">'+ico("review")+'Revisar em 7 dias</button>'
+        ? '<button type="button" class="action-btn" data-act="review" data-id="'+esc(item.id)+'" title="Criar uma revisão deste assunto daqui a 7 dias" aria-label="Agendar revisão de '+esc(item.title)+' em 7 dias">'+ico("review")+'<span class="rot">Revisar<span class="extra"> em 7 dias</span></span></button>'
         : "")+
-      '<button type="button" class="action-btn" data-act="edit" data-id="'+esc(item.id)+'" aria-label="Editar '+esc(item.title)+'">'+ico("pencil")+'Editar</button>'+
-      '<button type="button" class="action-btn del" data-act="del" data-id="'+esc(item.id)+'" aria-label="Excluir '+esc(item.title)+'">'+ico("trash")+'Excluir</button>'+
+      '<button type="button" class="action-btn" data-act="edit" data-id="'+esc(item.id)+'" aria-label="Editar '+esc(item.title)+'">'+ico("pencil")+'<span class="rot">Editar</span></button>'+
+      '<button type="button" class="action-btn del" data-act="del" data-id="'+esc(item.id)+'" aria-label="Excluir '+esc(item.title)+'">'+ico("trash")+'<span class="rot">Excluir</span></button>'+
     '</div></div>'+
-    '<button type="button" class="more-btn" aria-expanded="false" aria-label="Ver opções de '+esc(item.title)+'">\u203a</button></article>';
+    '<button type="button" class="more-btn" aria-expanded="false" aria-label="Ver opções de '+esc(item.title)+'">\u22ef</button></article>';
 }
 function sortedItems(){
   return state.items.slice().sort(function(a,b){
@@ -10157,7 +10157,8 @@ html,body{overscroll-behavior-y:contain}
       dias.map(function(d,n){return '<div class="cp-dia'+(d===t?" hoje":"")+'"><header>'+["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"][n]+'<b>'+parseISO(d).getDate()+'</b></header>'+
         todos.filter(function(i){return i.date===d;}).map(function(i){var x=tema(i),folga=i.type==="descanso";
           return '<article class="cp-item'+(i.done?" feito":i.date<t&&!folga?" atrasado":"")+'" style="border-top-color:'+esc(x.color)+'"><b>'+esc(i.title)+'</b><small>'+[x.name===i.title?"":esc(x.name),+i.min?fmtDur(+i.min):""].filter(Boolean).join(" · ")+'</small>'+
-            (folga?"":'<div><input type="checkbox" data-act="toggle" data-id="'+esc(i.id)+'" aria-label="Concluir '+esc(i.title)+'"'+(i.done?" checked":"")+'><button type="button" data-act="study" data-id="'+esc(i.id)+'">Estudar</button></div>')+'</article>';}).join("")+
+            (folga?"":'<div><input type="checkbox" data-act="toggle" data-id="'+esc(i.id)+'" aria-label="Concluir '+esc(i.title)+'"'+(i.done?" checked":"")+'><button type="button" data-act="study" data-id="'+esc(i.id)+'">Estudar</button></div>')+
+            '<p class="cp-acoes"><button type="button" data-act="edit" data-id="'+esc(i.id)+'" aria-label="Editar '+esc(i.title)+'">Editar</button><button type="button" class="cp-del" data-act="del" data-id="'+esc(i.id)+'" aria-label="Excluir '+esc(i.title)+'">Excluir</button></p></article>';}).join("")+
         '<button type="button" class="cp-add" data-act="add-day" data-date="'+d+'" aria-label="Adicionar estudo">+</button></div>';}).join("")+'</div></div>'+
       '<aside class="cp-lado"><div class="cp-card"><h4>Progresso por tema</h4>'+Object.keys(temas).map(function(k){var x=temas[k];return '<div class="cp-tema"><div><span>'+esc(x.d.name||"Geral")+'</span><b>'+x.f+'/'+x.n+'</b></div><i><u style="width:'+Math.round(x.f/x.n*100)+'%;background:'+esc(x.d.color)+'"></u></i></div>';}).join("")+'</div>'+
       '<div class="cp-card"><h4>Próximos estudos</h4>'+(prox.map(linha).join("")||'<p class="cp-vazio">Nada pendente.</p>')+'</div>'+
@@ -10203,6 +10204,17 @@ html,body{overscroll-behavior-y:contain}
   #cron-pc .cp-add{border-color:transparent}
   #cron-pc .cp-dia:hover .cp-add,#cron-pc .cp-add:focus-visible{border-color:var(--brand);color:var(--brand)}
   #cron-pc .cp-nav button:not(:disabled):hover,#cron-pc .cp-linha:hover{background:var(--line2)}
+  body #screen-cronograma.active>#btn-add{font-size:0}
+  #cron-pc .cp-item>div button{min-width:max-content;white-space:nowrap}
+  #cron-pc .cp-item>div{flex-wrap:wrap}
+  #cron-pc .cp-acoes{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 0;padding-top:6px;border-top:1px solid var(--line)}
+  #cron-pc .cp-acoes button{flex:1;min-height:30px;padding:4px;border:0;border-radius:8px;background:none;color:var(--muted);font-size:11.5px;font-weight:800}
+  #cron-pc .cp-acoes button:hover{background:var(--line2);color:var(--brand)}
+  #cron-pc .cp-acoes .cp-del{color:#b3362d}
+}
+@media(min-width:1100px) and (max-width:1499px){
+  body #screen-cronograma #view-semanas:not(.hidden)~#cron-pc{grid-template-columns:minmax(0,1fr)}
+  #cron-pc .cp-lado{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));align-items:start}
 }
 </style>
 <style>
@@ -10829,5 +10841,18 @@ novo("div","vz-rec",[["Cronograma","Veja o que estudar em cada dia e marque o qu
   new MutationObserver(juntar).observe(tela,{childList:true}); juntar();
 })();
 </script>
+<style>
+/* ---------- cronograma: ações do estudo só com ícones ---------- */
+#screen-cronograma .item,#screen-cronograma .item button{-webkit-tap-highlight-color:transparent}
+body #screen-cronograma .item.open .actions{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin-top:10px;clear:both}
+body #screen-cronograma .item.open .actions>.action-btn{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;min-height:44px;margin:0;padding:0;gap:0;font-size:0;border:0;border-radius:14px;box-shadow:none;background:var(--line2);color:var(--brand)}
+body #screen-cronograma .item.open .actions>.action-btn .ico,body #screen-cronograma .item.open .actions>.action-btn svg{width:20px;height:20px;margin:0}
+body #screen-cronograma .item.open .actions>.study-btn{flex-basis:64px;width:64px;background:var(--brand);color:var(--card)}
+body #screen-cronograma .item.open .actions>.action-btn.del{margin-left:auto;background:transparent;color:#b3362d}
+body #screen-cronograma .item.open .actions>.action-btn{flex:1 1 0;width:auto;min-width:0;max-width:72px;height:56px;min-height:56px;flex-direction:column;gap:4px;padding:0 4px}
+body #screen-cronograma .item.open .actions .rot{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11px;line-height:1.3;font-weight:800}
+#screen-cronograma .item.open .actions .extra{display:none}
+body #screen-cronograma .item.open .actions>.action-btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+</style>
 </body>
 </html>
