@@ -8715,12 +8715,28 @@ document.addEventListener("DOMContentLoaded",function(){
 #tp span,.pl span{flex:1;min-width:0}#tp small,.pl small{display:block;font-size:12px;opacity:.65}
 #tp b,.pl b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tp em{font-style:normal;font-size:13px;font-weight:700}
-#pls{width:min(400px,92vw);max-height:80vh;border:0;border-radius:26px;padding:20px;background:#fffaf8;color:#2b0f1d}
-#pls::backdrop{background:#2b0f1daa}#pls h2{margin:0 0 6px;font-size:21px}
-#pls button{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:12px;border:2px solid #2b0f1d12;border-radius:18px;background:#fff;color:inherit;font-family:inherit;text-align:left;cursor:pointer}
+#pls{box-sizing:border-box;width:min(420px,92vw);max-height:85dvh;overflow:auto;border:0;border-radius:24px;padding:20px;background:#fffaf8;color:#2b0f1d}
+#pls::backdrop{background:#2b0f1daa}
+#pls h2{margin:0;font-size:20px}
+#pls h3{margin:18px 0 0;font-size:13px;font-weight:800}
+#pls h3+small{display:block;font-size:12px;opacity:.65}
+#pls button{display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:12px;border:1.5px solid #2b0f1d1a;border-radius:16px;background:#fff;color:inherit;font-family:inherit;text-align:left;cursor:pointer}
 #pls button[aria-current=true]{border-color:#a8265f;background:#fbeef4}
-#pls .novo,#pls .fim{justify-content:center;font-weight:800}
-#pls .novo{border-style:dashed}#pls .fim{border:0;background:none;font-weight:500}
+#pls .ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--grad-hero);color:#fff;font-weight:800}
+#pls .tx{flex:1;min-width:0}
+#pls .tx b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pls .tx small{display:block;font-size:12px;opacity:.65}
+#pls .selo{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:800}
+#pls .ativo{background:#a8265f;color:#fff}
+#pls .comp{background:#e7f0ff;color:#1d4f9e}
+#pls .bloq{background:#f1e9ec;color:#6d4a59}
+#pls .preso{border-style:dashed;background:#f7f2f3}
+#pls .preso .ic{background:#e4dade;color:#6d4a59}
+#pls .preso b{opacity:.7}
+#pls svg{flex:none}
+#pls .novo,#pls .fim{justify-content:center;gap:8px;font-weight:800}
+#pls .novo{margin-top:18px;border-color:#a8265f;color:#a8265f}
+#pls .fim{border:0;background:none;font-weight:600}
 </style>
 <script>
 (function(){
@@ -8734,17 +8750,31 @@ document.addEventListener("DOMContentLoaded",function(){
     bt.innerHTML='<i>'+esc(state.name.charAt(0).toUpperCase())+'</i><span><small>Plano atual</small><b>'+esc(state.name)+'</b></span><em>'+(ativos().length>1?"Trocar ▾":"Planos ▾")+'</em>';
   }
   function item(classe,html,acao){var b=document.createElement("button");b.type="button";b.className=classe;b.innerHTML=html;b.onclick=function(){tela.close();if(acao)acao();};tela.appendChild(b);return b;}
+  function svg(d,t){return '<svg width="'+t+'" height="'+t+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';}
+  var CADEADO='<rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+      PESSOAS='<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>';
+  function compartilhado(p){return String(p.id).indexOf("com_")===0;}
+  function cartao(p){
+    var total=p.items.filter(function(i){return i.type!=="descanso";}), feitos=total.filter(function(i){return i.done;}).length;
+    var preso=window.planoTrancado&&window.planoTrancado(p), atual=p.id===state.id, comp=compartilhado(p);
+    var selo=preso?'<span class="selo bloq">'+svg(CADEADO,12)+'Bloqueado · liberar com o Plus</span>':atual?'<span class="selo ativo">'+svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>',12)+'Em uso</span>':comp?'<span class="selo comp">'+svg(PESSOAS,12)+'Compartilhado</span>':'';
+    item(preso?"preso":"",'<span class="ic">'+(preso?svg(CADEADO,20):comp?svg(PESSOAS,20):esc(p.name.charAt(0).toUpperCase()))+'</span><span class="tx"><b>'+esc(p.name)+'</b><small>'+esc(p.org||bancaName(p))+'</small><small>Prova '+esc(fmtShort(p.examDate))+' · '+(total.length?Math.round(feitos*100/total.length):0)+'% concluído</small>'+selo+'</span>',function(){
+      if(atual) return;
+      switchPlan(p.id,true); if(state.id!==p.id) return; showScreen("inicio",{top:true}); pintar(); toast("Agora você está em “"+p.name+"”.");
+    }).setAttribute("aria-current",atual);
+  }
+  function grupo(titulo,texto,lista){
+    if(!lista.length) return;
+    var h=document.createElement("h3"); h.textContent=titulo; tela.appendChild(h);
+    if(texto){var t=document.createElement("small"); t.textContent=texto; tela.appendChild(t);}
+    lista.forEach(cartao);
+  }
   bt.onclick=function(){
     tela.innerHTML="<h2>Meus planos</h2>";
-    ativos().forEach(function(p){
-      var total=p.items.filter(function(i){return i.type!=="descanso";}), feitos=total.filter(function(i){return i.done;}).length;
-      var preso=window.planoTrancado&&window.planoTrancado(p);
-      item("pl",'<i>'+(preso?"🔒":esc(p.name.charAt(0).toUpperCase()))+'</i><span><b>'+esc(p.name)+(preso?" 🔒":"")+'</b><small>'+esc(p.org||bancaName(p))+'</small><small>Prova '+esc(fmtShort(p.examDate))+' · '+(total.length?Math.round(feitos*100/total.length):0)+'% concluído</small></span>',function(){
-        if(p.id===state.id) return;
-        switchPlan(p.id,true); if(state.id!==p.id){tela.close();return;} showScreen("inicio",{top:true}); pintar(); toast("Agora você está em “"+p.name+"”.");
-      }).setAttribute("aria-current",p.id===state.id);
-    });
-    item("novo","+ Criar novo plano",function(){document.getElementById("btn-new-plan").click();});
+    var todos=ativos();
+    grupo("Seus planos","",todos.filter(function(p){return !compartilhado(p);}));
+    grupo("Compartilhados com você","Criados por outra pessoa. Não contam no seu limite.",todos.filter(compartilhado));
+    item("novo",svg('<path d="M12 5v14M5 12h14"/>',18)+"Criar novo plano",function(){document.getElementById("btn-new-plan").click();});
     item("fim","Fechar");
     tela.showModal();
   };
@@ -10963,7 +10993,7 @@ body #screen-cronograma .item.open .actions>.action-btn:focus-visible{outline:2p
   var tela=document.createElement("section");
   tela.className="screen";tela.id="screen-plus";tela.setAttribute("data-screen","plus");tela.setAttribute("data-marca","");tela.setAttribute("aria-label","Rose Plus");
   tela.innerHTML='<div class="pl"><div class="pl-topo"><button type="button" class="pl-voltar" aria-label="Voltar">'+ico("M15 5l-7 7 7 7")+'</button><h2>Rose Plus</h2></div>'+
-    '<div class="pl-hero"><span class="pl-lila">'+(typeof mascotSVG==="function"?mascotSVG("idle"):ico(COROA))+'</span><div><h3>Vá mais longe até a sua prova</h3><p>Em breve. Nada é cobrado agora.</p></div></div>'+
+    '<div class="pl-hero"><span class="pl-lila">'+(typeof mascotSVG==="function"?mascotSVG("idle"):ico(COROA))+'</span><div><h3>Vá mais longe até a sua prova</h3><p>Pague por Pix e libere na hora.</p></div></div>'+
     '<ul class="pl-vant">'+vant.map(function(v){return '<li><span class="pl-ic">'+ico(v[0])+'</span><div><b>'+v[1]+'</b><small>'+v[2]+'</small></div></li>';}).join("")+'</ul>'+
     '<div class="pl-abas" role="group" aria-label="Forma de pagamento"><button type="button" data-aba="ass">Assinatura</button><button type="button" data-aba="passe">Passe até a prova</button></div>'+
     '<div class="pl-ops" role="radiogroup" aria-label="Opções do Plus"></div>'+
@@ -10975,8 +11005,8 @@ body #screen-cronograma .item.open .actions>.action-btn:focus-visible{outline:2p
     tela.querySelectorAll("[data-aba]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.aba===aba);});
     ops.innerHTML=grupos[aba].map(function(o){return '<button type="button" class="pl-op" role="radio" aria-checked="'+(o[0]===escolha)+'" data-oferta="'+o[0]+'"><span class="pl-radio"></span><span class="pl-txt"><b>'+o[1]+(o[4]?'<em class="pl-selo">'+o[4]+'</em>':"")+'</b><small>'+o[2]+'</small></span><strong>'+o[3]+'</strong></button>';}).join("");
     cta.disabled=enviando||!!feitos[escolha];
-    cta.textContent=enviando?"Enviando…":feitos[escolha]?"Interesse registrado":"Quero o Plus";
-    aviso.textContent=erro||(feitos[escolha]?"Anotado. Vamos avisar quando abrir.":"Só registra seu interesse, sem cobrança.");
+    cta.textContent=enviando?"Enviando…":feitos[escolha]?"Interesse registrado":"Ativar o Plus";
+    aviso.textContent=erro||(feitos[escolha]?"Anotado. Vamos avisar quando abrir.":"Pagamento por Pix. O Plus ativa assim que for confirmado.");
   }
   tela.querySelector(".pl-abas").onclick=function(e){var b=e.target.closest("[data-aba]");if(!b||enviando)return;aba=b.dataset.aba;escolha=grupos[aba][0][0];erro="";pintar();};
   ops.onclick=function(e){var b=e.target.closest("[data-oferta]");if(!b||enviando)return;escolha=b.dataset.oferta;erro="";pintar();ops.querySelector('[aria-checked="true"]').focus({preventScroll:true});};
@@ -11038,23 +11068,52 @@ body #screen-cronograma .item.open .actions>.action-btn:focus-visible{outline:2p
       try{await api({acao:"estornar"});pl.classList.remove("ativo");hero("Vá mais longe até a sua prova","Reembolso pedido.");area.textContent="";}catch(e){b.disabled=false;b.textContent=e.message;}
     }).className="pl-link";
   }
-  function mostrarPix(d){
-    area.setAttribute("data-pix","");area.textContent="Pague o Pix em até 30 minutos.";
-    var img=document.createElement("img");img.src="data:image/png;base64,"+d.qr;img.alt="QR Code do Pix";img.style.cssText="width:200px;margin:0 auto";area.appendChild(img);
-    var c=document.createElement("small");c.textContent=d.codigo;area.appendChild(c);
-    botao("Copiar código Pix",function(b){navigator.clipboard.writeText(d.codigo).then(function(){b.textContent="Copiado";},function(){b.textContent="Copie o código acima";});});
-    var fim=Date.now()+30*60000;clearInterval(relogio);
-    relogio=setInterval(async function(){
-      if(Date.now()>fim){clearInterval(relogio);area.textContent="Este Pix expirou. Gere outro.";return;}
-      if(!tela.classList.contains("active"))return;
-      try{var r=await api({acao:"status"});if(r.validade)ativo(r.validade);}catch(e){}
-    },5000);
+  /* Pix em modal: QR, copia e cola e confirmação automática */
+  var pixm=document.createElement("dialog");pixm.id="pixm";document.body.appendChild(pixm);
+  pixm.addEventListener("close",function(){clearTimeout(relogio);});
+  function el(tag,classe,texto){var e=document.createElement(tag);if(classe)e.className=classe;if(texto)e.textContent=texto;pixm.appendChild(e);return e;}
+  function acao(texto,fn,classe){var b=el("button",classe||"",texto);b.type="button";b.onclick=function(){fn(b);};return b;}
+  function chavePix(k){var t={};try{t=JSON.parse(localStorage.getItem("conta-token"))||{};}catch(e){}return "conta-pix:"+t.id+":"+k;}
+  function pago(k,v){
+    clearTimeout(relogio);localStorage.removeItem(chavePix(k));ativo(v);
+    if(window.conferirPlus)window.conferirPlus();
+    pixm.textContent="";el("h2","","Plus ativado");el("p","","Pagamento confirmado. Válido até "+data(v)+".");
+    acao("Continuar",function(){pixm.close();},"ok");
+    if(!pixm.open)pixm.showModal();
+  }
+  function mostrarPix(k,d){
+    var op=tela.querySelector('.pl-op[data-oferta="'+k+'"]');
+    clearTimeout(relogio);pixm.textContent="";
+    el("h2","","Pague com Pix");
+    el("p","",(NOMES[k]||"Rose Plus")+(op?" · "+op.querySelector("strong").textContent:""));
+    var img=el("img");img.src="data:image/png;base64,"+d.qr;img.alt="QR Code do Pix";
+    var st=el("p","st","Aguardando pagamento · vale até "+new Date(d.fim).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}));st.setAttribute("role","status");
+    el("div","cod",d.codigo);
+    acao("Copiar código Pix",function(b){navigator.clipboard.writeText(d.codigo).then(function(){b.textContent="Código copiado";},function(){b.textContent="Selecione e copie o código acima";});},"ok");
+    acao("Fechar",function(){pixm.close();});
+    if(!pixm.open)pixm.showModal();
+    async function olhar(){
+      try{var r=await api({acao:"status"});
+        /* só vale se a validade for futura e maior que a de antes do Pix */
+        if(r.validade&&new Date(r.validade)>Date.now()&&new Date(r.validade)>new Date(d.antes||0)){pago(k,r.validade);return;}
+      }catch(e){}
+      if(!pixm.open)return;
+      if(Date.now()>d.fim){localStorage.removeItem(chavePix(k));st.textContent="Este Pix expirou. Feche e gere outro.";return;}
+      clearTimeout(relogio);relogio=setTimeout(olhar,4000);
+    }
+    relogio=setTimeout(olhar,4000);
   }
   tela.querySelector(".pl").addEventListener("click",function(e){if(e.target.closest("[data-aba],[data-oferta]")&&area.hasAttribute("data-pix")){clearInterval(relogio);area.removeAttribute("data-pix");area.textContent="";}});
   cta.onclick=async function(){
     if(PIX[escolha]&&!enviando){
       enviando=true;erro="";pintar();
-      try{var d=await api({acao:"criar_pix",plano:escolha});if(!d.fechado){enviando=false;pintar();if(d.validade)ativo(d.validade);else mostrarPix(d);area.scrollIntoView({block:"center"});return;}}
+      try{var k=escolha,d=null;try{d=JSON.parse(localStorage.getItem(chavePix(k)));}catch(e){}
+        if(!d||Date.now()>d.fim){
+          var antes=(await api({acao:"status"})).validade;
+          d=await api({acao:"criar_pix",plano:k});
+          if(!d.fechado&&!d.validade){d.antes=antes;d.fim=d.expira?new Date(d.expira).getTime():Date.now()+30*60000;localStorage.setItem(chavePix(k),JSON.stringify(d));}
+        }
+        if(!d.fechado){enviando=false;pintar();if(d.validade)pago(k,d.validade);else mostrarPix(k,d);return;}}
       catch(e){enviando=false;erro=e.message;pintar();return;}
       enviando=false;
     }
@@ -11064,7 +11123,7 @@ body #screen-cronograma .item.open .actions>.action-btn:focus-visible{outline:2p
     try{
       var r=await fetch(URL_SB+"/rest/v1/interesse_plus",{method:"POST",headers:{apikey:CHAVE,Authorization:"Bearer "+t.a,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({oferta:o})});
       if(!r.ok&&r.status!==409)throw new Error(r.status);
-      feitos[o]=true;
+      feitos[o]=true;erro="As vendas ainda não abriram. Registramos seu interesse.";
     }catch(e){erro="Não deu para registrar. Feche e abra o app e tente de novo.";}
     enviando=false;pintar();
   };
@@ -11078,24 +11137,41 @@ body #screen-cronograma .item.open .actions>.action-btn:focus-visible{outline:2p
 })();
 </script>
 <style>
-dialog.rv{box-sizing:border-box;position:fixed;inset:auto 0 0 0;margin:0 auto;width:100%;max-width:480px;max-height:90dvh;overflow:auto;border:0;border-radius:28px 28px 0 0;padding:12px 20px calc(20px + env(safe-area-inset-bottom,0px));background:var(--card,#fff);color:var(--text,#1c2b22);text-align:center;box-shadow:0 -18px 50px #0004;animation:rv-sobe .42s cubic-bezier(.2,.9,.25,1)}
-dialog.rv::backdrop{background:#0a1a1166;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:rv-some .3s}
-.rv-puxa{display:block;width:42px;height:5px;margin:0 auto 14px;border-radius:9px;background:var(--line,#ddd)}
-.rv-ico{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 12px;border-radius:22px;background:#f6c45333;font-size:30px}
-.rv h2{margin:0 0 8px;font-size:22px}
-.rv p{margin:0 0 16px;font-size:14px;line-height:1.5;white-space:pre-line;opacity:.8}
-.rv-lista{display:grid;gap:10px;margin-bottom:16px}
-.rv-op{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border:2px solid var(--line,#ddd);border-radius:18px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
-.rv-op>b{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:var(--brand,#1f7a45);color:#fff}
-.rv-op span{font-weight:800;min-width:0}.rv-op small{display:block;font-weight:400;opacity:.65}
-.rv-op[aria-pressed=true]{border-color:var(--brand,#1f7a45);background:#2e9d641a}
-.rv-op[aria-pressed=true]::after{content:"✓";margin-left:auto;font-weight:900;color:var(--brand,#1f7a45)}
-.rv-cta,.rv-sec{display:block;width:100%;min-height:52px;border-radius:18px;font:inherit;font-weight:800;cursor:pointer}
-.rv-cta{border:0;background:var(--brand,#1f7a45);color:#fff}.rv-cta:disabled{opacity:.4}
-.rv-sec{margin-top:8px;border:0;background:transparent;color:var(--brand,#1f7a45)}
-@keyframes rv-sobe{from{transform:translateY(100%)}}
-@keyframes rv-some{from{opacity:0}}
-@media (prefers-reduced-motion:reduce){dialog.rv,dialog.rv::backdrop{animation:none}}
+#pixm{box-sizing:border-box;position:fixed;inset:auto 0 0 0;margin:0 auto;width:100%;max-width:440px;max-height:92dvh;overflow:auto;border:0;border-radius:28px 28px 0 0;padding:12px 22px calc(20px + env(safe-area-inset-bottom,0px));background:var(--card,#fff);color:var(--text,#1c2b22);text-align:center}
+#pixm::backdrop{background:#07140dad}
+#pixm[open]{animation:pix-sobe .38s cubic-bezier(.2,.9,.25,1)}
+#pixm::before{content:"";display:block;width:42px;height:5px;margin:0 auto 14px;border-radius:9px;background:var(--line,#ddd)}
+@keyframes pix-sobe{from{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){#pixm[open]{animation:none}}
+#pixm h2{margin:0 0 4px;font-size:21px}#pixm p{margin:0 0 14px;font-size:14px}
+#pixm img{display:block;box-sizing:border-box;width:220px;height:220px;margin:0 auto 12px;padding:10px;border-radius:16px;background:#fff}
+#pixm .st{font-size:12.5px;font-weight:700;opacity:.75}
+#pixm .cod{margin-bottom:12px;padding:12px;border:1px dashed var(--line,#ccc);border-radius:12px;font:12px/1.5 ui-monospace,monospace;word-break:break-all;text-align:left;user-select:all}
+#pixm button{display:block;width:100%;min-height:48px;margin-top:8px;border:0;border-radius:13px;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+#pixm button.ok{background:var(--brand,#1f7a45);color:#fff}
+dialog.rv{box-sizing:border-box;position:fixed;inset:auto 0 0 0;margin:0 auto;width:100%;max-width:440px;max-height:92dvh;overflow:auto;border:0;border-radius:24px 24px 0 0;padding:0 24px calc(20px + env(safe-area-inset-bottom,0px));background:var(--card,#fff);color:var(--text,#1c2b22);text-align:left;box-shadow:0 24px 70px #0006;animation:rv-sobe .36s cubic-bezier(.2,.9,.25,1)}
+@media (min-width:640px){dialog.rv{inset:0;margin:auto;height:fit-content;border-radius:24px}}
+dialog.rv::backdrop{background:#07140dad;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.rv-topo{display:flex;align-items:center;gap:14px;margin:0 -24px 20px;padding:24px;background:linear-gradient(135deg,#123d27,#1f7a45);color:#fff}
+.rv-ico{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#ffffff1f;color:#f6c453}
+.rv h2{margin:0;font-size:21px;line-height:1.25;letter-spacing:-.01em;color:#fff}
+.rv p{margin:0 0 18px;font-size:14px;line-height:1.6;white-space:pre-line;opacity:.82}
+.rv-passe{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;padding:14px 16px;border:1px dashed var(--line,#ccd6cf);border-radius:14px}
+.rv-passe b{display:block;font-size:15px}.rv-passe small{display:block;font-size:12.5px;opacity:.65}
+.rv-passe em{flex:none;padding:5px 10px;border-radius:99px;background:#d9480f1f;color:#d9480f;font-size:12px;font-style:normal;font-weight:800}
+.rv-lista{display:grid;gap:8px;margin-bottom:18px}
+.rv-op{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:1.5px solid var(--line,#ddd);border-radius:14px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.rv-op>b{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:#2e9d6426;color:var(--brand,#1f7a45)}
+.rv-op span{flex:1;min-width:0;font-weight:700}.rv-op small{display:block;font-weight:400;font-size:12.5px;opacity:.65}
+.rv-op::after{content:"";flex:none;box-sizing:border-box;width:20px;height:20px;border-radius:50%;border:2px solid var(--line,#ccc)}
+.rv-op[aria-pressed=true]{border-color:var(--brand,#1f7a45);background:#2e9d6414}
+.rv-op[aria-pressed=true]::after{border:6px solid var(--brand,#1f7a45)}
+.rv-cta,.rv-sec{display:block;width:100%;min-height:50px;border-radius:13px;font:inherit;font-weight:700;cursor:pointer}
+.rv-cta{border:1.5px solid var(--brand,#1f7a45);background:var(--brand,#1f7a45);color:#fff}.rv-cta:disabled{opacity:.4;cursor:default}
+.rv-sec{margin-top:10px;border:1.5px solid var(--line,#ddd);background:transparent;color:inherit}
+.rv button:focus-visible{outline:3px solid #f6c453;outline-offset:2px}
+@keyframes rv-sobe{from{opacity:0;transform:translateY(32px)}}
+@media (prefers-reduced-motion:reduce){dialog.rv{animation:none}}
 </style>
 <script>
 /* ---------- sem Plus, só 1 plano criado fica aberto ---------- */
@@ -11107,10 +11183,12 @@ dialog.rv::backdrop{background:#0a1a1166;-webkit-backdrop-filter:blur(8px);backd
   function trancado(p){ return limitado()&&meus().indexOf(p)>=0&&p.id!==escolha.plano; }
   /* a escolha precisa ser refeita a cada vencimento */
   function precisa(){ return !escolha.plano||!existe()||!!(vencido&&new Date(escolha.desde)<new Date(vencido.validade)); }
-  function resumo(){
-    if(!vencido) return "";
+  function passe(){
     var nomes={anual:"Plano Anual",mensal:"Plano Mensal",passe3:"Passe de 3 meses",passe6:"Passe de 6 meses",fundador:"Plano Fundadores"};
-    return "Seu "+(nomes[vencido.plano]||"Plus")+" terminou em "+new Date(vencido.validade).toLocaleDateString("pt-BR")+".\nVocê voltou ao Grátis: 10 aulas e questões com IA por mês.\n\n";
+    var c=novo("div","rv-passe"), t=novo("div","","",c);
+    novo("b","",nomes[vencido.plano]||"Plus",t);
+    novo("small","","Terminou em "+new Date(vencido.validade).toLocaleDateString("pt-BR"),t);
+    novo("em","","Expirado",c);
   }
   function fechar(){ var c=caixa; caixa=null; if(c) c.remove(); }
   function novo(tag,classe,texto,pai){ var e=document.createElement(tag); if(classe) e.className=classe; if(texto) e.textContent=texto; (pai||caixa).appendChild(e); return e; }
@@ -11121,10 +11199,14 @@ dialog.rv::backdrop{background:#0a1a1166;-webkit-backdrop-filter:blur(8px);backd
     d.addEventListener("cancel",function(e){e.preventDefault();});
     /* o Android/Chrome pode fechar no segundo "voltar": reabre */
     d.addEventListener("close",function(){ if(caixa===d){ caixa=null; if(obrigatorio) setTimeout(aplicar,50); } });
-    novo("i","rv-puxa"); novo("span","rv-ico","🔒"); novo("h2","",titulo); novo("p","",texto);
+    var topo=novo("div","rv-topo"), ico=novo("span","rv-ico","",topo);
+    ico.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
+    novo("h2","",titulo,topo);
+    if(vencido&&titulo==="Seu Plus expirou") passe();
+    novo("p","",texto);
     document.body.appendChild(d); d.showModal();
   }
-  function verPlus(){ botao("Renovar o Plus",function(){ fechar(); showScreen("plus",{top:true}); },"rv-sec"); }
+  function verPlus(classe){ botao("Renovar o Plus",function(){ fechar(); showScreen("plus",{top:true}); },classe||"rv-sec"); }
   async function escolher(id,apagado){
     var r=await roseRpc("plano_do_gratis",{p_plano:id,p_apagado:apagado});
     if(!r||!r.plano){ toast("Não consegui salvar agora. Tente de novo."); return; }
@@ -11133,7 +11215,7 @@ dialog.rv::backdrop{background:#0a1a1166;-webkit-backdrop-filter:blur(8px);backd
   function pedirEscolha(){
     if(currentScreen==="plus"||(caixa&&caixa.dataset.escolha)) return; /* deixa pagar; ao sair da tela, o aviso volta */
     abrir(vencido?"Seu Plus expirou":"Escolha seu plano de estudo",
-      resumo()+"Escolha 1 dos seus "+meus().length+" planos para continuar. Os outros ficam guardados, sem perder nada. A troca só é possível depois de 30 dias.",true);
+      (vencido?"Você voltou ao Grátis, com 10 aulas e questões com IA por mês. ":"")+"Escolha 1 dos seus "+meus().length+" planos para continuar. Os outros ficam guardados, sem perder nada. A troca só é possível depois de 30 dias.",true);
     caixa.dataset.escolha="1";
     var apagado=!!escolha.plano&&!existe(), marcado=null, lista=novo("div","rv-lista"), ok;
     meus().forEach(function(p){
@@ -11168,8 +11250,8 @@ dialog.rv::backdrop{background:#0a1a1166;-webkit-backdrop-filter:blur(8px);backd
     var k="rose-aviso-vencido:"+vencido.validade;
     if(localStorage.getItem(k)) return;
     localStorage.setItem(k,"1");
-    abrir("Seu Plus expirou",resumo()+"Seu plano de estudo continua disponível.");
-    verPlus(); botao("Continuar no Grátis",fechar);
+    abrir("Seu Plus expirou","Você voltou ao Grátis, com 10 aulas e questões com IA por mês. Seu plano “"+meus()[0].name+"” continua disponível.");
+    verPlus("rv-cta"); botao("Continuar no Grátis",fechar,"rv-sec");
   }
   window.switchPlan=function(id,silencioso){
     var p=root.plans.filter(function(x){return x.id===id;})[0];
@@ -11191,6 +11273,7 @@ dialog.rv::backdrop{background:#0a1a1166;-webkit-backdrop-filter:blur(8px);backd
     });
   };
   window.planoTrancado=trancado;
+  window.conferirPlus=function(){ return conferir().then(renderPlanChrome); };
   /* diagnóstico: abra o app com #diagnostico no fim do endereço */
   async function diagnostico(){
     if(location.hash!=="#diagnostico") return;
