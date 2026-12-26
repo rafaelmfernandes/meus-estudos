@@ -2856,9 +2856,31 @@ var PEDIDO_DIFICIL=" | NÍVEL DIFÍCIL, igual ao da prova real do cargo e da ban
   "todas as alternativas plausíveis e de tamanho parecido, nenhuma absurda ou óbvia.";
 /* Pede questões à IA já com o nível difícil; se o servidor recusar o
    texto maior, repete sem o complemento. */
+/* ---------- limites do Grátis e do Plus ---------- */
+/* token válido do usuário (renova se estiver vencendo) */
+var roseRenovando=null;
+window.roseAuth=async function(){
+  try{
+    var t=JSON.parse(localStorage.getItem("conta-token"));
+    var exp=JSON.parse(atob(t.a.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).exp;
+    if(exp*1000-Date.now()<60000){
+      roseRenovando=roseRenovando||fetch("https://peckvwvsijmknuliplbv.supabase.co/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:"sb_publishable_yTbTERabKSjUchIyb6BrYg_WcvbZ86U","Content-Type":"application/json"},body:JSON.stringify({refresh_token:t.r})})
+        .then(function(r){return r.ok?r.json():null;}).finally(function(){roseRenovando=null;});
+      var d=await roseRenovando;
+      if(d&&d.access_token){ t={a:d.access_token,r:d.refresh_token,id:t.id}; localStorage.setItem("conta-token",JSON.stringify(t)); }
+    }
+    return "Bearer "+t.a;
+  }catch(e){ return ""; }
+};
+async function roseRpc(nome, corpo){
+  try{
+    var r=await fetch("https://peckvwvsijmknuliplbv.supabase.co/rest/v1/rpc/"+nome,{method:"POST",headers:{apikey:"sb_publishable_yTbTERabKSjUchIyb6BrYg_WcvbZ86U",Authorization:await window.roseAuth(),"Content-Type":"application/json"},body:JSON.stringify(corpo||{})});
+    return r.ok?await r.json():null; /* null = não deu para conferir: não trava o estudo */
+  }catch(e){ return null; }
+}
 async function pedirQuestoes(url, chave, corpo){
   async function enviar(assunto){
-    return fetch(url,{method:"POST",headers:{"Content-Type":"application/json",apikey:chave},
+    return fetch(url,{method:"POST",headers:{"Content-Type":"application/json",apikey:chave,Authorization:await window.roseAuth()},
       body:JSON.stringify(Object.assign({},corpo,{assunto:assunto}))});
   }
   var r=await enviar(corpo.assunto+PEDIDO_DIFICIL);
@@ -4212,7 +4234,7 @@ function renderPlanChrome(){
   var sel=document.getElementById("plan-select");
   sel.innerHTML=root.plans.map(function(p){
     return '<option value="'+esc(p.id)+'"'+(p.id===state.id?" selected":"")+'>'+
-      esc(p.name)+(p.archived?" (arquivado)":"")+'</option>';
+      (window.planoTrancado&&window.planoTrancado(p)?"🔒 ":"")+esc(p.name)+(p.archived?" (arquivado)":"")+'</option>';
   }).join("");
   /* selects de disciplina + legenda */
   var discKeys=Object.keys(DISC);
@@ -5410,6 +5432,7 @@ function renderManage(){
     var total=p.items.filter(function(i){return i.type!=="descanso";}).length;
     return '<div class="plan-row">'+
       '<div class="p-name">'+ico("layers")+esc(p.name)+
+        (window.planoTrancado&&window.planoTrancado(p)?" 🔒":"")+
         (p.id===state.id?'<span class="badge-active">ativo agora</span>':"")+
         (p.archived?'<span class="badge-arch">arquivado</span>':"")+'</div>'+
       '<div class="p-meta">'+esc(p.org||"")+(p.org?" · ":"")+(ehEquipe(p)?"termina em ":"banca: "+esc(bancaName(p))+" · prova em ")+fmtFull(p.examDate)+
@@ -5853,10 +5876,25 @@ function finishNewPlan(){
   toast(ehEquipe(plan)?"Desafio criado: "+studyCount+" estudos montados até "+fmtShort(plan.examDate)+". Bom estudo!":"Plano criado: "+studyCount+" estudos montados até a prova de "+fmtShort(plan.examDate)+", com exercícios no estilo "+bancaName(plan)+". Bom estudo!");
   scrollToEl(document.getElementById("missao"));
 }
+/* Uma só conferência para todos os caminhos que criam plano. Devolve o aviso, ou "" se pode. */
+window.roseLiberaPlano=async function(){
+  var proprios=root.plans.filter(function(p){return !p.builtin&&!p.archived&&String(p.id).indexOf("com_")!==0;}).length;
+  if(proprios>=1 && await roseRpc("eh_plus")===false) return "No Grátis você tem 1 plano por vez. No Plus, quantos quiser.";
+  if(await roseRpc("usar",{p_recurso:"edital",p_chave:uid()})===false) return "Você já usou sua montagem grátis. No Plus, monte quantos planos quiser.";
+  return "";
+};
+function criarSePuder(botao){
+  if(botao) botao.disabled=true;
+  window.roseLiberaPlano().then(function(aviso){
+    if(botao) botao.disabled=false;
+    if(!aviso){ finishNewPlan(); return; }
+    closeWizard(); toast(aviso); showScreen("plus",{top:true});
+  });
+}
 document.getElementById("p-confirm").addEventListener("click",function(){
   if(!proposal) return;
   if(!settlePastedTopics()) return;
-  finishNewPlan();
+  criarSePuder(this);
 });
 /* personalizar */
 function discBlockHTML(d,i){
@@ -5961,7 +5999,7 @@ document.getElementById("form-plan").addEventListener("submit",function(e){
   e.preventDefault();
   if(!proposal) return;
   if(!collectPersonalize(true)) return;
-  finishNewPlan();
+  criarSePuder(e.submitter);
 });
 
 /* ============================================================
@@ -7327,7 +7365,7 @@ window.abrirVideoAssunto = function(v, assunto, buscaUrl, disciplina){
         try{
           var r=await fetch("https://peckvwvsijmknuliplbv.supabase.co/functions/v1/estudo-video",{
             method:"POST",
-            headers:{"Content-Type":"application/json","apikey":"sb_publishable_yTbTERabKSjUchIyb6BrYg_WcvbZ86U"},
+            headers:{"Content-Type":"application/json","apikey":"sb_publishable_yTbTERabKSjUchIyb6BrYg_WcvbZ86U","Authorization":await window.roseAuth()},
             body:JSON.stringify({assunto:assunto,disciplina:disciplina||"",cargo:(window.state&&state.name)||"",banca:(window.state&&typeof bancaName==="function")?bancaName(state):""})
           });
           var d=await r.json().catch(function(){return null;});
@@ -7927,7 +7965,7 @@ document.addEventListener("DOMContentLoaded",function(){
     var leitor=new FileReader();
     leitor.onload=async function(){
       try{
-        var r=await fetch(URL_IA,{method:"POST",headers:{"Content-Type":"application/json",apikey:CHAVE},
+        var r=await fetch(URL_IA,{method:"POST",headers:{"Content-Type":"application/json",apikey:CHAVE,Authorization:await window.roseAuth()},
           body:JSON.stringify({pdf:leitor.result.split(",")[1],nivel:$("ia-niv").value})});
         var d=await r.json();
         if(!r.ok||!d.assuntos){ console.warn("estudos-ia",r.status,d); throw 0; }
@@ -8012,7 +8050,7 @@ document.addEventListener("DOMContentLoaded",function(){
   function trocarNome(nome){
     function troca(raiz){
       var w=document.createTreeWalker(raiz,NodeFilter.SHOW_TEXT), n=raiz.nodeType===3?raiz:w.nextNode();
-      while(n){ if(n.nodeValue.indexOf("Rose")>=0 && !/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName)){
+      while(n){ if(n.nodeValue.indexOf("Rose")>=0 && !/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName) && !n.parentNode.closest("[data-marca]")){
         var v=n.nodeValue.replace(/\bRose\b/g,function(){return nome;}); if(v!==n.nodeValue) n.nodeValue=v; }
         n=w.nextNode(); }
     }
@@ -8553,11 +8591,11 @@ document.addEventListener("DOMContentLoaded",function(){
       animar();
       var corpo=JSON.stringify({arquivos:partes}), r, d;
       for(var vez=0;vez<2;vez++){
-        r=await fetch(URL_C,{method:"POST",signal:freio.signal,headers:{"Content-Type":"application/json",apikey:CHAVE},body:corpo});
+        r=await fetch(URL_C,{method:"POST",signal:freio.signal,headers:{"Content-Type":"application/json",apikey:CHAVE,Authorization:await window.roseAuth()},body:corpo});
         d=await r.json().catch(function(){return {};});
         if(r.status!==546) break; /* limite do Supabase: tenta mais uma vez */
       }
-      if(!r.ok){ console.warn("ler-cronograma",r.status,d); throw new Error("A Lila está com muita procura agora. Espere um minutinho e tente de novo."); }
+      if(!r.ok){ console.warn("ler-cronograma",r.status,d); if((r.status===429||r.status===401)&&d.erro) throw new Error(d.erro); throw new Error("A Lila está com muita procura agora. Espere um minutinho e tente de novo."); }
       if(!d.sessoes||!d.sessoes.length||!d.disciplinas) throw new Error("A IA não encontrou um cronograma na resposta.");
       var plano=montar(d); if(!plano||!plano.items.length) throw new Error("Não encontrei datas e sessões válidas.");
       parar(true); tela.classList.add("pronto"); msg.className="cr-pronto"; msg.textContent="";
@@ -8576,7 +8614,7 @@ document.addEventListener("DOMContentLoaded",function(){
       });
       ok.textContent="Começar a estudar"; nao.textContent="Descartar";
       ok.disabled=false; ok.focus();
-      ok.onclick=function(){tela.remove(); root.plans.push(plano); switchPlan(plano.id,true); showScreen("inicio",{top:true}); toast("Plano criado. Confira as datas.");};
+      ok.onclick=async function(){ok.disabled=true; var aviso=await window.roseLiberaPlano(); if(aviso){tela.remove(); toast(aviso); showScreen("plus",{top:true}); return;} tela.remove(); root.plans.push(plano); switchPlan(plano.id,true); showScreen("inicio",{top:true}); toast("Plano criado. Confira as datas.");};
     }catch(e){
       if(cancelado) return;
       if(linhas[i]) estado(linhas[i],"erro","Não consegui abrir este arquivo");
@@ -8700,9 +8738,10 @@ document.addEventListener("DOMContentLoaded",function(){
     tela.innerHTML="<h2>Meus planos</h2>";
     ativos().forEach(function(p){
       var total=p.items.filter(function(i){return i.type!=="descanso";}), feitos=total.filter(function(i){return i.done;}).length;
-      item("pl",'<i>'+esc(p.name.charAt(0).toUpperCase())+'</i><span><b>'+esc(p.name)+'</b><small>'+esc(p.org||bancaName(p))+'</small><small>Prova '+esc(fmtShort(p.examDate))+' · '+(total.length?Math.round(feitos*100/total.length):0)+'% concluído</small></span>',function(){
+      var preso=window.planoTrancado&&window.planoTrancado(p);
+      item("pl",'<i>'+(preso?"🔒":esc(p.name.charAt(0).toUpperCase()))+'</i><span><b>'+esc(p.name)+(preso?" 🔒":"")+'</b><small>'+esc(p.org||bancaName(p))+'</small><small>Prova '+esc(fmtShort(p.examDate))+' · '+(total.length?Math.round(feitos*100/total.length):0)+'% concluído</small></span>',function(){
         if(p.id===state.id) return;
-        switchPlan(p.id,true); showScreen("inicio",{top:true}); pintar(); toast("Agora você está em “"+p.name+"”.");
+        switchPlan(p.id,true); if(state.id!==p.id){tela.close();return;} showScreen("inicio",{top:true}); pintar(); toast("Agora você está em “"+p.name+"”.");
       }).setAttribute("aria-current",p.id===state.id);
     });
     item("novo","+ Criar novo plano",function(){document.getElementById("btn-new-plan").click();});
@@ -10854,5 +10893,332 @@ body #screen-cronograma .item.open .actions .rot{display:block;max-width:100%;ov
 #screen-cronograma .item.open .actions .extra{display:none}
 body #screen-cronograma .item.open .actions>.action-btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 </style>
+<style>
+#screen-plus .pl{box-sizing:border-box;width:100%;max-width:520px;min-width:0;margin:0 auto;padding:0 0 16px;display:flex;flex-direction:column;gap:18px}
+#screen-plus svg.pi{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#screen-plus button{font-family:Nunito,var(--font-sans);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#screen-plus button:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+#screen-plus .pl-topo{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:12px;margin:0 -14px;padding:calc(22px + env(safe-area-inset-top,0px)) 14px 10px;background:var(--bg)}
+#screen-plus .pl-topo h2{margin:0;font-size:22px;color:var(--brand)}
+#screen-plus .pl-voltar{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--brand)}
+#screen-plus .pl-hero{display:flex;align-items:center;gap:14px;padding:20px;border-radius:24px;background:var(--brand);color:var(--card)}
+#screen-plus .pl-hero h3{margin:0 0 6px;font-size:21px;line-height:1.2;color:inherit}
+#screen-plus .pl-hero p{margin:0;font-size:13.5px}
+#screen-plus .pl-lila{flex:none;width:76px;height:76px;display:grid;place-items:center;border-radius:50%;background:var(--card)}
+#screen-plus .pl-lila .mascot{width:60px;height:auto}
+#screen-plus .pl-vant{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+#screen-plus .pl-vant li{display:flex;align-items:center;gap:12px}
+#screen-plus .pl-ic{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:14px;background:var(--line2);color:var(--brand)}
+#screen-plus .pl-vant b,#screen-plus .pl-op b{display:block;font-size:15px}
+#screen-plus small{display:block;font-size:12.5px;color:var(--muted)}
+#screen-plus .pl-abas{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:var(--line2)}
+#screen-plus .pl-abas button{min-height:40px;border:0;border-radius:999px;background:none;color:var(--muted);font-weight:800}
+#screen-plus .pl-abas button[aria-pressed="true"]{background:var(--card);color:var(--brand)}
+#screen-plus .pl-ops{display:flex;flex-direction:column;gap:10px}
+#screen-plus .pl-op{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:12px 14px;text-align:left;border:2px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink)}
+#screen-plus .pl-op[aria-checked="true"]{border-color:var(--brand)}
+#screen-plus .pl-op .pl-radio{box-sizing:border-box;width:20px;height:20px;flex:none;border:2px solid var(--muted);border-radius:50%;background:transparent}
+#screen-plus .pl-op[aria-checked="true"] .pl-radio{border:6px solid var(--brand)}
+#screen-plus .pl-op .pl-txt{flex:1;min-width:0}
+#screen-plus .pl-op strong{font-size:17px;color:var(--brand);white-space:nowrap}
+#screen-plus .pl-selo{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:#f6c453;color:#4a3200;font-size:11px;font-weight:800}
+#screen-plus .pl-base{text-align:center}
+#screen-plus .pl-cta{width:100%;min-height:52px;border:0;border-radius:999px;background:var(--brand);color:var(--card);font-size:15.5px;font-weight:800}
+#screen-plus .pl-cta:disabled{opacity:.65;cursor:default}
+#screen-plus .pl-base small{margin-top:6px}
+#screen-plus .pl.ativo .pl-abas,#screen-plus .pl.ativo .pl-ops,#screen-plus .pl.ativo .pl-base>.pl-cta,#screen-plus .pl.ativo .pl-base>small{display:none}
+#screen-plus .pl:not(.ativo) .pl-plano{display:none}
+#screen-plus .pl-plano{padding:16px 18px;border:2px solid var(--brand);border-radius:20px;background:var(--card)}
+#screen-plus .pl-plano h3{margin:2px 0 8px;font-size:21px;color:var(--brand)}
+#screen-plus .pl-plano dl{margin:0}
+#screen-plus .pl-plano dl div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+#screen-plus .pl-plano dt{color:var(--muted)}
+#screen-plus .pl-plano dd{margin:0;font-weight:800;text-align:right}
+#screen-plus .pl-plano summary{padding-top:10px;cursor:pointer;font-weight:700;color:var(--brand)}
+#screen-plus .pl.ativo .pl-vant{display:none}
+#screen-plus .pl.ativo .pl-det{display:none}
+#screen-plus .pl-det{padding:14px 16px;border-radius:18px;background:var(--line2)}
+#screen-plus .pl-cond{margin:8px 0;padding-left:18px;font-size:14px;line-height:1.7}
+#screen-plus .pl-comp summary{padding:10px 0;cursor:pointer;font-weight:800;color:var(--brand)}
+#screen-plus .pl-comp table{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
+#screen-plus .pl-comp th,#screen-plus .pl-comp td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:break-word}
+#screen-plus .pl-comp td:last-child{font-weight:800;color:var(--brand)}
+#screen-plus .pl-link{min-height:44px;border:0;background:none;color:var(--muted);text-decoration:underline;font-weight:700}
+#screen-plus .pl-gratis{display:flex;gap:10px;align-items:center;color:var(--brand)}
+</style>
+<script>
+(function(){
+  var URL_SB="https://peckvwvsijmknuliplbv.supabase.co",CHAVE="sb_publishable_yTbTERabKSjUchIyb6BrYg_WcvbZ86U";
+  var base=document.getElementById("screen-mais"),menu=base&&base.querySelector(".menu-list");
+  if(!menu)return;
+  var ico=function(d){return '<svg class="pi" viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';};
+  var COROA="M3 8l4 4 5-7 5 7 4-4-2 11H5z";
+  var vant=[
+    ["M12 3l9 5-9 5-9-5zM3 13l9 5 9-5","Vários planos ao mesmo tempo","Um para cada concurso"],
+    ["M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 17v4m-2-2h4","300 gerações com IA por mês","Aulas e questões para treinar"]];
+  var grupos={
+    ass:[["anual","Anual","12 meses, não renova sozinho","R$ 149","38% menor"],["mensal","Mensal","Cancele quando quiser","R$ 19,90"],["fundador","Fundadores","Anual para os 100 primeiros","R$ 99"]],
+    passe:[["passe6","6 meses","Pagamento único","R$ 89,90"],["passe3","3 meses","Pagamento único","R$ 49,90"]]};
+  var aba="ass",escolha="anual",feitos={},enviando=false,erro="";
+  var tela=document.createElement("section");
+  tela.className="screen";tela.id="screen-plus";tela.setAttribute("data-screen","plus");tela.setAttribute("data-marca","");tela.setAttribute("aria-label","Rose Plus");
+  tela.innerHTML='<div class="pl"><div class="pl-topo"><button type="button" class="pl-voltar" aria-label="Voltar">'+ico("M15 5l-7 7 7 7")+'</button><h2>Rose Plus</h2></div>'+
+    '<div class="pl-hero"><span class="pl-lila">'+(typeof mascotSVG==="function"?mascotSVG("idle"):ico(COROA))+'</span><div><h3>Vá mais longe até a sua prova</h3><p>Em breve. Nada é cobrado agora.</p></div></div>'+
+    '<ul class="pl-vant">'+vant.map(function(v){return '<li><span class="pl-ic">'+ico(v[0])+'</span><div><b>'+v[1]+'</b><small>'+v[2]+'</small></div></li>';}).join("")+'</ul>'+
+    '<div class="pl-abas" role="group" aria-label="Forma de pagamento"><button type="button" data-aba="ass">Assinatura</button><button type="button" data-aba="passe">Passe até a prova</button></div>'+
+    '<div class="pl-ops" role="radiogroup" aria-label="Opções do Plus"></div>'+
+    '<div class="pl-base"><button type="button" class="pl-cta"></button><small role="status"></small></div>'+
+    '<div class="pl-gratis">'+ico("M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8 12l3 3 5-6")+'<small>Cronograma, ranking, amigos e grupos continuam grátis.</small></div>'+'</div>';
+  base.parentNode.insertBefore(tela,base.nextSibling);
+  var ops=tela.querySelector(".pl-ops"),cta=tela.querySelector(".pl-cta"),aviso=tela.querySelector('[role="status"]');
+  function pintar(){
+    tela.querySelectorAll("[data-aba]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.aba===aba);});
+    ops.innerHTML=grupos[aba].map(function(o){return '<button type="button" class="pl-op" role="radio" aria-checked="'+(o[0]===escolha)+'" data-oferta="'+o[0]+'"><span class="pl-radio"></span><span class="pl-txt"><b>'+o[1]+(o[4]?'<em class="pl-selo">'+o[4]+'</em>':"")+'</b><small>'+o[2]+'</small></span><strong>'+o[3]+'</strong></button>';}).join("");
+    cta.disabled=enviando||!!feitos[escolha];
+    cta.textContent=enviando?"Enviando…":feitos[escolha]?"Interesse registrado":"Quero o Plus";
+    aviso.textContent=erro||(feitos[escolha]?"Anotado. Vamos avisar quando abrir.":"Só registra seu interesse, sem cobrança.");
+  }
+  tela.querySelector(".pl-abas").onclick=function(e){var b=e.target.closest("[data-aba]");if(!b||enviando)return;aba=b.dataset.aba;escolha=grupos[aba][0][0];erro="";pintar();};
+  ops.onclick=function(e){var b=e.target.closest("[data-oferta]");if(!b||enviando)return;escolha=b.dataset.oferta;erro="";pintar();ops.querySelector('[aria-checked="true"]').focus({preventScroll:true});};
+  var PIX={anual:1,mensal:1,passe3:1,passe6:1,fundador:1},relogio=null;
+  var area=document.createElement("div");area.style.cssText="display:flex;flex-direction:column;gap:10px;text-align:center;overflow-wrap:anywhere";
+  tela.querySelector(".pl-base").appendChild(area);
+  async function api(corpo){
+    var t=null;try{t=JSON.parse(localStorage.getItem("conta-token"));}catch(e){}
+    if(!t||!t.a)throw new Error("Entre na sua conta para continuar.");
+    var r=await fetch(URL_SB+"/functions/v1/pagamentos-rose",{method:"POST",headers:{apikey:CHAVE,Authorization:"Bearer "+t.a,"Content-Type":"application/json"},body:JSON.stringify(corpo)});
+    var d=await r.json().catch(function(){return {};});
+    if(!r.ok)throw new Error(d.erro||"Não deu certo. Tente de novo.");
+    return d;
+  }
+  function botao(texto,acao){var b=document.createElement("button");b.type="button";b.className="pl-cta";b.textContent=texto;b.onclick=function(){acao(b);};area.appendChild(b);return b;}
+  function hero(t,sub){tela.querySelector(".pl-hero h3").textContent=t;tela.querySelector(".pl-hero p").textContent=sub;}
+  var NOMES={anual:"Plano Anual",mensal:"Plano Mensal",passe3:"Passe de 3 meses",passe6:"Passe de 6 meses",fundador:"Plano Fundadores"};
+  var data=function(v){return new Date(v).toLocaleDateString("pt-BR");};
+  var valor=function(c){return c.valor_centavos?(c.valor_centavos/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"}):"Teste, sem cobrança";};
+  var COND={anual:["12 meses de acesso","Sai por R$ 12,42 por mês","Pagamento único, não renova sozinho"],
+    mensal:["1 mês de acesso","R$ 19,90 por mês","A cobrança automática mensal ainda não está disponível"],
+    passe3:["3 meses de acesso","Sai por R$ 16,63 por mês","Pagamento único, não renova sozinho"],
+    passe6:["6 meses de acesso","Sai por R$ 14,98 por mês","Pagamento único, não renova sozinho"],
+    fundador:["12 meses de acesso","Sai por R$ 8,25 por mês","Só para os 100 primeiros","Preço mantido enquanto você continuar assinando"]};
+  var COMP=[["Planos criados por você","1 por vez","Ilimitados"],["Montar plano pelo edital","1 vez","Sem limite*"],["Aulas e questões com IA","10 por mês","300 por mês"],["Cronograma, ranking, amigos e grupos","Sim","Sim"]];
+  var tabela=function(){return '<details class="pl-comp"><summary>Ver tudo o que o Plus dá direito</summary><table><tr><th>Recurso</th><th>Grátis</th><th>Plus</th></tr>'+COMP.map(function(l){return '<tr><td>'+l[0]+'</td><td>'+l[1]+'</td><td>'+l[2]+'</td></tr>';}).join("")+'</table><small>*Com uso justo. Sem o Plus, só 1 plano criado fica aberto; os demais ficam guardados.</small></details>';};
+  var condicoes=function(k){return '<ul class="pl-cond">'+(COND[k]||[]).map(function(t){return '<li>'+t+'</li>';}).join("")+'</ul>';};
+  var det=document.createElement("div");det.className="pl-det";tela.querySelector(".pl-ops").after(det);
+  function descrever(){
+    var m=tela.querySelector('.pl-op[aria-checked="true"]');if(!m)return;
+    det.innerHTML='<b>Neste plano</b>'+condicoes(m.dataset.oferta)+'<small>Todos os planos dão os mesmos direitos do Plus.</small>'+tabela();
+  }
+  tela.querySelector(".pl").addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-aba],[data-oferta]"))descrever();});
+  setTimeout(descrever,0);
+  function detalhes(v){
+    api({acao:"status"}).then(function(r){
+      var velho=tela.querySelector(".pl-plano");if(velho)velho.remove();
+      var lista=r.compras||[],c=lista[0];
+      if(!c||!tela.querySelector(".pl.ativo"))return;
+      var linha=function(a,b){return '<div><dt>'+a+'</dt><dd>'+b+'</dd></div>';};
+      var dias=Math.max(0,Math.ceil((new Date(v)-Date.now())/864e5));
+      var card=document.createElement("div");card.className="pl-plano";
+      card.innerHTML='<small>Último plano ativado</small><h3>'+(NOMES[c.plano]||"Rose Plus")+'</h3><dl>'+
+        linha("Valor",valor(c))+linha("Ativado em",data(c.pago_em))+linha("Duração",c.meses+(c.meses>1?" meses":" mês"))+linha("Válido até",data(v))+linha("Faltam",dias+(dias===1?" dia":" dias"))+'</dl>'+condicoes(c.plano)+tabela()+
+        (lista.length>1?'<details><summary>Ver ativações anteriores</summary><dl>'+lista.slice(1).map(function(x){return linha((NOMES[x.plano]||x.plano)+" em "+data(x.pago_em),valor(x));}).join("")+'</dl><small>O tempo de cada plano é somado à validade.</small></details>':"");
+      tela.querySelector(".pl-hero").after(card);
+    },function(){});
+  }
+  function ativo(v){
+    clearInterval(relogio);area.textContent="";area.removeAttribute("data-pix");
+    var pl=tela.querySelector(".pl");pl.classList.add("ativo");
+    hero("Seu Plus está ativo","Válido até "+new Date(v).toLocaleDateString("pt-BR")+".");
+    detalhes(v);
+    botao("Estender meu Plus",function(){pl.classList.remove("ativo");area.textContent="";});
+    var certeza=false;
+    botao("Pedir reembolso (até 7 dias)",async function(b){
+      if(!certeza){certeza=true;b.textContent="Toque de novo para confirmar";return;}
+      b.disabled=true;
+      try{await api({acao:"estornar"});pl.classList.remove("ativo");hero("Vá mais longe até a sua prova","Reembolso pedido.");area.textContent="";}catch(e){b.disabled=false;b.textContent=e.message;}
+    }).className="pl-link";
+  }
+  function mostrarPix(d){
+    area.setAttribute("data-pix","");area.textContent="Pague o Pix em até 30 minutos.";
+    var img=document.createElement("img");img.src="data:image/png;base64,"+d.qr;img.alt="QR Code do Pix";img.style.cssText="width:200px;margin:0 auto";area.appendChild(img);
+    var c=document.createElement("small");c.textContent=d.codigo;area.appendChild(c);
+    botao("Copiar código Pix",function(b){navigator.clipboard.writeText(d.codigo).then(function(){b.textContent="Copiado";},function(){b.textContent="Copie o código acima";});});
+    var fim=Date.now()+30*60000;clearInterval(relogio);
+    relogio=setInterval(async function(){
+      if(Date.now()>fim){clearInterval(relogio);area.textContent="Este Pix expirou. Gere outro.";return;}
+      if(!tela.classList.contains("active"))return;
+      try{var r=await api({acao:"status"});if(r.validade)ativo(r.validade);}catch(e){}
+    },5000);
+  }
+  tela.querySelector(".pl").addEventListener("click",function(e){if(e.target.closest("[data-aba],[data-oferta]")&&area.hasAttribute("data-pix")){clearInterval(relogio);area.removeAttribute("data-pix");area.textContent="";}});
+  cta.onclick=async function(){
+    if(PIX[escolha]&&!enviando){
+      enviando=true;erro="";pintar();
+      try{var d=await api({acao:"criar_pix",plano:escolha});if(!d.fechado){enviando=false;pintar();if(d.validade)ativo(d.validade);else mostrarPix(d);area.scrollIntoView({block:"center"});return;}}
+      catch(e){enviando=false;erro=e.message;pintar();return;}
+      enviando=false;
+    }
+    var t=null;try{t=JSON.parse(localStorage.getItem("conta-token"));}catch(e){}
+    if(!t||!t.a){erro="Entre na sua conta para registrar o interesse.";pintar();return;}
+    var o=escolha;enviando=true;erro="";pintar();
+    try{
+      var r=await fetch(URL_SB+"/rest/v1/interesse_plus",{method:"POST",headers:{apikey:CHAVE,Authorization:"Bearer "+t.a,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({oferta:o})});
+      if(!r.ok&&r.status!==409)throw new Error(r.status);
+      feitos[o]=true;
+    }catch(e){erro="Não deu para registrar. Feche e abra o app e tente de novo.";}
+    enviando=false;pintar();
+  };
+  var item=document.createElement("button");item.type="button";item.className="menu-row";item.setAttribute("data-marca","");
+  item.innerHTML='<span class="sc-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="'+COROA+'"/></svg></span><span class="sc-txt"><strong>Rose Plus</strong><small>Benefícios e preços</small></span>';
+  menu.insertBefore(item,menu.firstChild);
+  item.onclick=function(){showScreen("plus",{top:true});};
+  item.addEventListener("click",function(){api({acao:"status"}).then(function(r){if(r.validade)ativo(r.validade);},function(){});});
+  tela.querySelector(".pl-voltar").onclick=function(){showScreen("mais",{top:true});};
+  pintar();
+})();
+</script>
+<style>
+dialog.rv{box-sizing:border-box;position:fixed;inset:auto 0 0 0;margin:0 auto;width:100%;max-width:480px;max-height:90dvh;overflow:auto;border:0;border-radius:28px 28px 0 0;padding:12px 20px calc(20px + env(safe-area-inset-bottom,0px));background:var(--card,#fff);color:var(--text,#1c2b22);text-align:center;box-shadow:0 -18px 50px #0004;animation:rv-sobe .42s cubic-bezier(.2,.9,.25,1)}
+dialog.rv::backdrop{background:#0a1a1166;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:rv-some .3s}
+.rv-puxa{display:block;width:42px;height:5px;margin:0 auto 14px;border-radius:9px;background:var(--line,#ddd)}
+.rv-ico{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 12px;border-radius:22px;background:#f6c45333;font-size:30px}
+.rv h2{margin:0 0 8px;font-size:22px}
+.rv p{margin:0 0 16px;font-size:14px;line-height:1.5;white-space:pre-line;opacity:.8}
+.rv-lista{display:grid;gap:10px;margin-bottom:16px}
+.rv-op{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border:2px solid var(--line,#ddd);border-radius:18px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.rv-op>b{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:var(--brand,#1f7a45);color:#fff}
+.rv-op span{font-weight:800;min-width:0}.rv-op small{display:block;font-weight:400;opacity:.65}
+.rv-op[aria-pressed=true]{border-color:var(--brand,#1f7a45);background:#2e9d641a}
+.rv-op[aria-pressed=true]::after{content:"✓";margin-left:auto;font-weight:900;color:var(--brand,#1f7a45)}
+.rv-cta,.rv-sec{display:block;width:100%;min-height:52px;border-radius:18px;font:inherit;font-weight:800;cursor:pointer}
+.rv-cta{border:0;background:var(--brand,#1f7a45);color:#fff}.rv-cta:disabled{opacity:.4}
+.rv-sec{margin-top:8px;border:0;background:transparent;color:var(--brand,#1f7a45)}
+@keyframes rv-sobe{from{transform:translateY(100%)}}
+@keyframes rv-some{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){dialog.rv,dialog.rv::backdrop{animation:none}}
+</style>
+<script>
+/* ---------- sem Plus, só 1 plano criado fica aberto ---------- */
+(function(){
+  var semPlus=false, vencido=null, escolha=null, caixa=null, trocar=window.switchPlan, listar=window.renderManage;
+  function meus(){ return root.plans.filter(function(p){return !p.builtin&&String(p.id).indexOf("com_")!==0;}); }
+  function limitado(){ return semPlus&&!!escolha&&meus().length>1; }
+  function existe(){ return meus().some(function(p){return p.id===escolha.plano;}); }
+  function trancado(p){ return limitado()&&meus().indexOf(p)>=0&&p.id!==escolha.plano; }
+  /* a escolha precisa ser refeita a cada vencimento */
+  function precisa(){ return !escolha.plano||!existe()||!!(vencido&&new Date(escolha.desde)<new Date(vencido.validade)); }
+  function resumo(){
+    if(!vencido) return "";
+    var nomes={anual:"Plano Anual",mensal:"Plano Mensal",passe3:"Passe de 3 meses",passe6:"Passe de 6 meses",fundador:"Plano Fundadores"};
+    return "Seu "+(nomes[vencido.plano]||"Plus")+" terminou em "+new Date(vencido.validade).toLocaleDateString("pt-BR")+".\nVocê voltou ao Grátis: 10 aulas e questões com IA por mês.\n\n";
+  }
+  function fechar(){ var c=caixa; caixa=null; if(c) c.remove(); }
+  function novo(tag,classe,texto,pai){ var e=document.createElement(tag); if(classe) e.className=classe; if(texto) e.textContent=texto; (pai||caixa).appendChild(e); return e; }
+  function botao(texto,acao,classe){ var b=novo("button",classe||"rv-cta",texto); b.type="button"; b.onclick=acao; return b; }
+  function abrir(titulo,texto,obrigatorio){
+    fechar(); var d=caixa=document.createElement("dialog"); d.className="rv";
+    d.setAttribute("aria-label",titulo);
+    d.addEventListener("cancel",function(e){e.preventDefault();});
+    /* o Android/Chrome pode fechar no segundo "voltar": reabre */
+    d.addEventListener("close",function(){ if(caixa===d){ caixa=null; if(obrigatorio) setTimeout(aplicar,50); } });
+    novo("i","rv-puxa"); novo("span","rv-ico","🔒"); novo("h2","",titulo); novo("p","",texto);
+    document.body.appendChild(d); d.showModal();
+  }
+  function verPlus(){ botao("Renovar o Plus",function(){ fechar(); showScreen("plus",{top:true}); },"rv-sec"); }
+  async function escolher(id,apagado){
+    var r=await roseRpc("plano_do_gratis",{p_plano:id,p_apagado:apagado});
+    if(!r||!r.plano){ toast("Não consegui salvar agora. Tente de novo."); return; }
+    escolha=r; guardar(); fechar(); trocar(r.plano,true); renderPlanChrome();
+  }
+  function pedirEscolha(){
+    if(currentScreen==="plus"||(caixa&&caixa.dataset.escolha)) return; /* deixa pagar; ao sair da tela, o aviso volta */
+    abrir(vencido?"Seu Plus expirou":"Escolha seu plano de estudo",
+      resumo()+"Escolha 1 dos seus "+meus().length+" planos para continuar. Os outros ficam guardados, sem perder nada. A troca só é possível depois de 30 dias.",true);
+    caixa.dataset.escolha="1";
+    var apagado=!!escolha.plano&&!existe(), marcado=null, lista=novo("div","rv-lista"), ok;
+    meus().forEach(function(p){
+      var b=novo("button","rv-op","",lista); b.type="button"; b.setAttribute("aria-pressed","false");
+      novo("b","",p.name.charAt(0).toUpperCase(),b);
+      var t=novo("span","",p.name,b); if(p.org) novo("small","",p.org,t);
+      b.onclick=function(){
+        marcado=p.id; ok.disabled=false;
+        [].forEach.call(lista.children,function(x){x.setAttribute("aria-pressed",String(x===b));});
+      };
+    });
+    ok=botao("Confirmar plano ativo",function(){ if(marcado) escolher(marcado,apagado); }); ok.disabled=true;
+    verPlus();
+  }
+  function aplicar(){
+    if(!limitado()) return;
+    if(precisa()) pedirEscolha();
+    else if(trancado(state)) trocar(escolha.plano,true);
+  }
+  async function conferir(){
+    var plus=await roseRpc("eh_plus");
+    if(plus===null) return; /* não deu para conferir: mantém como estava */
+    semPlus=plus===false;
+    if(!semPlus){ vencido=null; fechar(); guardar(); return; }
+    vencido=await roseRpc("meu_plus_vencido",{});
+    escolha=await roseRpc("plano_do_gratis",{})||escolha;
+    guardar(); aplicar(); renderPlanChrome(); avisar();
+  }
+  /* com 1 plano só não há o que escolher: apenas avisa, uma vez por vencimento */
+  function avisar(){
+    if(!vencido||caixa||meus().length!==1) return;
+    var k="rose-aviso-vencido:"+vencido.validade;
+    if(localStorage.getItem(k)) return;
+    localStorage.setItem(k,"1");
+    abrir("Seu Plus expirou",resumo()+"Seu plano de estudo continua disponível.");
+    verPlus(); botao("Continuar no Grátis",fechar);
+  }
+  window.switchPlan=function(id,silencioso){
+    var p=root.plans.filter(function(x){return x.id===id;})[0];
+    if(!p||!trancado(p)) return trocar(id,silencioso);
+    conferir().then(function(){
+      if(!trancado(p)) return trocar(id,silencioso);
+      if(!existe()) return pedirEscolha();
+      var libera=new Date(new Date(escolha.desde).getTime()+30*864e5);
+      if(Date.now()>=libera.getTime()){ abrir("Plano guardado","Quer usar “"+p.name+"” no lugar do atual?"); botao("Usar este plano",function(){escolher(p.id,false);}); }
+      else abrir("Plano guardado","Você pode trocar para “"+p.name+"” a partir de "+libera.toLocaleDateString("pt-BR")+", ou liberar todos com o Plus.");
+      verPlus(); botao("Fechar",fechar);
+    });
+  };
+  window.renderManage=function(){
+    listar.apply(this,arguments);
+    document.querySelectorAll('#plans-list [data-plan-act="open"]').forEach(function(b){
+      var p=root.plans.filter(function(x){return x.id===b.dataset.id;})[0];
+      if(p&&trancado(p)) b.textContent="🔒 Guardado";
+    });
+  };
+  window.planoTrancado=trancado;
+  /* diagnóstico: abra o app com #diagnostico no fim do endereço */
+  async function diagnostico(){
+    if(location.hash!=="#diagnostico") return;
+    var t=null; try{t=JSON.parse(localStorage.getItem("conta-token"));}catch(e){}
+    var plus=await roseRpc("eh_plus"), v=await roseRpc("meu_plus_vencido",{}), e=await roseRpc("plano_do_gratis",{});
+    abrir("Diagnóstico",[
+      "Versão do aviso: 3",
+      "Logado: "+(t?"sim":"não"),
+      "Plus ativo: "+(plus===null?"não consegui conferir":plus?"sim":"não"),
+      "Vencimento: "+JSON.stringify(v),
+      "Escolha: "+JSON.stringify(e),
+      "Planos criados por você: "+meus().length,
+      "Todos: "+root.plans.map(function(p){return p.name+(p.builtin?" (do app)":String(p.id).indexOf("com_")===0?" (comunidade)":"");}).join("; ")
+    ].join("\n"));
+    caixa.dataset.escolha="diag"; /* não deixa o aviso cobrir o diagnóstico */
+    botao("Fechar",function(){ fechar(); history.replaceState(null,"",location.pathname+location.search); aplicar(); });
+  }
+  setTimeout(diagnostico,3000);
+  window.addEventListener("hashchange",diagnostico);
+  /* guarda a situação no aparelho: o aviso volta na hora ao reabrir, mesmo sem internet */
+  function chaveLocal(){ try{ return "rose-venc:"+JSON.parse(localStorage.getItem("conta-token")).id; }catch(e){ return null; } }
+  function guardar(){ var k=chaveLocal(); if(k) localStorage.setItem(k,JSON.stringify({s:semPlus,v:vencido,e:escolha})); }
+  try{ var g=JSON.parse(localStorage.getItem(chaveLocal())); if(g){ semPlus=g.s; vencido=g.v; escolha=g.e; } }catch(e){}
+  setTimeout(aplicar,0);
+  setTimeout(conferir,1500);
+  setInterval(aplicar,1500);
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden) conferir(); });
+})();
+</script>
 </body>
 </html>
