@@ -11445,7 +11445,7 @@ dialog.rv::backdrop{background:#07140dad;-webkit-backdrop-filter:blur(6px);backd
     if(!est.length) return;
     lt.textContent="";
     var topoL=el("header","",lt),linha=el("div","",topoL,"lt-col");
-    var sair=bt("",function(){lt.close();},"lt-voltar",linha);
+    var sair=bt("",voltar,"lt-voltar",linha);
     sair.innerHTML=ico("arrowLeft");sair.setAttribute("aria-label","Voltar");
     var indice=bt("",abrirIndice,"lt-titulo",linha);indice.setAttribute("aria-haspopup","dialog");
     var rotulo=el("span","",indice),conta=el("small","",rotulo),nome=el("b","",rotulo);
@@ -11463,9 +11463,21 @@ dialog.rv::backdrop{background:#07140dad;-webkit-backdrop-filter:blur(6px);backd
     function abrirIndice(){folha.showModal();itens[i].focus();itens[i].scrollIntoView({block:"nearest"});}
     var corpo=el("main","",lt),texto=el("article","",corpo,"lt-col");
     texto.tabIndex=-1;
+    var lado=el("aside","",corpo);
+    var ficha=el("div","",lado,"lt-card");el("h4","Sua leitura",ficha);
+    el("p",state.name,ficha);
+    var minutos=Math.max(1,Math.round(est.reduce(function(n,s){return n+(s.r+" "+(s.c||"")).split(/\s+/).length;},0)/200));
+    var l1=el("div","",ficha,"lt-linha");el("span","Leitura completa",l1);el("b",minutos+" min",l1);
+    var l2=el("div","",ficha,"lt-linha");el("span","Assunto",l2);var posicao=el("b","",l2);
+    var caixaInd=el("nav","",lado,"lt-card lt-indice");caixaInd.setAttribute("aria-label","Assuntos do PDF");
+    el("h4","Assuntos",caixaInd);
+    var atalhos=est.map(function(s,k){
+      var b=bt("",function(){mostrar(k);texto.focus({preventScroll:true});},"",caixaInd);
+      el("i",String(k+1),b);el("span",s.t,b);return b;
+    });
     var pe=el("footer","",lt),nav=el("div","",pe,"lt-col");
     var ant=bt("Anterior",function(){mostrar(i-1);},"btn",nav);
-    var prox=bt("Próximo",function(){if(i<est.length-1)mostrar(i+1);else lt.close();},"btn primary",nav);
+    var prox=bt("Próximo",function(){if(i<est.length-1)mostrar(i+1);else voltar();},"btn primary",nav);
     function mostrar(n){
       i=n;var s=est[i];
       texto.textContent="";
@@ -11478,12 +11490,27 @@ dialog.rv::backdrop{background:#07140dad;-webkit-backdrop-filter:blur(6px);backd
       }
       nome.textContent=s.t;conta.textContent="Assunto "+(i+1)+" de "+est.length;
       cheio.style.width=(i+1)/est.length*100+"%";
-      itens.forEach(function(b,k){if(k===i)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current");});
+      posicao.textContent=(i+1)+" de "+est.length;
+      itens.concat(atalhos).forEach(function(b){var k=(itens.indexOf(b)+1||atalhos.indexOf(b)+1)-1;if(k===i)b.setAttribute("aria-current","true");else b.removeAttribute("aria-current");});
       ant.disabled=!i;prox.textContent=i<est.length-1?"Próximo":"Concluir leitura";
-      corpo.scrollTop=0;
+      corpo.scrollTop=0;texto.scrollTop=0;
     }
-    lt.showModal();mostrar(0);texto.focus();
+    abrirLeitura();mostrar(0);texto.focus({preventScroll:true});
   }
+  /* celular: janela sobre tudo. computador: página ao lado do menu */
+  var telaPC=matchMedia("(min-width:900px)");
+  function abrirLeitura(){
+    document.body.classList.add("lendo-pdf");
+    if(telaPC.matches){d.close();lt.show();}else lt.showModal();
+  }
+  function fecharLeitura(){lt.close();document.body.classList.remove("lendo-pdf");}
+  function voltar(){var semFolha=!d.open;fecharLeitura();if(semFolha)inicio();}
+  lt.addEventListener("cancel",function(e){e.preventDefault();voltar();});
+  lt.addEventListener("keydown",function(e){if(e.key==="Escape"&&telaPC.matches&&!lt.querySelector("dialog[open]")){e.preventDefault();voltar();}});
+  telaPC.addEventListener("change",function(){if(lt.open){lt.close();if(!telaPC.matches&&!d.open)inicio();abrirLeitura();}});
+  /* tocar no menu lateral sai da leitura e abre a área escolhida */
+  var menuPC=document.querySelector(".bottom-nav");
+  if(menuPC)menuPC.addEventListener("click",function(e){if(lt.open&&e.target.closest(".nav-btn,.menu-extra"))fecharLeitura();},true);
   function inicio(){
     novo=null;
     var n=(state.material||[]).length;
@@ -11730,7 +11757,8 @@ dialog.rv::backdrop{background:#07140dad;-webkit-backdrop-filter:blur(6px);backd
     var folha=dialogo?m:m.querySelector(".modal,.vm-caixa");
     var tempo=matchMedia("(prefers-reduced-motion: reduce)").matches?0:280;
     var op={duration:tempo,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"};
-    var anims=[folha.animate([{transform:"translateY(0)"},{transform:"translateY(100vh)"}],op)];
+    var pc=matchMedia("(min-width:900px)").matches;
+    var anims=[folha.animate(pc?[{opacity:1,transform:"scale(1)"},{opacity:0,transform:"scale(.96)"}]:[{transform:"translateY(0)"},{transform:"translateY(100vh)"}],op)];
     if(!dialogo)anims.push(m.animate([{opacity:1},{opacity:0}],op));
     setTimeout(function(){
       livre=true;
@@ -11769,6 +11797,62 @@ dialog.rv::backdrop{background:#07140dad;-webkit-backdrop-filter:blur(6px);backd
 #mat .salvo i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--brand,#1f7a45);color:#fff;font-style:normal;font-weight:800}
 #mat .salvo span{display:grid;gap:2px}#mat .salvo b{font-size:15px}#mat .salvo small{font-size:13px;line-height:1.45;opacity:.8}
 #mat button.troca{border:0;text-decoration:underline;font-size:14px;opacity:.8}
+</style>
+<style>
+/* ---------- leitura do PDF e janelas no computador ---------- */
+#leitura aside{display:none}
+body.lendo-pdf{overflow:hidden}
+body.lendo-pdf::after{display:none!important}
+#leitura{font-family:Nunito,var(--font-sans)}
+@media(min-width:900px){
+  #leitura{left:var(--menu-larg,84px);right:0;width:auto;z-index:85}
+  body.lendo-pdf .bottom-nav{visibility:visible}
+  #leitura header{border-bottom:0;padding-top:20px}
+  #leitura .lt-col{max-width:820px}
+  #leitura .lt-barra{max-width:820px}
+  #leitura main{scrollbar-width:none}
+  #leitura main::-webkit-scrollbar,#leitura aside::-webkit-scrollbar{display:none}
+  #leitura main .lt-col{padding:18px 24px 32px}
+  #leitura footer{border-top:0}
+  #leitura footer .btn:last-child{flex:0 0 280px;margin-left:auto}
+
+  /* janelas: no meio da tela, com todos os cantos arredondados */
+  .overlay,.video-modal{align-items:center!important;justify-content:center;padding:24px}
+  .overlay .modal{border-radius:24px!important;max-height:calc(100dvh - 48px);overflow-y:auto;transform:translateY(14px) scale(.96)}
+  .overlay.open .modal{transform:none}
+  .vm-caixa{border-radius:24px!important}
+  dialog#mat,dialog#troca-dlg,dialog#det,dialog#soc-folha,dialog#xp-folha,dialog#pixm,dialog.rv,#leitura dialog.lt-folha{position:fixed!important;inset:0!important;margin:auto!important;height:fit-content;max-height:calc(100dvh - 64px)!important;border-radius:24px!important;box-shadow:0 24px 70px rgba(0,0,0,.3)}
+  dialog#soc-folha{height:min(640px,80dvh)!important}
+  dialog#mat{padding-top:24px;outline:0}
+  dialog#mat::before,dialog#pixm::before,#leitura .lt-painel::before{display:none}
+  dialog#pixm{padding-top:22px}
+  #leitura .lt-painel{padding-top:20px}
+  dialog#mat[open],dialog#troca-dlg[open],dialog#det[open],dialog#soc-folha[open],dialog#xp-folha[open],dialog#pixm[open],dialog.rv[open],#leitura dialog.lt-folha[open]{animation:janela .24s cubic-bezier(.22,1,.36,1)!important}
+  dialog#troca-dlg.saindo{animation:janela .18s ease-in reverse forwards!important}
+  dialog#det.fechando{transform:scale(.96)!important;opacity:0;transition:transform .2s,opacity .2s!important}
+}
+@keyframes janela{from{opacity:0;transform:translateY(14px) scale(.96)}}
+@media(min-width:1100px){
+  #leitura header .lt-col,#leitura .lt-barra,#leitura footer .lt-col{max-width:1100px}
+  #leitura main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-content:start;align-items:start;padding:0 max(24px,calc(50% - 550px))}
+  #leitura main article.lt-col{margin:0;padding:18px 0 32px;width:auto;max-width:72ch}
+  #leitura aside{display:flex;flex-direction:column;gap:14px;position:sticky;top:0;max-height:calc(100dvh - 190px);overflow-y:auto;scrollbar-width:none;padding:18px 0 16px}
+  #leitura .lt-card{flex:none;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+  #leitura .lt-card h4{margin:0 0 10px;font-size:16px;color:var(--brand)}
+  #leitura .lt-card p{margin:0 0 10px;font-size:13.5px;line-height:1.45;opacity:.75}
+  #leitura .lt-linha{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+  #leitura .lt-indice button{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:0;border-radius:12px;background:none;color:inherit;font:700 13.5px/1.35 Nunito,var(--font-sans);text-align:left;cursor:pointer}
+  #leitura .lt-indice button:hover{background:var(--line)}
+  #leitura .lt-indice i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--line);font-style:normal;font-size:13px}
+  #leitura .lt-indice button[aria-current]{background:color-mix(in srgb,var(--brand) 11%,transparent)}
+  #leitura .lt-indice button[aria-current] i{background:var(--brand);color:#fff}
+  /* o índice já está ao lado: o título vira só o cabeçalho */
+  #leitura .lt-titulo{pointer-events:none;border-color:transparent;background:none}
+  #leitura .lt-titulo>i{display:none}
+  #leitura .lt-titulo b{font-size:19px}
+}
+/* tela baixa: a lista de assuntos tem prioridade */
+@media(min-width:1100px) and (max-height:760px){#leitura aside .lt-card:first-child{display:none}}
 </style>
 </body>
 </html>
