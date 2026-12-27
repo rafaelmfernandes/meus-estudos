@@ -12148,6 +12148,15 @@ body.fora-da-prova .prova::after{content:"Pergunta escondida. Clique aqui para c
 .topo-nome>:not(p):not(#soc-topo){font-size:22px!important;line-height:1.1!important}
 .topo-nome #soc-topo{height:21px;margin:1px 0 0;font-size:12px}
 .topo-nome #soc-topo .soc-art{width:13px;height:13px}
+#soc-aviso[hidden]{display:none}
+#soc-aviso.on{display:flex;align-items:center;gap:12px;background:#fff;color:#3a1a2c;border:1px solid #efdfe6;border-radius:99px;padding:8px 22px 8px 8px;box-shadow:0 10px 30px rgba(74,20,49,.22);animation:socEntra .35s ease-out}
+.soc-face{position:relative;width:48px;height:48px;flex:none;border-radius:50%;display:grid;place-items:center;background:#f6e8ef;color:#5b1a3c;font-weight:800}
+.soc-face img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
+.soc-face i{position:absolute;right:-1px;bottom:0;width:13px;height:13px;border-radius:50%;background:#2fb272;border:2px solid #fff}
+#soc-aviso.on>span:last-child{display:grid;min-width:0;line-height:1.3}
+#soc-aviso b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#soc-aviso small{font-size:12px;color:#17794a;font-weight:700}
+@keyframes socEntra{from{transform:translateX(120%);opacity:0}}
+@media(prefers-reduced-motion:reduce){#soc-aviso.on{animation:none}}
 </style>
 <script>
 (function(){
@@ -12190,7 +12199,13 @@ function aberto(id){var e=document.getElementById(id);return e&&e.classList.cont
 function ocupado(){return aberto("study-overlay")||aberto("sim-overlay");}
 function el(t,x,p){var e=document.createElement(t);if(x)e.textContent=x;if(p)p.appendChild(e);return e;}
 var av=el("div","",document.body);av.id="soc-aviso";av.hidden=true;av.setAttribute("role","status");var tAv;
-function aviso(t){av.textContent=t;av.hidden=false;clearTimeout(tAv);tAv=setTimeout(function(){av.hidden=true;},4000);}
+function aviso(t){av.className="";av.textContent=t;av.hidden=false;clearTimeout(tAv);tAv=setTimeout(function(){av.hidden=true;},4000);}
+function chegou(a){
+  aviso("");av.className="on";
+  var f=el("span",a.nome.charAt(0).toUpperCase(),av);f.className="soc-face";
+  var im=el("img","",f);im.alt="";im.onerror=function(){im.remove();};im.src="animacoes/avatar-"+(/^[a-z0-9-]+$/.test(a.av||"")?a.av:"lila")+".webp";
+  el("i","",f);var t=el("span","",av);el("b",a.nome,t);el("small","ficou online agora",t);
+}
 var dlg=el("dialog","",document.body);dlg.id="soc-dlg";
 function cena(nome,tipo){
   dlg.textContent="";el("h3",nome+": "+TQ[tipo][0],dlg);
@@ -12216,9 +12231,9 @@ async function ciclo(){
     if(ids.length){
       var lista="user_id=in.("+ids.join(",")+")";
       var r=await Promise.all([api("rank_perfis?"+lista),api("social_status?"+lista)]);
-      r[0].forEach(function(u){novo[u.user_id]={nome:u.nome};});
+      r[0].forEach(function(u){novo[u.user_id]={nome:u.nome,av:u.avatar};});
       r[1].forEach(function(s){var a=novo[s.user_id];if(!a)return;a.s=s;a.on=!!s.visto_em&&Date.now()-new Date(s.visto_em)<180000;
-        if(a.on){on[s.user_id]=1;if(online&&!online[s.user_id]&&meu.status!==3&&!ocupado())aviso(a.nome+" ficou online");}});
+        if(a.on){on[s.user_id]=1;if(online&&!online[s.user_id]&&meu.status!==3&&!ocupado())chegou(a);}});
     }
     amigos=novo;online=on;pronto=true;cartao();decorar();
     if(!ocupado()&&!document.hidden){
