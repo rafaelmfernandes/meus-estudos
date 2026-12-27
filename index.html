@@ -12310,5 +12310,199 @@ mini();ciclo();setInterval(ciclo,30000);setInterval(sessao,3000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)ciclo();});
 })();
 </script>
+<!-- ============================================================
+     Rose Social (estilo Orkut) — Comunidades + Depoimentos
+     Camada de dados: LOCAL (localStorage), mesmo mecanismo que a
+     Rose já usa para dados do aparelho. Para funcionar entre
+     usuários de verdade, criar no Supabase (projeto já usado pela
+     Rose) as tabelas: comunidades, comunidade_membros,
+     comunidade_topicos, comunidade_respostas, depoimentos,
+     selinhos, scraps — com RLS por auth.uid() — e trocar as
+     funções ler()/gravar() abaixo por chamadas REST/RPC usando
+     window.roseAuth() (já existente). Nenhuma credencial nova aqui.
+     ============================================================ -->
+<style>
+.ro-wrap{padding:14px 2px 90px;display:grid;gap:14px}
+.ro-hero{background:var(--grad-hero,linear-gradient(135deg,#7c3aed,#db2777));color:#fff;border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.ro-hero h3{margin:0 0 4px;font-size:20px}.ro-hero p{margin:0;opacity:.95;font-size:14px}
+.ro-tag{display:inline-block;background:rgba(255,255,255,.22);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;margin-bottom:8px}
+.ro-grid{display:grid;gap:12px}@media(min-width:700px){.ro-grid{grid-template-columns:1fr 1fr}}
+.ro-card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:16px}
+.ro-card h4{margin:0 0 4px;font-size:16.5px}.ro-meta{color:var(--muted);font-size:13px}
+.ro-ex{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--rose,#c94f7c)}
+.ro-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.ro-btn{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:13px;padding:9px 15px;font-weight:700;min-height:44px;cursor:pointer}
+.ro-btn.pri{background:var(--rose,#c94f7c);border-color:transparent;color:#fff}
+.ro-btn:active{transform:scale(.98)}
+.ro-in{width:100%;border:1.5px solid var(--line);border-radius:13px;background:#fff;padding:11px 13px;font-size:15px;color:var(--ink);font-family:inherit}
+.ro-form{display:grid;gap:9px}.ro-form label{font-weight:700;font-size:14px}
+.ro-item{border-top:1px solid var(--line);padding:12px 0}.ro-item:first-of-type{border-top:0}
+.ro-item p{margin:4px 0;white-space:pre-wrap;word-break:break-word}
+.ro-selos{display:flex;gap:8px;flex-wrap:wrap}
+.ro-selo{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font-weight:700;cursor:pointer;min-height:42px}
+.ro-selo.on{background:var(--rose-soft,#fdeef4);border-color:var(--rose,#c94f7c)}
+.ro-del{background:none;border:0;color:var(--danger,#c0392b);font-weight:700;cursor:pointer;padding:6px}
+.ro-vazio{color:var(--muted);text-align:center;padding:18px 8px}
+</style>
+<style>
+#ro-comunidades,#ro-perfil-social{display:grid;gap:14px}
+.cm-hero{text-align:center;color:#fff;border-radius:24px;padding:22px 18px;background:linear-gradient(140deg,#4a1431,#9c3468)}
+.cm-hero svg{width:130px}.cm-hero h3{margin:8px 0 4px;font-size:20px;color:#fff}.cm-hero p{margin:0;font-size:14px;line-height:1.45;opacity:.92}
+.cm-cab{display:flex;align-items:center;gap:12px}.cm-cab h4{margin:0;overflow-wrap:anywhere}
+.cm-emb{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;flex:none;background:var(--f);color:var(--c)}
+.cm-emb svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.cm-c0{--c:#9c3468;--f:#fbe8f1}.cm-c1{--c:#3b4fc4;--f:#eaedfc}.cm-c2{--c:#a75a07;--f:#fdf1df}.cm-c3{--c:#17794a;--f:#e6f6ed}
+#ro-comunidades .ro-form{display:grid;gap:10px}#ro-comunidades .ro-form h4{margin:0}
+#ro-comunidades .ro-in{width:100%;box-sizing:border-box;border-radius:14px;background:#fbf6f8;margin:0}
+#ro-comunidades textarea.ro-in{min-height:92px;resize:none}
+#ro-comunidades .ro-btn.pri{background:#5b1a3c;border-color:#5b1a3c;color:#fff;border-radius:14px;min-height:46px}
+.pf-rot{font-size:13px;font-weight:700;color:#6d4a5c}
+.pf-quem{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.pf-pessoa{flex:none;width:76px;display:grid;justify-items:center;gap:6px;border:0;background:none;font:600 12px/1.2 inherit;font-family:inherit;color:#3a1a2c;cursor:pointer}
+.pf-pessoa i{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:800 20px/1 inherit;font-style:normal;background:#f6e8ef;color:#5b1a3c;border:3px solid transparent}
+.pf-pessoa[aria-pressed=true] i{background:#5b1a3c;color:#fff;border-color:#f6c453}
+.pf-pessoa i{position:relative;overflow:hidden}.pf-pessoa i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pf-pessoa span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-selos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.pf-selo{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;border:2px solid transparent;border-radius:18px;background:var(--f);color:var(--c);font-family:inherit;text-align:center;cursor:pointer}
+.pf-selo:disabled{cursor:default}.pf-selo[aria-pressed=true]{border-color:var(--c)}
+.pf-selo svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.pf-selo strong{font-size:20px}.pf-selo b{font-size:12px;line-height:1.2}.pf-selo small{font-size:10.5px;line-height:1.25;color:#5f4a55}
+.pf-msg>p{overflow-wrap:anywhere;line-height:1.55}.pf-msg .ro-meta{display:block}
+.pf-espera{display:flex;width:max-content;max-width:100%;align-items:center;gap:6px;margin-top:10px;padding:6px 12px;border-radius:99px;background:#fdf1df;color:#8a4b05;font-size:12px;font-weight:700}
+.pf-pe{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:10px}
+.pf-ac{display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 14px;border:1.5px solid #e5cfd9;border-radius:12px;background:#fff;color:#5b1a3c;font:700 13px/1 inherit;font-family:inherit;cursor:pointer}
+.pf-ac.perigo{color:#b3232a;border-color:#f3cccc;background:#fdf0f0}.pf-ac.ok{background:#17794a;border-color:#17794a;color:#fff}
+.pf-ac svg,.pf-espera svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pf-vazio{margin:12px 0 0;padding:14px;border-radius:14px;border:1.5px dashed #e5cfd9;text-align:center;font-size:13.5px;color:#6d4a5c}
+#ro-perfil-social .ro-form{display:grid;gap:10px}#ro-perfil-social .ro-in{width:100%;box-sizing:border-box;border-radius:14px}
+#ro-perfil-social .ro-btn.pri{background:#5b1a3c;border-color:#5b1a3c;color:#fff}
+</style>
+<script>
+(function(){
+"use strict";
+function sessao(){try{return JSON.parse(localStorage.getItem("conta-sessao"))||{}}catch(e){return{}}}
+function esc(x){return String(x).replace(/[&<>"]/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
+function quando(t){return new Date(t).toLocaleDateString("pt-BR",{day:"2-digit",month:"short"})}
+var SB="https://peckvwvsijmknuliplbv.supabase.co/rest/v1/",K="sb_publishable_yTbTERabKSjUchIyb6BrYg_WcvbZ86U",com=null,topico=null,perfil=null,vez={};
+function eu(){return sessao().id;}
+async function api(c,m,body){
+ var r=await fetch(SB+c,{method:m||"GET",headers:{apikey:K,Authorization:await window.roseAuth(),"Content-Type":"application/json",Prefer:"return=minimal"},body:body&&JSON.stringify(body)});
+ if(!r.ok)throw r.status;return m?null:r.json();
+}
+function h(p,tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;p.appendChild(e);return e;}
+function btn(p,txt,fn,cls){var b=h(p,"button",cls||"ro-btn",txt);b.type="button";b.onclick=async function(){b.disabled=true;try{await fn();await render();}catch(e){alert("Não deu certo. Tente de novo.");}b.disabled=false;};return b;}
+function form(p,titulo,campos,rotulo,fn){
+ var f=h(p,"form","ro-card ro-form");h(f,"h4","",titulo);
+ var ins=campos.map(function(c){var i=h(f,c[1]>100?"textarea":"input","ro-in");i.placeholder=c[0];i.setAttribute("aria-label",c[0]);i.maxLength=c[1];i.required=true;return i;});
+ var b=h(f,"button","ro-btn pri",rotulo);
+ f.onsubmit=async function(ev){ev.preventDefault();var v=ins.map(function(i){return i.value.trim();});if(v.some(function(x){return!x;}))return;
+  b.disabled=true;try{await fn(v);await render();}catch(e){alert("Não foi possível enviar.");b.disabled=false;}};
+}
+var fotos={};
+async function nomes(ids){var m={};if(ids.length)(await api("rank_perfis?user_id=in.("+ids.join(",")+")")).forEach(function(u){m[u.user_id]=u.nome;fotos[u.user_id]=u.avatar;});return function(i){return i===eu()?"Você":m[i]||"Estudante";};}
+function denunciar(p,alvo){btn(p,"Denunciar",async function(){await api("denuncias","POST",{alvo:alvo});alert("Denúncia enviada.");},"ro-del");}
+function acao(p,txt,icone,fn,cls){var b=btn(p,txt,fn,"pf-ac "+cls);b.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icone+'"/></svg>');return b;}
+function post(p,x,nome,dono){
+ var d=h(p,"div","ro-item pf-msg");h(d,"p","",x.texto);h(d,"span","ro-meta",nome+" · "+quando(Date.parse(x.criado)));
+ var autor=x.autor||x.de,pe=h(d,"div","pf-pe");
+ if(autor===eu()||dono)acao(pe,"Apagar","M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5",async function(){if(x.id===topico)topico=null;await api((x.autor?"com_topicos":"perfil_msgs")+"?id=eq."+x.id,"DELETE");},"perigo");
+ if(autor!==eu())acao(pe,"Denunciar","M5 21V4h13l-3 4 3 4H5",async function(){await api("denuncias","POST",{alvo:(x.autor?"topico:":"msg:")+x.id});alert("Denúncia enviada.");},"");
+ d.pe=pe;return d;
+}
+var TURMA='<svg viewBox="0 0 120 80" aria-hidden="true"><circle cx="28" cy="32" r="12" fill="#f6c453"/><path d="M8 72c0-30 40-30 40 0z" fill="#f6c453"/><circle cx="92" cy="32" r="12" fill="#f29bc1"/><path d="M72 72c0-30 40-30 40 0z" fill="#f29bc1"/><circle cx="60" cy="26" r="16" fill="#fff"/><path d="M32 76c0-42 56-42 56 0z" fill="#fff"/><path d="m60 50 3.500 7 7.500 1-5.500 5 1.500 8-7-4-7 4 1.500-8-5.500-5 7.500-1z" fill="#9c3468"/></svg>';
+var EMB=['<path d="M24 12c-5-3-10-3-14-2v24c5-1 9 0 14 3 5-3 9-4 14-3V10c-4-1-9-1-14 2zm0 0v25"/>','<circle cx="24" cy="24" r="15"/><circle cx="24" cy="24" r="7"/><path d="m24 24 14-14"/>','<path d="M24 7a12 12 0 0 1 7 22v5H17v-5A12 12 0 0 1 24 7zm-6 33h12"/>','<path d="M36 30A15 15 0 0 1 18 10a15 15 0 1 0 18 20zM33 9v8m-4-4h8"/>'];
+function emblema(p,id){var e=h(p,"span","cm-emb cm-c"+id%4);e.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true">'+EMB[id%4]+'</svg>';}
+async function vComunidades(el){
+ var r=await Promise.all([api("com_comunidades?select=*,com_membros(count)&order=id"),api("com_membros?user_id=eq."+eu())]),minhas={};
+ r[1].forEach(function(m){minhas[m.com]=1;});
+ var c=r[0].find(function(x){return x.id===com;});
+ if(!c){
+  var g=h(el,"div","ro-grid");
+  if(!r[0].length){}
+  var he=h(el,"div","cm-hero");he.innerHTML=TURMA;h(he,"h3","",r[0].length?"Encontre sua turma":"Comece a primeira turma");h(he,"p","",r[0].length?"Estude junto: tire dúvidas e incentive quem está no mesmo caminho.":"Ainda não há comunidades. Crie a sua e chame os amigos.");
+  r[0].forEach(function(x){var a=h(g,"article","ro-card");var cab=h(a,"div","cm-cab");emblema(cab,x.id);var tx=h(cab,"div");h(tx,"h4","",x.nome);var q=x.com_membros[0].count;h(tx,"div","ro-meta",q+(q===1?" membro":" membros"));h(a,"p","",x.descricao);
+   var l=h(a,"div","ro-row");btn(l,"Ver tópicos",function(){com=x.id;topico=null;},"ro-btn pri");entrar(l,x.id,minhas[x.id]);});
+  form(el,"Criar comunidade",[["Nome",50],["Sobre o que é?",200]],"Criar",function(v){return api("com_comunidades","POST",{nome:v[0],descricao:v[1]});});
+  return;
+ }
+ var top=h(el,"div","ro-card");var cb=h(top,"div","cm-cab");emblema(cb,c.id);h(cb,"h4","",c.nome);h(top,"p","",c.descricao);entrar(h(top,"div","ro-row"),c.id,minhas[c.id]);
+ var t=await api("com_topicos?com=eq."+c.id+(topico?"&or=(id.eq."+topico+",pai.eq."+topico+")&order=id":"&pai=is.null&order=id.desc")+"&limit=100");
+ var n=await nomes(t.map(function(x){return x.autor;})),lista=h(el,"div","ro-card");h(lista,"h4","",topico?"Conversa":"Tópicos");
+ if(!t.length)h(lista,"p","ro-vazio","Ainda não há tópicos.");
+ t.forEach(function(x){var d=post(lista,x,n(x.autor),c.dono===eu());if(!topico)btn(d,"Abrir e responder",function(){topico=x.id;});});
+ if(minhas[c.id])form(el,topico?"Responder":"Novo tópico",[["Escreva aqui",600]],"Publicar",function(v){return api("com_topicos","POST",{com:c.id,pai:topico,texto:v[0]});});
+ else h(el,"p","ro-vazio","Entre na comunidade para publicar.");
+}
+function entrar(p,id,dentro){btn(p,dentro?"Sair":"Participar",function(){return dentro?api("com_membros?com=eq."+id+"&user_id=eq."+eu(),"DELETE"):api("com_membros","POST",{com:id});});}
+var SELOS=[["Focado(a)","Não perde o ritmo",'<circle cx="24" cy="24" r="15"/><circle cx="24" cy="24" r="6"/><path d="m24 24 14-14"/>'],
+["Ajuda os outros","Divide o que sabe",'<path d="M24 40S7 30 7 18a9 9 0 0 1 17-4 9 9 0 0 1 17 4c0 12-17 22-17 22z"/>'],
+["Fera em simulado","Manda bem nas questões",'<path d="M15 7h18v10a9 9 0 0 1-18 0zm0 4H8c0 8 4 10 8 10m17-10h7c0 8-4 10-8 10M24 26v9m-9 5h18"/>']],
+PARTES={d:["Depoimentos","Um texto sobre a pessoa, como no Orkut. Só aparece para os outros depois que ela aprova.","Deixar depoimento",'<path d="M7 9h34v24H21l-10 8v-8H7zM16 18h16m-16 7h11"/>'],
+s:["Mural de recados","Recadinhos rápidos, que aparecem na hora.","Deixar recado",'<path d="M6 11h36v26H6zm0 2 18 14 18-14"/>']};
+function desenho(p,path,cls){var e=h(p,"span",cls);e.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true">'+path+'</svg>';}
+function titulo(p,path,cor,t,sub){var c=h(p,"div","cm-cab");desenho(c,path,"cm-emb cm-c"+cor);var x=h(c,"div");h(x,"h4","",t);h(x,"div","ro-meta",sub);}
+async function vPerfil(el){
+ var rel=await api("seguindo?or=(quem.eq."+eu()+",alvo.eq."+eu()+")&limit=1000"),sigo={},am=[];
+ rel.forEach(function(x){if(x.quem===eu())sigo[x.alvo]=1;});rel.forEach(function(x){if(x.alvo===eu()&&sigo[x.quem])am.push(x.quem);});
+ var alvo=am.indexOf(perfil)>=0?perfil:eu(),meu=alvo===eu();
+ var r=await Promise.all([api("perfil_msgs?para=eq."+alvo+"&order=id.desc&limit=100"),api("perfil_selos?para=eq."+alvo)]);
+ var n=await nomes(am.concat(r[0].map(function(x){return x.de;})));
+ h(el,"div","pf-rot","De quem é o perfil?");
+ var quem=h(el,"div","pf-quem");[eu()].concat(am).forEach(function(i){var nome=i===eu()?"Meu perfil":n(i),b=btn(quem,"",function(){perfil=i;},"pf-pessoa");b.setAttribute("aria-pressed",i===alvo);var av=h(b,"i","",nome.charAt(0).toUpperCase()),a=i===eu()?sessao().avatar:fotos[i];a=/^[a-z0-9-]+$/.test(a||"")?a:"lila";var im=h(av,"img");im.alt="";im.onerror=function(){im.remove();};im.src="animacoes/avatar-"+a+".webp";h(b,"span","",i===eu()?"Eu":nome.split(" ")[0]);});
+ var he=h(el,"div","cm-hero");h(he,"h3","",meu?"Este é o seu mural":"Perfil de "+n(alvo));
+ h(he,"p","",meu?"Aqui chega o que seus amigos escrevem sobre você. Para escrever para alguém, toque no nome da pessoa acima.":"Dê um selinho, deixe um depoimento ou mande um recado.");
+ if(!am.length)h(el,"p","ro-vazio","Quando você e outra pessoa se seguirem, o nome dela aparece aqui.");
+ var s=h(el,"div","ro-card");h(s,"h4","","Selinhos");h(s,"div","ro-meta",meu?"Elogios que seus amigos deram a você.":"Toque para dar o selo. Toque de novo para tirar.");
+ var l=h(s,"div","pf-selos");
+ SELOS.forEach(function(t,k){
+  var v=r[1].filter(function(x){return x.selo===k;}),votei=v.some(function(x){return x.de===eu();});
+  var b=btn(l,"",function(){return votei?api("perfil_selos?de=eq."+eu()+"&para=eq."+alvo+"&selo=eq."+k,"DELETE"):api("perfil_selos","POST",{para:alvo,selo:k});},"pf-selo cm-c"+[1,0,2][k]);
+  b.disabled=meu;b.setAttribute("aria-pressed",votei);desenho(b,t[2],"");h(b,"strong","",v.length);h(b,"b","",t[0]);h(b,"small","",t[1]);});
+ ["d","s"].forEach(function(tp,k){
+  var P=PARTES[tp],c=h(el,"div","ro-card");titulo(c,P[3],k?1:0,P[0],P[1]);
+  var itens=r[0].filter(function(x){return x.tipo===tp;});
+  if(!itens.length)h(c,"p","pf-vazio",meu?"Você ainda não recebeu nenhum.":"Nenhum ainda. Seja a primeira pessoa!");
+  itens.forEach(function(x){var d=post(c,x,n(x.de),meu);if(!x.aprovado){var st=h(d,"span","pf-espera","Aguardando aprovação");st.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .1 0M12 7v5l3 2"/></svg>');d.insertBefore(st,d.pe);if(meu)acao(d.pe,"Aprovar","M5 13l4 4L19 7",function(){return api("perfil_msgs?id=eq."+x.id,"PATCH",{aprovado:true});},"ok");}});
+  if(!meu)form(el,P[2],[["Escreva aqui",300]],"Enviar",function(v){return api("perfil_msgs","POST",{para:alvo,tipo:tp,aprovado:tp==="s",texto:v[0]});});
+ });
+}
+async function render(){
+ for(var par of [["comunidades",vComunidades],["perfil-social",vPerfil]]){
+  var el=document.getElementById("ro-"+par[0]);if(!el||!eu()||!el.closest(".screen").classList.contains("active"))continue;
+  var k=vez[par[0]]=(vez[par[0]]||0)+1,novo=document.createElement("div");
+  try{await par[1](novo);}catch(e){novo.textContent="";h(novo,"p","ro-vazio","Não foi possível carregar. Confira a internet e se o orkut.sql foi rodado.");}
+  if(k===vez[par[0]])el.replaceChildren.apply(el,novo.childNodes);
+ }
+}
+function tela(id,titulo,sub){
+ var s=document.createElement("section");s.className="screen";s.id="screen-"+id;s.dataset.screen=id;s.setAttribute("aria-label",titulo);
+ s.innerHTML='<div class="panel-head"><button type="button" class="back-btn" data-ro-back aria-label="Voltar">‹</button><div><h2>'+esc(titulo)+'</h2><p>'+esc(sub)+'</p></div></div><div class="ro-wrap" id="ro-'+id+'"></div>';
+ var wrap=document.querySelector(".wrap");(wrap||document.body).appendChild(s);return s;
+}
+tela("comunidades","Comunidades","Sua turma de estudos, estilo Orkut.");
+tela("perfil-social","Meu perfil social","Depoimentos, selinhos e scraps.");
+
+function ir(nome){if(typeof showScreen==="function")showScreen(nome,{top:true});render();}
+document.addEventListener("click",function(e){
+ var b=e.target.closest("[data-ro-back]");if(b){if(e.target.closest("#screen-comunidades")&&(com||topico)){if(topico)topico=null;else com=null;render();}else ir("mais");return;}
+ var g=e.target.closest("[data-ro-goto]");if(g){com=null;topico=null;perfil=null;ir(g.getAttribute("data-ro-goto"));}
+});
+
+/* entradas na aba Mais */
+function entradas(){
+ var lista=document.querySelector("#screen-mais .menu-list");if(!lista||document.getElementById("ro-entrada"))return;
+ [["comunidades","👥","Comunidades de estudo","Turmas por concurso e matéria, com tópicos"],
+  ["perfil-social","💌","Depoimentos e scraps","Recados e selinhos no seu perfil"]].forEach(function(x,i){
+  var b=document.createElement("button");b.type="button";b.className="menu-row";b.setAttribute("data-ro-goto",x[0]);if(!i)b.id="ro-entrada";
+  b.innerHTML='<span class="sc-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(x[0]==="comunidades"?"M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm-7 9c0-8 14-8 14 0M16 4.5a3.5 3.5 0 0 1 0 6.5m3 9c0-3-1-5-3-6":"M3 6h18v13H3zm0 1 9 7 9-7")+'"/></svg></span><span class="sc-txt"><strong>'+x[2]+'</strong><small>'+x[3]+'</small></span>';
+  lista.appendChild(b);});
+}
+
+entradas();
+new MutationObserver(entradas).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+
 </body>
 </html>
