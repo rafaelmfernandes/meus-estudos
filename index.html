@@ -13563,6 +13563,7 @@ agendar();
 #lila .dois{display:flex;gap:10px;padding:4px 14px 14px}#lila nav .dois button{flex:1;justify-content:center;font-weight:800}
 #lila,#lila *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent;-webkit-user-drag:none}
 #lila input{-webkit-user-select:text!important;user-select:text!important}#lila canvas,#lila footer,#lila footer *{touch-action:none}
+html.lila-aberto,html.lila-aberto body,html.lila-aberto body *:not(input){-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
 #lila .voa{position:absolute;left:0;top:0;width:70px;height:70px;pointer-events:none;z-index:2}
 #lila .cartao{position:sticky;bottom:0;background:#fff;border-radius:22px;padding:14px;box-shadow:0 -4px 20px #0002;z-index:3}
 #lila .fs{display:flex;flex-wrap:wrap;gap:8px}#lila nav .fs button{background:var(--fill,#be185d);color:#fff;justify-content:center}
@@ -13960,6 +13961,8 @@ var mais=d.getElementById("screen-mais");function por(){var l=mais.querySelector
 /* no iPhone, o toque longo só some se o toque for cancelado nos controles e no cenário */
 ["touchstart","touchmove","touchend"].forEach(function(n){el.addEventListener(n,function(e){if(e.target.closest("footer,#lila>canvas")&&e.cancelable)e.preventDefault()},{passive:false})});
 d.addEventListener("selectionchange",function(){if(run&&nav.hidden){var s_=getSelection();s_&&!s_.isCollapsed&&s_.removeAllRanges()}});
+/* trava a página inteira só enquanto o jogo está aberto */
+new MutationObserver(function(){d.documentElement.classList.toggle("lila-aberto",!el.hidden);if(!el.hidden){var s_=getSelection();s_&&s_.removeAllRanges()}}).observe(el,{attributes:true,attributeFilter:["hidden"]});
 window.__lila=function(){return{v:vidas,dano:morre,p:p,L:L,run:run,fim:fim,xp:mem.xp,fase:fase}};
 })();
 </script>
