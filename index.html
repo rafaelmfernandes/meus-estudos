@@ -13549,6 +13549,13 @@ agendar();
 #lila .hb{grid-area:3/1/4/4;position:relative;height:12px;margin-right:22px;border-radius:99px;background:#ffffffa6;box-shadow:inset 0 2px 3px #0b234033}
 #lila .hb i{display:block;height:100%;min-width:12px;border-radius:99px;background:linear-gradient(#a3e635,#4d9a0f)}
 #lila header .hb svg{position:absolute;right:-22px;top:-9px;width:24px;height:24px;stroke:#fff;fill:#db2777;stroke-width:1.5}
+#lila header [data-a=controle]{grid-area:4/1}#lila:not(.menu) header [data-a=controle]{visibility:hidden}#lila header [data-a=controle].on{background:#bbf7d0}#lila header [data-a=controle] svg{width:26px;height:26px;fill:none;stroke:currentColor}
+#lila-ctl{position:absolute;inset:0;z-index:5;overflow:auto;background:#0c0a1ee6;display:flex;padding:20px 14px;touch-action:pan-y}#lila-ctl[hidden]{display:none}
+#lila-ctl .cx{margin:auto;width:100%;max-width:420px;background:#fff;color:#14294d;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px;font:500 14px/1.45 system-ui,sans-serif}
+#lila-ctl h3{margin:0;font-size:19px}#lila-ctl p,#lila-ctl ol{margin:0}#lila-ctl ol{padding-left:20px}#lila-ctl .st{padding:10px 12px;border-radius:12px;background:#fef3c7;font-weight:800}#lila-ctl .st.ok{background:#dcfce7}
+#lila-ctl .ln{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #e5e7eb;padding-top:10px}#lila-ctl .ln b{display:block}
+#lila #lila-ctl button{background:#14294d;color:#fff;border:0;padding:0 16px;touch-action:manipulation}#lila #lila-ctl button.esp{background:#f59e0b;color:#2a0f1f}
+#lila .ctl-foco{outline:4px solid #f59e0b!important;outline-offset:3px}#lila.com-controle footer{opacity:.3}
 #lila-aviso{position:absolute;left:24px;right:24px;top:36%;margin:auto;max-width:340px;background:#fffffff2;color:#14294d;border-radius:22px;padding:14px;text-align:center;font-weight:800;pointer-events:none}#lila-aviso b{font-size:56px}#lila-aviso[hidden],#lila.menu #lila-aviso{display:none}
 #lila header button,#lila .pil,#lila .ht{background:#ffffffbf;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid #ffffffd0;box-shadow:0 4px 14px #0b234030}
 #lila header svg{stroke-width:1.8}#lila .hb{height:4px}#lila header .hb svg{top:-13px}
@@ -13575,7 +13582,7 @@ html.lila-aberto,html.lila-aberto body,html.lila-aberto body *:not(input){-webki
 var d=document,el=d.createElement("div");el.id="lila";el.hidden=true;el.setAttribute("role","dialog");el.setAttribute("aria-label","Trilha da Aprovação");
 var IC={sair:'<path d="M6 6l12 12M18 6L6 18"/>',fases:'<path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v4H4zM14 15h6v4h-6z"/>',on:'<path d="M4 9h4l5-4v14l-5-4H4zM17 8a6 6 0 010 8"/>',off:'<path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6m0-6l-5 6"/>',l:'<path d="M15 5l-7 7 7 7"/>',r:'<path d="M9 5l7 7-7 7"/>',j:'<path d="M5 13l7-7 7 7M5 19l7-7 7 7"/>'};
 function ic(n){return'<svg viewBox="0 0 24 24" aria-hidden="true">'+IC[n]+'</svg>'}
-el.innerHTML='<canvas></canvas><header><button data-a="sair" aria-label="Sair">'+ic("sair")+'</button><div id="lila-hud"></div><div id="lila-aviso" hidden></div><button data-a="fases" aria-label="Fases">'+ic("fases")+'</button><button data-a="som" aria-label="Som"></button></header><footer><span><button data-k="l" aria-label="Esquerda">'+ic("l")+'</button><button data-k="r" aria-label="Direita">'+ic("r")+'</button></span><button data-k="j" aria-label="Pular">'+ic("j")+'</button></footer><nav hidden></nav>';
+el.innerHTML='<canvas></canvas><header><button data-a="sair" aria-label="Sair">'+ic("sair")+'</button><div id="lila-hud"></div><div id="lila-aviso" hidden></div><button data-a="fases" aria-label="Fases">'+ic("fases")+'</button><button data-a="som" aria-label="Som"></button><button data-a="controle" aria-label="Controle"><svg viewBox="0 0 24 24" aria-hidden="true" stroke-width="1.8" stroke-linecap="round"><path d="M7 8h10a4 4 0 014 4l1 5c0 3-3 3-5-1H7c-2 4-5 4-5 1l1-5a4 4 0 014-4zM8 10v4m-2-2h4m6 0h.01"/></svg></button></header><footer><span><button data-k="l" aria-label="Esquerda">'+ic("l")+'</button><button data-k="r" aria-label="Direita">'+ic("r")+'</button></span><button data-k="j" aria-label="Pular">'+ic("j")+'</button></footer><nav hidden></nav>';
 d.body.appendChild(el);
 var cv=el.querySelector("canvas"),c=cv.getContext("2d"),nav=el.querySelector("nav"),hud=el.querySelector("#lila-hud");
 var FASES=["Português","RLM","Informática","Específicos","Realidade de Goiás"],KEY="lila-aventura";
@@ -14005,7 +14012,7 @@ function topoJogo(){var f=L.f,q=hud.q;if(!q){var cor='<svg class="cor" viewBox="
  poe(q.t,"MUNDO "+(f.m+1)+" · "+W_[f.m][0].toUpperCase());poe(q.n,"Fase "+(f.i+1)+" de 4");poe(q.x,ganho+" XP");poe(q.m,pontos+"/"+(pontos+L.it.length));q.o.style.background=f.moeda;
  q.c.forEach(function(e,i){var on=i<vidas;if(e.classList.contains("sem")===on){e.classList.toggle("sem",!on);if(!on&&e.animate)e.animate([{transform:"scale(1.7) rotate(-15deg)"},{transform:"scale(1)"}],{duration:450})}});
  q.p.style.width=Math.min(100,Math.max(0,(p.x-60)/(L.flag-60)*100))+"%"}
-function loop(n){if(!run)return;var dt=Math.min(.033,(n-last)/1000||0);last=n;if(nav.hidden){var pz=pausa();if(cont>0)cont-=dt;else if(!pz)passo(dt)}else{t+=dt;voa()}el.classList.toggle("menu",!nav.hidden);desenha();if(nav.hidden){var av=cont>0?"<b>"+Math.ceil(cont)+"</b>":pausa()||(cheguei&&!fim?"Esperando o parceiro chegar":"");var az=el.querySelector("#lila-aviso");az.hidden=!av;if(av&&az._v!==av)az.innerHTML=az._v=av}raf=requestAnimationFrame(loop)}
+function loop(n){if(!run)return;var dt=Math.min(.033,(n-last)/1000||0);last=n;controle();if(nav.hidden){var pz=pausa();if(cont>0)cont-=dt;else if(!pz&&ctl.tela.hidden)passo(dt)}else{t+=dt;voa()}el.classList.toggle("menu",!nav.hidden);desenha();if(nav.hidden){var av=cont>0?"<b>"+Math.ceil(cont)+"</b>":pausa()||(cheguei&&!fim?"Esperando o parceiro chegar":"");var az=el.querySelector("#lila-aviso");az.hidden=!av;if(av&&az._v!==av)az.innerHTML=az._v=av}raf=requestAnimationFrame(loop)}
 /* salas em tempo real (canais broadcast do Supabase; nada é gravado no banco) */
 var WSU="wss://peckvwvsijmknuliplbv.supabase.co/realtime/v1/websocket?apikey=sb_publishable_yTbTERabKSjUchIyb6BrYg_WcvbZ86U&vsn=1.0.0",ws,hb,ref=0,entrou={},sala=null,outros={},salas={},tela="",net="";
 var EU=Math.random().toString(36).slice(2,8);
@@ -14083,7 +14090,7 @@ function somBotao(){el.querySelector('[data-a="som"]').innerHTML=ic(mem.mudo?"of
 function menu(){if(!run)return;k={};tela=sala?"sala":"home";nav.hidden=false;nav._h="";if(!sala)home();else pinta()}
 function abrir(){el.hidden=false;run=true;montar();somBotao();menu();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
 el.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;e.stopPropagation();var a=b.dataset.a;
- if(a==="sair"){deixar();run=false;el.hidden=true;k={};if(ws){ws.close()}entrou={}}else if(a==="fases")menu();else if(a==="som"){mem.mudo=!mem.mudo;guardar();somBotao()}
+ if(a==="sair"){deixar();run=false;el.hidden=true;k={};if(ws){ws.close()}entrou={}}else if(a==="fases")menu();else if(a==="controle")abrirControle();else if(a==="som"){mem.mudo=!mem.mudo;guardar();somBotao()}
  else if(a==="solo"){tela="solo";pinta()}else if(a==="home")home();else if(a==="rank"){el.querySelector('[data-a="sair"]').click();var rk=d.querySelector('[data-rk="ranking"]');rk&&rk.click()}else if(b.dataset.w){sel=+b.dataset.w;pinta()}
  else if(a==="criar")entrar(Math.random().toString(36).slice(2,6).toUpperCase().padEnd(4,"X"),true);
  else if(a==="codigo"){var c=nav.querySelector("input").value.trim().toUpperCase();if(/^[A-Z0-9]{4}$/.test(c))entrar(c);else nav.querySelector("input").placeholder="Digite os 4 caracteres",nav.querySelector("input").value=""}
@@ -14103,6 +14110,54 @@ var mais=d.getElementById("screen-mais");function por(){var l=mais.querySelector
 /* no iPhone, o toque longo só some se o toque for cancelado nos controles e no cenário */
 ["touchstart","touchmove","touchend"].forEach(function(n){el.addEventListener(n,function(e){if(e.target.closest("footer,#lila>canvas")&&e.cancelable)e.preventDefault()},{passive:false})});
 d.addEventListener("selectionchange",function(){if(run&&nav.hidden){var s_=getSelection();s_&&!s_.isCollapsed&&s_.removeAllRanges()}});
+/* controle Bluetooth/USB (Gamepad API): o pareamento é feito no sistema do aparelho; aqui só lemos os botões */
+var CTL_KEY="lila-controle",CTL_PADRAO={l:[{b:14},{a:0,v:-1}],r:[{b:15},{a:0,v:1}],j:[{b:0},{b:1}],m:[{b:9}]},
+ CTL_NOMES={l:"Andar para a esquerda",r:"Andar para a direita",j:"Pular / escolher",m:"Abrir as fases"},
+ ctl={map:ctlPadrao(),antes:{},cap:null,foco:-1,nome:"",tela:d.createElement("div")};
+try{var sv_=JSON.parse(localStorage.getItem(CTL_KEY));["l","r","j","m"].forEach(function(n){if(sv_&&Array.isArray(sv_[n]))ctl.map[n]=sv_[n]})}catch(e){}
+function ctlPadrao(){return JSON.parse(JSON.stringify(CTL_PADRAO))}
+function ctlSalvar(){try{localStorage.setItem(CTL_KEY,JSON.stringify(ctl.map))}catch(e){}}
+ctl.tela.id="lila-ctl";ctl.tela.hidden=true;el.appendChild(ctl.tela);
+function ctlLista(){try{return Array.prototype.filter.call(navigator.getGamepads?navigator.getGamepads():[],function(g){return g&&g.connected})}catch(e){return[]}}
+function ctlBotao(g,i){var b=g.buttons[i];return !!b&&(b.pressed||b.value>.5)}
+function ctlAtivo(g,x){if(x.b!==undefined)return ctlBotao(g,x.b);var v=g.axes[x.a];return v!==undefined&&Math.abs(v-x.v)<(x.h?.15:.5)}
+function ctlRotulo(x){var g=ctlLista()[0],n=g&&g.mapping==="standard"&&{0:"A / ✕",1:"B / ○",2:"X / □",3:"Y / △",9:"Start",12:"Seta para cima",13:"Seta para baixo",14:"Seta esquerda",15:"Seta direita"}[x.b];return x.b!==undefined?n||"Botão "+(x.b+1):"Direcional "+(x.a+1)+(x.h?"":x.v<0?" (−)":" (+)")}
+function ctlPinta(){if(ctl.tela.hidden)return;var g=ctlLista()[0],tem=!!navigator.getGamepads;
+ ctl.tela.innerHTML='<div class="cx"><h3>Jogar com controle</h3>'+
+ (!tem?'<p class="st">Este navegador não reconhece controles. Tente pelo Chrome, Edge ou Safari atualizado.</p>':
+  g?'<p class="st ok">Conectado: '+esc2(g.id)+'</p>':'<p class="st">Nenhum controle detectado ainda.</p><ol><li>Ligue o Bluetooth do aparelho.</li><li>Coloque o controle em modo de pareamento.</li><li>Conecte-o nos ajustes de Bluetooth.</li><li>Volte aqui e aperte qualquer botão do controle.</li></ol>')+
+ ["l","r","j","m"].map(function(n){return'<div class="ln"><span><b>'+CTL_NOMES[n]+"</b>"+(ctl.cap&&ctl.cap.n===n?"Aperte o botão no controle…":ctl.map[n].map(ctlRotulo).join(" ou "))+'</span><button data-c="'+n+'"'+(g?"":" disabled")+(ctl.cap&&ctl.cap.n===n?' class="esp">Cancelar':">Trocar")+"</button></div>"}).join("")+
+ '<button data-c="padrao">Restaurar padrão</button><button data-c="ok">Pronto</button></div>';ctl.foco=-1}
+function abrirControle(){ctl.tela.hidden=false;ctl.cap=null;k={};ctlPinta()}
+ctl.tela.addEventListener("click",function(e){e.stopPropagation();var b=e.target.closest("button");if(!b)return;var c_=b.dataset.c;
+ if(c_==="ok"){ctl.tela.hidden=true;ctl.cap=null;ctl.foco=-1;return}
+ if(c_==="padrao"){ctl.map=ctlPadrao();ctlSalvar();ctl.cap=null}
+ else{var g=ctlLista()[0];ctl.cap=ctl.cap&&ctl.cap.n===c_||!g?null:{n:c_,solto:false}}
+ ctlPinta()});
+function ctlCapturar(g){var c_=ctl.cap,apertado=g.buttons.some(function(b,i){return ctlBotao(g,i)});
+ /* primeiro espera soltar tudo, para não gravar o botão usado em "Trocar" */
+ if(!c_.solto){if(!apertado){c_.solto=true;c_.base=g.axes.slice()}return}
+ var novo=null;g.buttons.forEach(function(b,i){if(!novo&&ctlBotao(g,i))novo={b:i}});
+ if(!novo)g.axes.forEach(function(v,i){if(!novo&&Math.abs(v-c_.base[i])>.7&&Math.abs(v)<=1.01){novo={a:i,v:Math.round(v*100)/100};if(Math.abs(c_.base[i])>1.05)novo.h=1}});
+ if(!novo)return;ctl.map[c_.n]=[novo];ctlSalvar();ctl.cap=null;ctl.antes={l:true,r:true,j:true,m:true};ctlPinta()}
+function ctlNavegar(caixa,passo_,ok){var bs=caixa.querySelectorAll("button:not([disabled])");if(!bs.length)return;
+ if(ctl.foco<0||ctl.foco>=bs.length){ctl.foco=0;for(var i=0;i<bs.length;i++)if(bs[i].classList.contains("jogar"))ctl.foco=i}
+ if(passo_){ctl.foco=(ctl.foco+passo_+bs.length)%bs.length;bs[ctl.foco].scrollIntoView({block:"nearest"})}
+ bs.forEach(function(b,i){b.classList.toggle("ctl-foco",i===ctl.foco)});
+ if(ok){var alvo=bs[ctl.foco];ctl.foco=-1;alvo.click()}}
+function controle(){var g=ctlLista()[0],nome_=g?g.id:"";
+ if(nome_!==ctl.nome){ctl.nome=nome_;if(!g){["l","r","j"].forEach(function(n){if(ctl.antes[n])tecla(n,false)});ctl.antes={};ctl.cap=null;el.querySelectorAll(".ctl-foco").forEach(function(b){b.classList.remove("ctl-foco")})}
+  el.classList.toggle("com-controle",!!g);el.querySelector('[data-a="controle"]').classList.toggle("on",!!g);ctlPinta()}
+ if(!g)return;if(ctl.cap)return ctlCapturar(g);
+ var agora={},novo={};["l","r","j","m"].forEach(function(n){agora[n]=ctl.map[n].some(function(x){return ctlAtivo(g,x)});novo[n]=agora[n]&&!ctl.antes[n]});
+ var cima=ctlBotao(g,12),baixo=ctlBotao(g,13);novo.c=cima&&!ctl.antes.c;novo.b=baixo&&!ctl.antes.b;agora.c=cima;agora.b=baixo;
+ var antes=ctl.antes;ctl.antes=agora;
+ var caixa=!ctl.tela.hidden?ctl.tela:!nav.hidden?nav:null;
+ if(caixa!==ctl.caixa){ctl.caixa=caixa;ctl.foco=-1}
+ if(caixa){if(caixa===ctl.tela&&novo.m){ctl.tela.hidden=true;return}
+  ctlNavegar(caixa,novo.r||novo.b?1:novo.l||novo.c?-1:0,novo.j);return}
+ if(novo.m)return menu();
+ ["l","r","j"].forEach(function(n){if(agora[n]!==!!antes[n])tecla(n,agora[n])})}
 /* trava a página inteira só enquanto o jogo está aberto */
 new MutationObserver(function(){d.documentElement.classList.toggle("lila-aberto",!el.hidden);if(!el.hidden){var s_=getSelection();s_&&s_.removeAllRanges()}}).observe(el,{attributes:true,attributeFilter:["hidden"]});
 window.__lila=function(){return{v:vidas,dano:morre,p:p,L:L,run:run,fim:fim,xp:mem.xp,fase:fase}};
