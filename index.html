@@ -11010,39 +11010,39 @@ novo("div","vz-rec",[["Cronograma","Veja o que estudar em cada dia e marque o qu
 })();
 </script>
 <style>
-#screen-mais .edital-card{box-sizing:border-box;width:100%;min-width:0;padding:24px}
+:is(#screen-mais,#screen-prova,#screen-pdf) .edital-card{box-sizing:border-box;width:100%;min-width:0;padding:24px}
 .mx-dupla{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px;width:100%}
-#screen-mais .mx-dupla>.edital-card{margin:0!important}
+:is(#screen-mais,#screen-prova,#screen-pdf) .mx-dupla>.edital-card{margin:0!important}
 @media(min-width:900px){
  .mx-passos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr;column-gap:32px}
  .mx-passos>li:nth-child(3){grid-column:2;grid-row:1/3}
- #screen-mais #pv-ok{width:auto;min-width:280px}
+ :is(#screen-mais,#screen-prova,#screen-pdf) #pv-ok{width:auto;min-width:280px}
  .mx-dupla{grid-template-columns:repeat(2,minmax(0,1fr))}
  .mx-dupla:has(#ia-res:not(:empty)){grid-template-columns:minmax(0,1fr)}
 }
-#screen-mais h3{margin:0 0 4px}
-#screen-mais .mx-sub{margin:0 0 20px;color:var(--muted)}
-#screen-mais small{display:block;color:var(--muted);font-size:13px;font-weight:400;line-height:1.45;margin:2px 0 8px}
+:is(#screen-mais,#screen-prova,#screen-pdf) h3{margin:0 0 4px}
+:is(#screen-mais,#screen-prova,#screen-pdf) .mx-sub{margin:0 0 20px;color:var(--muted)}
+:is(#screen-mais,#screen-prova,#screen-pdf) small{display:block;color:var(--muted);font-size:13px;font-weight:400;line-height:1.45;margin:2px 0 8px}
 .mx-passos{list-style:none;counter-reset:p;margin:0;padding:0}
 .mx-passos>li{counter-increment:p;position:relative;padding:0 0 24px 42px;min-width:0}
 .mx-passos>li::before{content:counter(p);position:absolute;left:0;top:-3px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--brand);color:#fff;font-weight:800;font-size:14px}
 .mx-passos b{display:block}
 .mx-arq{box-sizing:border-box;width:100%;min-width:0;padding:12px;border:2px dashed var(--line);border-radius:14px;font:inherit;font-size:14px;color:var(--muted);cursor:pointer;margin-bottom:8px}
 .mx-arq::file-selector-button{font:inherit;font-weight:700;margin-right:12px;padding:9px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
-#screen-mais textarea,#pv-disc input{box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:16px}
-#screen-mais textarea{width:100%;padding:12px;resize:vertical}
+:is(#screen-mais,#screen-prova,#screen-pdf) textarea,#pv-disc input{box-sizing:border-box;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:16px}
+:is(#screen-mais,#screen-prova,#screen-pdf) textarea{width:100%;padding:12px;resize:vertical}
 #pv-disc p{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;margin:0;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
 #pv-disc label{display:flex;align-items:center;gap:6px;color:var(--muted)}
 #pv-disc input{width:68px;height:44px;text-align:center}
-#screen-mais .mx-acao{width:100%;min-height:48px}
+:is(#screen-mais,#screen-prova,#screen-pdf) .mx-acao{width:100%;min-height:48px}
 #pv-msg,#ia-msg{margin:10px 0}#pv-msg:empty,#ia-msg:empty{margin:0}
 #pv-lista .btn{width:100%;margin-top:8px;white-space:normal}
 .mx-edital{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
 .mx-edital summary{cursor:pointer;font-weight:700;padding:6px 0}
 #mx-conta .mx-botoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-#screen-mais #mx-conta .btn{width:100%;margin:0!important;min-height:48px;white-space:normal}
+:is(#screen-mais,#screen-prova,#screen-pdf) #mx-conta .btn{width:100%;margin:0!important;min-height:48px;white-space:normal}
 @media(max-width:560px){
- #screen-mais .edital-card{padding:18px 14px}
+ :is(#screen-mais,#screen-prova,#screen-pdf) .edital-card{padding:18px 14px}
  .mx-passos>li{padding-left:0}
  .mx-passos>li::before{position:static;float:left;margin:-3px 10px 0 0}
  #pv-disc{clear:both}
@@ -12615,6 +12615,9 @@ porUltimo();new MutationObserver(porUltimo).observe(base,{childList:true,subtree
 @media(prefers-reduced-motion:reduce){#plus-anuncio::after{display:none}}
 #plus-anuncio{cursor:pointer;min-height:185px;margin-bottom:6px}#plus-bolinhas{display:flex;justify-content:center;margin-bottom:8px}#plus-bolinhas button{width:28px;height:24px;border:0;background:radial-gradient(circle,transparent 3px,#d92c74 4px,#d92c74 5px,transparent 6px);cursor:pointer}#plus-bolinhas button[aria-current=true]{background:radial-gradient(circle,#d92c74 5px,transparent 6px)}
 #plus-anuncio{min-height:0;margin-bottom:14px;padding:16px 16px 14px}#plus-anuncio p{margin-bottom:10px}#plus-anuncio #plus-bolinhas{position:absolute;right:10px;bottom:20px;margin:0;gap:0}#plus-anuncio #plus-bolinhas button{width:16px;height:24px;padding:0;border-radius:0;background:radial-gradient(circle,rgba(255,255,255,.5) 3px,transparent 4px)}#plus-anuncio #plus-bolinhas button[aria-current=true]{background:radial-gradient(circle,#fff 4px,transparent 5px)}
+#screen-mais .menu-list{background:transparent!important;box-shadow:none!important;border-radius:0;overflow:visible}#screen-mais .menu-list .menu-row[data-goto=caderno],#screen-mais .menu-list .menu-row[data-goto=edital],#screen-mais .menu-list .menu-row#ro-entrada,#screen-mais .menu-list .menu-row[data-ro-goto=temas]{border-radius:20px 20px 0 0!important;margin-top:22px!important}#screen-mais .menu-list .menu-row[data-goto=caderno]{margin-top:0!important}#screen-mais .menu-list .menu-row[data-goto=progresso],#screen-mais .menu-list .menu-row[data-goto=planos],#screen-mais .menu-list .menu-row[data-ro-goto=perfil-social],#screen-mais .menu-list .menu-row[data-goto-scroll=install-card]{border-radius:0 0 20px 20px!important;border-bottom:0!important}#screen-mais .menu-list .menu-row>.ico-slot:last-child{display:none!important}#screen-mais .menu-list .menu-row::after{content:"›";margin-left:auto;font-size:1.6rem;line-height:1;opacity:.4}
+#plus-anuncio{padding-bottom:38px}#plus-anuncio p{margin-bottom:8px}#plus-anuncio #plus-bolinhas{left:0;right:0;bottom:4px;justify-content:center}
+#plus-anuncio #plus-bolinhas{bottom:2px}#plus-anuncio #plus-bolinhas button{height:14px!important;min-height:0!important}
 </style>
 <script>(function(){var a=document.querySelector('#screen-mais .rk-atalhos');if(!a)return;
 var B=[['ass','mensal','👑 Rose Plus Mensal','R$ 19,90/mês','1 mês de acesso ao Plus','#8a1f55,#d92c74 65%,#e4703c'],
@@ -12634,9 +12637,37 @@ d.addEventListener('touchend',function(e){var dx=e.changedTouches[0].clientX-x0;
 d.onclick=function(){var x=B[i],r=document.querySelector('#screen-mais .menu-row[data-marca]');if(!r)return;r.click();
 var q=function(s){var el=document.querySelector('#screen-plus '+s);if(el)el.click()};q('[data-aba="'+x[0]+'"]');q('[data-oferta="'+x[1]+'"]')};
 ver(0);rodar()})();</script>
+<style>#screen-mais .menu-list .menu-row[data-goto=prova],#screen-mais .menu-list .menu-row[data-goto=pdf]{order:3!important}
+#screen-mais .menu-list .menu-row[data-goto=progresso]{border-radius:0!important;border-bottom:1px solid #f3e3ea!important}
+#screen-mais .menu-list .menu-row[data-goto=pdf]{border-radius:0 0 20px 20px!important;border-bottom:0!important}
+.pg-extra h3{margin:22px 4px 8px}.pg-extra .menu-row{width:100%;margin-bottom:8px}</style>
+<script>addEventListener('load',function(){
+var list=document.querySelector('#screen-mais .menu-list'),ok=document.getElementById('pv-ok'),dupla=document.querySelector('.mx-dupla');
+if(!list||!ok||!dupla)return;
+var prova=ok.closest('.edital-card'),pdf=[].filter.call(dupla.children,function(c){return c.id!=='mx-conta'})[0];
+function el(h){var d=document.createElement('div');d.innerHTML=h;return d.firstElementChild}
+function row(go,ico,t,sub){return '<button type="button" class="menu-row" data-goto="'+go+'"><span class="sc-ico" aria-hidden="true">'+ico+'</span><span class="sc-txt"><strong>'+t+'</strong><small>'+sub+'</small></span></button>'}
+function pagina(id,titulo,sub,card,extra){if(!card)return;
+var s=el('<section class="screen" id="screen-'+id+'" data-screen="'+id+'" aria-label="'+titulo+'"><div class="panel-head"><button type="button" class="back-btn" data-back aria-label="Voltar">‹</button><div class="panel-head-txt"><h2>'+titulo+'</h2><p>'+sub+'</p></div></div></section>');
+s.appendChild(card);s.appendChild(el('<div class="pg-extra"><h3>Continue estudando</h3>'+extra+'</div>'));
+var m=document.getElementById('screen-mais');m.parentNode.insertBefore(s,m.nextSibling);
+list.appendChild(el(row(id,id==='prova'?'📝':'📄',titulo,sub)))}
+pagina('prova','Prova antiga','Treine com as questões de outra prova',prova,row('simulados','🎯','Meus simulados','Faça um simulado e acompanhe as notas')+row('caderno','📕','Caderno de erros','Anote o que errou')+row('edital','📋','Edital verticalizado','Marque os tópicos estudados'));
+pagina('pdf','Estudar com PDF','Resumo e perguntas a partir do seu material',pdf,row('caderno','📕','Caderno de erros','Anote o que errou')+row('foco','⏱️','Cronômetro de foco','Leia o resumo sem distrações')+row('cronograma','📅','Cronograma','Veja o que estudar hoje'));
+});</script>
 <script id="i18n">
 (function(){
-var D=`1 mês de acesso ao Plus|1 month of Plus access|1 mes de acceso a Plus
+var D=`Prova antiga|Past exam|Examen anterior
+Treine com as questões de outra prova|Practice with questions from another exam|Practica con preguntas de otro examen
+Estudar com PDF|Study with PDF|Estudiar con PDF
+Resumo e perguntas a partir do seu material|Summary and questions from your material|Resumen y preguntas de tu material
+Continue estudando|Keep studying|Sigue estudiando
+Faça um simulado e acompanhe as notas|Take a mock exam and track scores|Haz un simulacro y sigue tus notas
+Anote o que errou|Note what you got wrong|Anota lo que fallaste
+Marque os tópicos estudados|Check off studied topics|Marca los temas estudiados
+Leia o resumo sem distrações|Read the summary without distractions|Lee el resumen sin distracciones
+Veja o que estudar hoje|See what to study today|Mira qué estudiar hoy
+1 mês de acesso ao Plus|1 month of Plus access|1 mes de acceso a Plus
 R$ 19,90/mês|R$ 19.90/month|R$ 19,90/mes
 R$ 149/ano|R$ 149/year|R$ 149/año
 Sai por R$ 12,42 por mês|Works out to R$ 12.42/month|Sale a R$ 12,42 al mes
