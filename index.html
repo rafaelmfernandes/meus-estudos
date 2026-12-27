@@ -13701,12 +13701,12 @@ function montaArv(f){var i=f.i===3?4:f.i,x=0,y=G,id=0;
  x+=60;y-=70;L.F=y;
  if(i===4){galho(x,y,860);L.A=x+20;L.flag=x+780;L.fim=x+860;L.boss={x:x+280,y:y-90,hp:5,vy:0,at:2,n:0,iv:0,onda:0,ox:0,ult:"",tiros:[],furia:0,chao:y,nome:"Abelha Rainha",rainha:1}}
  else{galho(x,y,320);L.flag=x+190;L.fim=x+320}}
-function preso(){p.vx=p.vy=0;p.dj=false;p.coy=0;p.buf=0;p.chao=false}
+function preso(){p.tiro=0;p.vx=p.vy=0;p.dj=false;p.coy=0;p.buf=0;p.chao=false}
 function arvore(dt){var cx=p.x+14,vento=fase===6?Math.sin(t*.9)*90:0;p.solta-=dt;p.rot=null;
  if(p.chao){p.voo=0;if(p.on&&!p.on.k)L.ck={x:Math.max(p.on.x+10,Math.min(p.on.x+p.on.w-40,p.x)),y:p.on.y-40}}
  else if(!p.corda&&!p.cipo)p.x+=vento*dt;
  L.bl.forEach(function(q){if(q.tm>3){q.tm=0;q.y=q.y0}});
- if(p.barril){var b=p.barril;preso();p.x=b.x-14;p.y=b.y-20;b.t+=dt;if(b.t>.8){var T=.9;p.vx=(b.tx-b.x)/T;p.vy=(b.ty-b.y-750*T*T)/T;p.voo=1;p.barril=null;p.solta=.6;som(90,.3,500);fx(b.x,b.y,24,"#fbbf24",300)}return}
+ if(p.barril){var b=p.barril;preso();p.x=b.x-14;p.y=b.y-20;b.t+=dt;if(b.t>.8){var T=.9;p.vx=(b.tx-b.x)/T;p.vy=(b.ty-b.y-750*T*T)/T;p.voo=1;p.tiro=1;p.barril=null;p.solta=.6;som(90,.3,500);fx(b.x,b.y,24,"#fbbf24",300)}return}
  L.bar.forEach(function(b){if(p.solta<=0&&hit(p,{x:b.x-22,y:b.y-24,w:44,h:48})){p.barril=b;b.t=0;p.corda=p.cipo=null}});
  L.cor.forEach(function(r){if(!p.corda&&p.solta<=0&&(!p.chao||k.j)&&Math.abs(cx-r.x)<18&&p.y+p.h>r.y0&&p.y<r.y1)p.corda=r});
  L.cip.forEach(function(v){
@@ -13782,8 +13782,8 @@ function passo(dt){
   if(Math.random()<.7)fx(cam+Math.random()*500,G-330,3,["#f472b6","#facc15","#34d399","#60a5fa"][Math.random()*4|0],180);
   if(festa>3.2){sel=null;menu()}return}
  if(vidas<=0)return caido(dt);inv-=dt;
- var dir=(k.r?1:0)-(k.l?1:0);
- if(dir){p.vx=Math.max(-230,Math.min(230,p.vx+dir*1300*dt));p.dir=dir}else if(!p.voo)p.vx-=p.vx*Math.min(1,(L.f.gelo?1.6:10)*dt);
+ if(!p.voo)p.tiro=0;var dir=p.tiro?0:(k.r?1:0)-(k.l?1:0); /* no tiro do barril a trajetória é fixa */
+ if(dir){var vmax=p.voo?Math.max(230,Math.abs(p.vx)):230;p.vx=Math.max(-vmax,Math.min(vmax,p.vx+dir*1300*dt));p.dir=dir}else if(!p.voo)p.vx-=p.vx*Math.min(1,(L.f.gelo?1.6:10)*dt);
  p.coy=p.chao?.1:p.coy-dt;p.buf-=dt;p.asa-=dt;p.sq*=Math.pow(.002,dt);if(p.voo){dir=0}
  var agua=L.f.w===6;if(agua&&p.buf>0){p.vy=-250;p.buf=0;p.asa=.4;p.chao=false;som(300,.12,420)}
  if(p.buf>0){if(p.coy>0){p.vy=-540;p.coy=p.buf=0;p.chao=false;p.sq=-.25;fx(p.x+14,p.y+p.h,6,0,120);som(380,.15,700)}
