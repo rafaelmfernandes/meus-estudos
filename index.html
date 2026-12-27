@@ -11183,7 +11183,7 @@ body #screen-cronograma .item.open .actions>.action-btn:focus-visible{outline:2p
     ["M12 3l9 5-9 5-9-5zM3 13l9 5 9-5","Vários planos ao mesmo tempo","Um para cada concurso"],
     ["M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 17v4m-2-2h4","300 gerações com IA por mês","Aulas e questões para treinar"]];
   var grupos={
-    ass:[["anual","Anual","12 meses, não renova sozinho","R$ 149","38% menor"],["mensal","Mensal","Cancele quando quiser","R$ 19,90"],["fundador","Fundadores","Anual para os 100 primeiros","R$ 99"]],
+    ass:[["anual","Anual","12 meses, não renova sozinho","R$ 149","38% menor"],["mensal","Mensal","1 mês, não renova sozinho","R$ 19,90"],["fundador","Fundadores","Anual para os 100 primeiros","R$ 99"]],
     passe:[["passe6","6 meses","Pagamento único","R$ 89,90"],["passe3","3 meses","Pagamento único","R$ 49,90"]]};
   var aba="ass",escolha="anual",feitos={},enviando=false,erro="";
   var tela=document.createElement("section");
@@ -11199,11 +11199,35 @@ body #screen-cronograma .item.open .actions>.action-btn:focus-visible{outline:2p
   var ops=tela.querySelector(".pl-ops"),cta=tela.querySelector(".pl-cta"),aviso=tela.querySelector('[role="status"]');
   function pintar(){
     tela.querySelectorAll("[data-aba]").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.aba===aba);});
-    ops.innerHTML=grupos[aba].map(function(o){return '<button type="button" class="pl-op" role="radio" aria-checked="'+(o[0]===escolha)+'" data-oferta="'+o[0]+'"><span class="pl-radio"></span><span class="pl-txt"><b>'+o[1]+(o[4]?'<em class="pl-selo">'+o[4]+'</em>':"")+'</b><small>'+o[2]+'</small></span><strong>'+o[3]+'</strong></button>';}).join("");
+    ops.innerHTML=grupos[aba].map(function(o){return '<button type="button" class="pl-op" role="radio" aria-checked="'+(o[0]===escolha)+'" data-oferta="'+o[0]+'"><span class="pl-radio"></span><span class="pl-txt"><b>'+o[1]+(o[4]?'<em class="pl-selo">'+o[4]+'</em>':"")+'</b><small>'+o[2]+'</small></span>'+(cupom&&cupom.precos[o[0]]?'<s class="pl-de">'+o[3]+'</s><strong>'+reais(cupom.precos[o[0]])+'</strong>':'<strong>'+o[3]+'</strong>')+'</button>';}).join("");
     cta.disabled=enviando||!!feitos[escolha];
     cta.textContent=enviando?"Enviando…":feitos[escolha]?"Interesse registrado":"Ativar o Plus";
     aviso.textContent=erro||(feitos[escolha]?"Anotado. Vamos avisar quando abrir.":"Pagamento por Pix. O Plus ativa assim que for confirmado.");
   }
+  /* cupom: o desconto é calculado e conferido no servidor */
+  var cupom=null;
+  var reais=function(c){return (c/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});};
+  var caixaCupom=document.createElement("div");caixaCupom.className="pl-cupom";
+  caixaCupom.innerHTML='<label for="pl-cod">Tenho um cupom</label><div><input id="pl-cod" type="text" maxlength="20" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Digite o código"><button type="button">Aplicar</button></div><small role="status"></small>';
+  ops.after(caixaCupom);
+  var campo=caixaCupom.querySelector("input"),aplicar=caixaCupom.querySelector("button"),recado=caixaCupom.querySelector("small");
+  async function usarCupom(){
+    var cod=campo.value.trim().toUpperCase();cupom=null;recado.textContent="";pintar();
+    if(!cod)return;
+    aplicar.disabled=true;
+    try{var r=await api({acao:"cupom",cupom:cod});
+      if(!r.precos)throw new Error("Não deu para conferir o cupom.");
+      cupom={codigo:cod,precos:r.precos};recado.textContent="30% de desconto aplicado na primeira compra.";}
+    catch(e){recado.textContent=e.message;}
+    recado.className=cupom?"ok":"";aplicar.disabled=false;pintar();descrever();
+  }
+  aplicar.onclick=usarCupom;
+  campo.onkeydown=function(e){if(e.key==="Enter")usarCupom();};
+  campo.oninput=function(){if(cupom){cupom=null;recado.textContent="";pintar();descrever();}};
+  tela.abrirCupom=function(){
+    var salvo=localStorage.getItem("conta-convite");
+    if(salvo&&!campo.value){campo.value=salvo;usarCupom();}
+  };
   tela.querySelector(".pl-abas").onclick=function(e){var b=e.target.closest("[data-aba]");if(!b||enviando)return;aba=b.dataset.aba;escolha=grupos[aba][0][0];erro="";pintar();};
   ops.onclick=function(e){var b=e.target.closest("[data-oferta]");if(!b||enviando)return;escolha=b.dataset.oferta;erro="";pintar();ops.querySelector('[aria-checked="true"]').focus({preventScroll:true});};
   var PIX={anual:1,mensal:1,passe3:1,passe6:1,fundador:1},relogio=null;
@@ -11229,7 +11253,7 @@ body #screen-cronograma .item.open .actions>.action-btn:focus-visible{outline:2p
     fundador:["12 meses de acesso","Sai por R$ 8,25 por mês","Só para os 100 primeiros","Preço mantido enquanto você continuar assinando"]};
   var COMP=[["Planos criados por você","1 por vez","Ilimitados"],["Montar plano pelo edital","1 vez","Sem limite*"],["Aulas e questões com IA","10 por mês","300 por mês"],["Cronograma, ranking, amigos e grupos","Sim","Sim"]];
   var tabela=function(){return '<details class="pl-comp"><summary>Ver tudo o que o Plus dá direito</summary><table><tr><th>Recurso</th><th>Grátis</th><th>Plus</th></tr>'+COMP.map(function(l){return '<tr><td>'+l[0]+'</td><td>'+l[1]+'</td><td>'+l[2]+'</td></tr>';}).join("")+'</table><small>*Com uso justo. Sem o Plus, só 1 plano criado fica aberto; os demais ficam guardados.</small></details>';};
-  var condicoes=function(k){return '<ul class="pl-cond">'+(COND[k]||[]).map(function(t){return '<li>'+t+'</li>';}).join("")+'</ul>';};
+  var condicoes=function(k){return '<ul class="pl-cond">'+(COND[k]||[]).filter(function(t){return !(cupom&&cupom.precos[k]&&/^Sai por/.test(t));}).map(function(t){return '<li>'+t+'</li>';}).join("")+'</ul>';};
   var det=document.createElement("div");det.className="pl-det";tela.querySelector(".pl-ops").after(det);
   function descrever(){
     var m=tela.querySelector('.pl-op[aria-checked="true"]');if(!m)return;
@@ -11304,9 +11328,10 @@ body #screen-cronograma .item.open .actions>.action-btn:focus-visible{outline:2p
     if(PIX[escolha]&&!enviando){
       enviando=true;erro="";pintar();
       try{var k=escolha,d=null;try{d=JSON.parse(localStorage.getItem(chavePix(k)));}catch(e){}
-        if(!d||Date.now()>d.fim){
+        var cod=cupom&&cupom.precos[k]?cupom.codigo:"";
+        if(!d||Date.now()>d.fim||(d.cupom||"")!==cod){
           var antes=(await api({acao:"status"})).validade;
-          d=await api({acao:"criar_pix",plano:k});
+          d=await api({acao:"criar_pix",plano:k,cupom:cod});d.cupom=cod;
           if(!d.fechado&&!d.validade){d.antes=antes;d.fim=d.expira?new Date(d.expira).getTime():Date.now()+30*60000;localStorage.setItem(chavePix(k),JSON.stringify(d));}
         }
         if(!d.fechado){enviando=false;pintar();if(d.validade)pago(k,d.validade);else mostrarPix(k,d);return;}}
@@ -11331,7 +11356,7 @@ body #screen-cronograma .item.open .actions>.action-btn:focus-visible{outline:2p
   window.conferirSelo=conferirSelo;
   addEventListener("load",conferirSelo);
   document.querySelector('[data-screen-btn="mais"]').addEventListener("click",conferirSelo);
-  item.addEventListener("click",function(){api({acao:"status"}).then(function(r){if(r.validade)ativo(r.validade);},function(){});});
+  item.addEventListener("click",function(){tela.abrirCupom();api({acao:"status"}).then(function(r){if(r.validade)ativo(r.validade);},function(){});});
   tela.querySelector(".pl-voltar").onclick=function(){showScreen("mais",{top:true});};
   pintar();
 })();
@@ -12904,6 +12929,90 @@ var aberto=false;
 new MutationObserver(function(){if(tela.hidden){aberto=false;}else if(!aberto){aberto=true;carregar();}}).observe(tela,{attributes:true,attributeFilter:["hidden"]});
 })();
 </script>
+<style id="convite-css">
+#screen-plus .pl-cupom label{display:block;margin-bottom:6px;font-size:14px;font-weight:800}
+#screen-plus .pl-cupom>div{display:flex;gap:8px}
+#screen-plus .pl-cupom input{flex:1;min-width:0;min-height:48px;padding:0 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:16px;text-transform:uppercase}
+#screen-plus .pl-cupom button{min-height:48px;padding:0 18px;border:0;border-radius:14px;background:var(--line2);color:var(--brand);font-weight:800}
+#screen-plus .pl-cupom small{margin-top:6px}#screen-plus .pl-cupom small.ok{color:#17794a;font-weight:800}
+#screen-plus .pl-de{font-size:13px;color:var(--muted)}
+#screen-plus .pl.ativo .pl-cupom{display:none}
+dialog#cv-folha{padding:10px 20px calc(20px + env(safe-area-inset-bottom,0px));color:var(--ink,#38122a);outline:0}
+#cv-folha::before{content:"";display:block;width:42px;height:5px;margin:0 auto 16px;border-radius:9px;background:var(--line,#ddd)}
+#cv-folha .cv-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+#cv-folha h2{margin:0;font-size:21px;color:var(--ink,#38122a)}
+#cv-folha p{margin:0 0 16px;font-size:14px;white-space:normal}
+#cv-folha button{font:inherit;font-weight:800;cursor:pointer}
+#cv-folha .cv-x{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:var(--line2,#f2eef0);color:inherit;font-size:24px;line-height:1}
+#cv-folha .cv-cod{margin-bottom:12px;padding:14px;border:2px dashed var(--brand);border-radius:18px;text-align:center}
+#cv-folha .cv-cod small{display:block;font-size:12.5px;color:var(--muted)}
+#cv-folha .cv-cod b{display:block;font-size:28px;letter-spacing:.08em;color:var(--brand);user-select:all}
+#cv-folha .cv-env,#cv-folha .cv-copiar{width:100%;min-height:52px;margin-bottom:8px;border:0;border-radius:999px}
+#cv-folha .cv-env{background:var(--brand);color:#fff}
+#cv-folha .cv-copiar{background:var(--line2,#f7eef2);color:var(--brand)}
+#cv-folha dl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0;text-align:center}
+#cv-folha dl div{padding:12px;border:1px solid var(--line);border-radius:16px}
+#cv-folha dt{font-size:12.5px;color:var(--muted)}#cv-folha dd{margin:0;font-size:22px;font-weight:800}
+#cv-folha .cv-regra{font-size:12.5px;margin:0;color:var(--muted)}
+</style>
+<script>
+(function(){
+var SB="https://peckvwvsijmknuliplbv.supabase.co/rest/v1/",K="sb_publishable_yTbTERabKSjUchIyb6BrYg_WcvbZ86U";
+/* link de convite: guarda o código até a pessoa comprar */
+try{var q=new URLSearchParams(location.search),c=(q.get("convite")||"").toUpperCase();
+  if(/^[A-Z0-9]{4,20}$/.test(c)){localStorage.setItem("conta-convite",c);
+    q.delete("convite");var r=q.toString();history.replaceState(null,"",location.pathname+(r?"?"+r:"")+location.hash);}}catch(e){}
+var f=document.createElement("dialog");f.id="cv-folha";f.className="rv";f.setAttribute("data-marca","");f.setAttribute("aria-labelledby","cv-titulo");
+f.innerHTML='<div class="cv-topo"><h2 id="cv-titulo">Indique e ganhe</h2><button type="button" class="cv-x" aria-label="Fechar">×</button></div>'+
+ '<p>Seu amigo ganha 30% de desconto na primeira compra. Você ganha 30 dias de Plus.</p>'+
+ '<div class="cv-cod"><small>Seu cupom</small><b>…</b></div>'+
+ '<button type="button" class="cv-env" disabled>Compartilhar convite</button><button type="button" class="cv-copiar" disabled>Copiar link</button>'+
+ '<dl><div><dt>Aguardando</dt><dd class="cv-pend">–</dd></div><div><dt>Meses ganhos</dt><dd class="cv-ganhos">–</dd></div></dl>'+
+ '<p class="cv-regra" role="status">Os 30 dias entram 7 dias depois do pagamento do amigo, se não houver reembolso. Máximo de 12 por ano.</p>';
+document.body.appendChild(f);
+var $=function(s){return f.querySelector(s);},link="",codigo="";
+$(".cv-x").onclick=function(){f.close();};
+f.onclick=function(e){if(e.target===f){var b=f.getBoundingClientRect();if(e.clientY<b.top||e.clientY>b.bottom||e.clientX<b.left||e.clientX>b.right)f.close();}};
+async function api(c,body){
+  var r=await fetch(SB+c,{method:body?"POST":"GET",headers:{apikey:K,Authorization:await window.roseAuth(),"Content-Type":"application/json"},body:body&&JSON.stringify(body)});
+  if(!r.ok)throw r.status;return r.json();
+}
+function copiar(){
+  navigator.clipboard.writeText(link).then(function(){$(".cv-copiar").textContent="Link copiado";},function(){$(".cv-copiar").textContent=link;});
+}
+$(".cv-copiar").onclick=copiar;
+$(".cv-env").onclick=function(){
+  var texto="Estude para o seu concurso com o meu convite e ganhe 30% de desconto no Plus. Cupom: "+codigo;
+  if(navigator.share)navigator.share({text:texto,url:link}).catch(function(){});
+  else window.open("https://wa.me/?text="+encodeURIComponent(texto+" "+link),"_blank","noopener");
+};
+window.abrirConvite=async function(){
+  if(!f.open)f.showModal();
+  $(".cv-copiar").textContent="Copiar link";
+  try{
+    codigo=await api("rpc/meu_convite",{});
+    link=location.origin+location.pathname+"?convite="+codigo;
+    $(".cv-cod b").textContent=codigo;$(".cv-env").disabled=$(".cv-copiar").disabled=false;
+    var eu=JSON.parse(localStorage.getItem("conta-sessao")).id;
+    var l=await api("indicacoes?select=status&indicador=eq."+eu);
+    $(".cv-pend").textContent=l.filter(function(x){return x.status==="pendente";}).length;
+    $(".cv-ganhos").textContent=l.filter(function(x){return x.status==="liberado";}).length;
+  }catch(e){if(!codigo)$(".cv-cod b").textContent="Sem conexão";}
+};
+var ICONE='<path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C9 7 7 6 7 4.500S9.500 2 12 7c2.500-5 5-4 5-2.500S15 7 12 7z"/>';
+function svg(){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONE+'</svg>';}
+/* entrada na aba Mais, logo depois de "Meu plano" */
+var plano=document.getElementById("ct-plano");
+if(plano){var m=document.createElement("button");m.type="button";m.id="ct-convite";m.className="ct-linha";
+  m.innerHTML='<span class="sc-ico" aria-hidden="true">'+svg()+'</span><span class="sc-txt"><strong>Indique e ganhe</strong><small>30 dias de Plus por amigo</small></span><span class="ct-seta" aria-hidden="true">›</span>';
+  m.onclick=window.abrirConvite;plano.after(m);}
+/* entrada no Meu perfil */
+var lista=document.querySelector("#perfil .pn-lista");
+if(lista){var b=document.createElement("button");b.type="button";
+  b.innerHTML='<i>'+svg()+'</i><span><strong>Indique e ganhe</strong><small>30 dias de Plus por amigo</small></span>';
+  b.onclick=window.abrirConvite;lista.appendChild(b);}
+})();
+</script>
 <script id="i18n">
 (function(){
 var D=`Ativo|Active|Activo
@@ -13163,6 +13272,21 @@ Ocultar tempo|Hide time|Ocultar tiempo
 Trocar missão|Change mission|Cambiar misión
 Enviar meu cronograma|Upload my schedule|Enviar mi cronograma
 Meu plano|My plan|Mi plan
+1 mês, não renova sozinho|1 month, does not auto-renew|1 mes, no se renueva solo
+Indique e ganhe|Refer and earn|Invita y gana
+30 dias de Plus por amigo|30 days of Plus per friend|30 días de Plus por amigo
+Seu amigo ganha 30% de desconto na primeira compra. Você ganha 30 dias de Plus.|Your friend gets 30% off the first purchase. You get 30 days of Plus.|Tu amigo obtiene 30% de descuento en la primera compra. Tú ganas 30 días de Plus.
+Seu cupom|Your coupon|Tu cupón
+Compartilhar convite|Share invite|Compartir invitación
+Copiar link|Copy link|Copiar enlace
+Link copiado|Link copied|Enlace copiado
+Aguardando|Pending|Pendientes
+Meses ganhos|Months earned|Meses ganados
+Os 30 dias entram 7 dias depois do pagamento do amigo, se não houver reembolso. Máximo de 12 por ano.|The 30 days arrive 7 days after your friend pays, if there is no refund. Up to 12 per year.|Los 30 días llegan 7 días después del pago de tu amigo, si no hay reembolso. Máximo 12 al año.
+Tenho um cupom|I have a coupon|Tengo un cupón
+Digite o código|Enter the code|Escribe el código
+Aplicar|Apply|Aplicar
+30% de desconto aplicado na primeira compra.|30% off applied to your first purchase.|30% de descuento aplicado a tu primera compra.
 Sequência|Streak|Racha
 Focado|Focused|Enfocado
 Ajuda|Helper|Ayuda
