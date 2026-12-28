@@ -13673,7 +13673,7 @@ function desenhaChefe(W){var b=L.boss;if(!b)return;var x=b.x+55,y=b.y+45,cor=b.f
 var cy=0;
 function ft(){return mem.p||0}
 function montaArv(f){var i=f.i===3?4:f.i,x=0,y=G,id=0;
- L.chao=[{x:0,y:G,w:300,h:400}];L.bl=[];L.ini=[];L.it=[];L.cor=[];L.cip=[];L.bar=[];L.arv=1;f.gelo=i===3;L.ck={x:60,y:G-40};
+ L.chao=[{x:0,y:G,w:300,h:400}];L.bl=[];L.sp=[];L.cp=null;L.ini=[];L.it=[];L.cor=[];L.cip=[];L.bar=[];L.arv=1;f.gelo=i===3;L.ck={x:60,y:G-40};
  function galho(a,b,l,k){var q={x:a,x0:a,y:b,y0:b,w:l,h:18,k:k||"",dx:0,dy:0,tm:0};L.bl.push(q);return q}
  function moeda(a,b){for(var q=0;q<3;q++)L.it.push({id:id++,x:a+q*30,y:b})}
  function bicho(t_,a,b,l,h,v){var voa=h>0,yy=b-(voa?h:28);L.ini.push({id:L.ini.length+1,t:t_,x:a,y:yy,y0:yy,w:32,h:28,a:a-l,b:a+l,v:-(v+i*12),voa:voa?1:0})}
@@ -13690,7 +13690,7 @@ function montaArv(f){var i=f.i===3?4:f.i,x=0,y=G,id=0;
   else if(q==="d"){for(var d=0;d<3;d++)galho(x+40+d*90,y-30-d*30,60,"f");x+=310;y-=120}
   else if(q==="h"){x+=70;y+=60}
   else{x+=60;y-=70}
-  var larg=i?175:240,g=galho(x,y,larg,q==="k"?"f":"");if(q==="e")L.sp.push({x:x+larg/2,y:y-16,w:44,h:16});if(j>=5&&q!=="k"&&!L.cp)L.cp={x:x+40,y:y};moeda(x+40,y-35);
+  var larg=i?175:240,g=galho(x,y,larg,q==="k"?"f":"");if(q==="e")L.sp.push({x:x+larg/2,y:y-16,w:44,h:16});if(j>=5&&j%2===0&&q!=="k"&&q!=="e"&&!L.cp)L.cp={x:x+40,y:y}; /* só em plataforma firme e sem bicho */moeda(x+40,y-35);
   if(j%2){
    if(i===0)bicho("abelha",x+90,y,70,60,30);
    if(i===1)bicho(j%4===1?"esquilo":"abelha",x+100,y,65,j%4===1?0:70,70);
